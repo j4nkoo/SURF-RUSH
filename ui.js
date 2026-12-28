@@ -75,11 +75,20 @@ const UI = {
     if (k == 'top') { t = L('Rekordet e tua', 'Your records'); h = save.top.length ? save.top.map((r, i) => `<div class="row"><b class="n" style="font-size:24px;width:30px">${i + 1}</b><div>${(RIDERS.find(x => x.id == r.r) || RIDERS[0]).n}<br><small>${fmt(r.d)} m</small></div><b class="n" style="font-size:24px">${fmt(r.s)}</b></div>`).join('') : `<p>${L('Ende pa rezultate. Luaj lojën e parë dhe shfaqet këtu.', 'No scores yet. Play your first run and it shows up here.')}</p>`; }
     if (k == 'set') {
       t = L('Cilësimet', 'Settings'); const sg = (n, key, o) => `<div class="row"><div>${n}</div><div class="seg">${o.map(([v, l]) => `<button data-a="set" data-v="${key},${v}" class="${String(save[key]) == v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`, oo = [['true', L('Po', 'On')], ['false', L('Jo', 'Off')]];
-      h = sg(L('Muzika', 'Music'), 'music', oo) + sg(L('Efektet', 'Sounds'), 'sfx', oo) + sg(L('Dridhja', 'Vibration'), 'buzz', oo) + sg(L('Grafika', 'Graphics'), 'q', [['auto', 'Auto'], ['low', L('Ulët', 'Low')], ['mid', L('Mes', 'Mid')], ['high', L('Lartë', 'High')]]) + sg(L('Turbullim lëvizjeje', 'Motion blur'), 'mb', oo) + sg('FPS', 'fps', [['30', '30'], ['60', '60']]) + `<button class="b w" data-a="tut">${L('Shfaq udhëzimet përsëri', 'Show the tutorial again')}</button><p class="sub">${L('Përparimi ruhet vetëm në këtë telefon.', 'Progress is saved on this phone only.')}</p><p class="sub" style="text-align:center">Created by j4nkoo</p>`;
+      h = sg(L('Muzika', 'Music'), 'music', oo) + sg(L('Efektet', 'Sounds'), 'sfx', oo) + sg(L('Dridhja', 'Vibration'), 'buzz', oo) + sg(L('Grafika', 'Graphics'), 'q', [['auto', 'Auto'], ['low', L('Ulët', 'Low')], ['mid', L('Mes', 'Mid')], ['high', L('Lartë', 'High')]]) + sg(L('Turbullim lëvizjeje', 'Motion blur'), 'mb', oo) + sg('FPS', 'fps', [['30', '30'], ['60', '60']]) + `<button class="b w" data-a="tut">${L('Shfaq udhëzimet përsëri', 'Show the tutorial again')}</button><p class="sub">${L('Përparimi ruhet vetëm në këtë telefon.', 'Progress is saved on this phone only.')}</p><button class="sub" data-a="me" style="text-align:center;padding:10px;width:100%">Created by j4nkoo</button>`;
     }
     $('pt').textContent = t; $('body').innerHTML = h;
   },
+  // the owner's door: five taps on the name, then a code. Only its fingerprint is stored here, so reading this file does not reveal it
+  async code() {
+    const i = $('cd'), m = $('cdm'), t = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!t) return i.focus(); let h = '';
+    try { h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('foxsurf:' + t))), b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { }
+    if (h != '4919503225931930f0b8ec2e51b5b86904de5045cae5f72faaff2da623438b9b') { m.textContent = 'That code is not right'; Snd.play('warn'); return; }
+    save.vip = 1; ownAll(); store(); i.blur(); $('box').hidden = true; this.yay(); this.toast('All surfers unlocked', 'They are yours to keep on this phone'); this.menu(); this.open('riders');
+  },
   act(a, v) {
+    if (a == 'me') { if (G.t - (this.mt || -9) > 1.5) this.mn = 0; this.mt = G.t; if (++this.mn < 5) return; this.mn = 0; this.box(`<h2>Enter code</h2><input id="cd" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code" style="font:900 19px Nunito,sans-serif;text-align:center;letter-spacing:1px;padding:14px 8px;border:3px solid #b9dfe9;border-radius:16px;background:#fff;color:#0b2f4e;width:100%;-webkit-user-select:text;user-select:text"><p class="sub" id="cdm" role="status"></p><button class="b" data-a="code">OK</button><button class="b w" data-a="cx">Close</button>`); $('cd').addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') this.code(); }); return $('cd').focus(); }
+    if (a == 'code') return this.code(); if (a == 'cx') { $('box').hidden = true; return; }
     const A = this.tab == 'riders' ? RIDERS : BOARDS, d = A[this.idx]; Snd.play('click');
     if (a == 'nav') { this.idx = (this.idx + +v + A.length) % A.length; G.selT = G.t; const c = this.tab == 'boards' ? A[this.idx].tr : 0xffd23f; for (let i = 0; i < 26; i++) { const q = i / 26 * 6.283; puff(Math.cos(q) * .9, .3, Math.sin(q) * .9, Math.cos(q) * 3, rnd(2, 6), Math.sin(q) * 3, i % 3 ? c : 0xffffff, .22, .9, 7, 3); } splash(0, 0, 1.1, 1.4); }
     if (a == 'use' || a == 'buy') { G.selT = G.t; G.cheer = G.t; } if (a == 'use') save[this.tab == 'riders' ? 'rider' : 'board'] = d.id;
@@ -134,7 +143,9 @@ const UI = {
   }
 };
 Snd.on.music = save.music; Snd.on.sfx = save.sfx;
+const ownAll = () => { for (const r of RIDERS) if (!save.own.includes(r.id)) save.own.push(r.id); };
 async function boot() {
+  if (save.vip) ownAll(); // new surfers too
   setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
   try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
