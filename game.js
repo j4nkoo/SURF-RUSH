@@ -58,8 +58,8 @@ const hero = new THREE.Group(), boardPivot = new THREE.Group(); scene.add(hero);
 let rider, boardM, riderD, boardD, wantRider, riderBare;
 function dress(rid, bid) {
   wantRider = rid;
-  const bare = rid == 'kai' && !!save.bare; if (!riderD || riderD.id != rid || riderBare !== bare) {
-    if (RIDER_DATA[rid]) { riderD = RIDERS.find(r => r.id == rid); if (rider) hero.remove(rider.g); riderBare = bare; const ck = rid + (bare ? '_b' : ''); rider = riderCache[ck] || (riderCache[ck] = detailedRider(riderD, bare)); hero.add(rider.g); }
+  const bare = false; if (!riderD || riderD.id != rid || riderBare !== bare) {
+    if (RIDER_DATA[rid]) { riderD = RIDERS.find(r => r.id == rid); if (rider) hero.remove(rider.g); riderBare = bare; const ck = rid + (bare ? '_b' : ''); rider = riderCache[ck] || (riderCache[ck] = detailedRider(riderD, bare)); hero.add(rider.g); const old = Object.keys(riderCache); if (old.length > 6) { const k = old.find(q => q != ck); riderCache[k].g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); delete riderCache[k]; } }
     else loadRider(rid).then(() => { if (wantRider == rid) dress(rid, boardD.id); }, () => UI.toast(L('Surferi nuk u ngarkua', 'The surfer did not load'), L('Kontrollo internetin', 'Check your connection')));
   }
   if (!boardD || boardD.id != bid) { boardD = BOARDS.find(b => b.id == bid); if (boardM) boardPivot.remove(boardM); boardM = boardModel(boardD); boardPivot.add(boardM); trailCol(); }
@@ -330,6 +330,14 @@ function boardFx(dt, w0, low) {
   else if (id == 'nebula') { if (Math.random() < k * .7) tail([0xff5fd2, 0x6fe9ff, 0xffe28a, 0xffffff], rnd(.1, .26), 1.1, -.4, 1.2, 3); }
   else if (id == 'aurora') { if (Math.random() < k * .8) tail([0xfff6c8, 0xffe28a, 0xbff6ff], rnd(.14, .34), 1.1, -1.4, .9, 3); }
   else if (id == 'midas') { if (Math.random() < k * .4) tail([0xffd84d, 0xfff0a0], rnd(.12, .2), .7, 8, 1.6, 3); }
+  else if (id == 'magma') { if (R()) tail([0xff5316, 0xffb02e, 0xffe14d], rnd(.22, .5), .5, -3); if (Math.random() < k * .5) puff(P.x + rnd(-.3, .3), y + .3, 1.2, rnd(-1, 1), rnd(3, 5), G.sp * .3, 0xffc62e, .14, .7, 12, 3); }
+  else if (id == 'acid') { if (Math.random() < k * .7) tail([0xb6ff3a, 0x8dff3a, 0x2fae2a], rnd(.12, .34), .9, -1.6, 1, 3); }
+  else if (id == 'sakura') { if (Math.random() < k * .5) tail([0xffa9c6, 0xff6f98, 0xffffff], rnd(.12, .22), 1.2, .6, 1.6, 3); }
+  else if (id == 'dimri') { if (Math.random() < k * .6) tail([0xffffff, 0xdff6ff, 0xffd23f], rnd(.1, .2), 1, 1, 1.4, 3); }
+  else if (id == 'karamel') { if (Math.random() < k * .4) tail([0xff8fc8, 0x5fe0e8, 0xffd23f, 0xffffff], rnd(.12, .2), .8, 5, 1.6, 3); }
+  else if (id == 'cyber') { if (R()) for (const s of [-1, 1]) puff(P.x + s * .42, y + .1, 1.1, 0, .1, G.sp * .5, s > 0 ? 0xffe02e : 0xff2f8f, .24, .42, 0, 3); }
+  else if (id == 'titan') { if (R()) for (const s of [-1, 1]) puff(P.x + s * .46, y + .12, 1.5, 0, .1, G.sp * .6, pick([0x26d9ff, 0xbff6ff]), .28, .32, 0, 3); }
+  else if (id == 'shqipe') { if (Math.random() < k * .6) tail([0xff2a2a, 0x3a1014, 0xff7a5a], rnd(.16, .34), .7, -1, 1.2, 3); }
   else if (r >= 1 && low && Math.random() < k * .12 * r) tail([boardD.tr], .16, .5, 6, 1.4, 3);
 }
 // ---------- air tricks: swipe up again while flying, once for 360, twice for 720 ----------

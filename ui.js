@@ -54,12 +54,11 @@ const UI = {
   draw() {
     const k = this.tab; let h = '', t = ''; $('wal').innerHTML = this.wallet(); $('wal').hidden = !['riders', 'boards', 'shop'].includes(k);
     if (k == 'riders' || k == 'boards') {
-      const A = k == 'riders' ? RIDERS : BOARDS, d = A[this.idx], own = save.own.includes(d.id), on = d.id == (k == 'riders' ? save.rider : save.board); dress(k == 'riders' ? d.id : save.rider, k == 'boards' ? d.id : save.board);
+      const A = k == 'riders' ? RIDERS : BOARDS, d = A[this.idx], own = save.own.includes(d.id), on = d.id == (k == 'riders' ? save.rider : save.board); dress(k == 'riders' ? d.id : save.rider, k == 'boards' ? d.id : save.board); if (k == 'riders') for (const q of [1, A.length - 1]) loadRider(A[(this.idx + q) % A.length].id).catch(() => { });
       t = k == 'riders' ? L('Surferat', 'Surfers') : L('Dërrasat', 'Boards'); let mid;
       if (k == 'riders') mid = `<h3>${d.n}</h3><p class="sub">${d[save.lang]}</p>`;
       else { const r = RAR[d.r], a = ABIL[d.a][save.lang]; mid = `<span class="rar" style="background:${r[2]}">${L(r[0], r[1])}</span><h3>${d.n}</h3><div class="sup">${pic(d.a, 44)}<p><b>${a[0]}</b><br><span class="sub">${a[1]}</span></p></div>`; }
       h = `<div class="car"><button class="i" data-a="nav" data-v="-1" aria-label="${L('Para', 'Previous')}">${IC.l}</button><div>${mid}</div><button class="i" data-a="nav" data-v="1" aria-label="${L('Tjetër', 'Next')}">${IC.r}</button></div>`;
-      if (d.id == 'kai') h += `<div class="row"><div>${L('Pantallonat e surfit', 'Board shorts')}</div><div class="seg">${[['false', L('Po', 'On')], ['true', L('Jo', 'Off')]].map(([v, l]) => `<button data-a="set" data-v="bare,${v}" class="${String(!!save.bare) == v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
       h += own ? `<button class="b" data-a="use" ${on ? 'disabled' : ''}>${on ? L('Në përdorim', 'In use') : L('Zgjidh', 'Use')}</button>` : `<button class="b" data-a="buy" ${this.can(d) ? '' : 'disabled'}>${this.price(d)}</button>`;
       if (k == 'boards' && own) { const l = save.bl[d.id] || 0, c = 400 * (l + 1); h += `<div class="row"><div>${L('Aftësia mbushet', 'Ability charges')} ${l * 10}% ${L('më shpejt', 'faster')}<div class="bar"><b style="width:${l * 20}%"></b></div></div>${l < 5 ? `<button class="b" data-a="bup" ${save.coins >= c ? '' : 'disabled'}>${IC.coin(20)}${fmt(c)}</button>` : L('Maksimumi', 'Max')}</div>`; }
       h += `<p class="sub" style="text-align:center">${this.idx + 1} / ${A.length}</p>`;
@@ -137,9 +136,9 @@ const UI = {
 Snd.on.music = save.music; Snd.on.sfx = save.sfx;
 async function boot() {
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
-  try { await loadRider(save.rider); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
+  try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
   makeTextures(save.q == 'high' ? 1024 : 512); prewarm(); resize(); toMenu(); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
   $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
-  for (const r of RIDERS) try { await loadRider(r.id); } catch (e) { } // the others arrive while you play
+  for (const r of RIDERS) if (save.own.includes(r.id)) try { await loadRider(r.id); } catch (e) { } // the ones you own arrive first, the rest when you look at them
 }
 boot();
