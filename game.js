@@ -507,8 +507,12 @@ function cam(dt) {
   const f = baseFov + (G.s == 'run' ? Math.min(20, (G.sp - 20) * .52) : 0); camera.fov += (f - camera.fov) * k; camera.updateProjectionMatrix();
 }
 let baseFov = 64;
+let seaGap = 0;
+if (document.documentElement.classList.contains('app')) { // the page may grow a moment after the start, without telling; if it never does, the picture alone is stretched over the missing strip
+  let W = 0, H = 0, n = 0; const look = () => { const d = innerHeight > innerWidth && navigator.standalone && ++n > 4 ? screen.height - innerHeight : 0, gap = d > 8 && d < 110 ? d : 0; if (gap != seaGap || innerWidth != W || innerHeight != H) { W = innerWidth; H = innerHeight; seaGap = gap; document.documentElement.style.setProperty('--gap', gap + 'px'); if (window.ready) resize(); else W = 0; } }; setInterval(look, 400);
+}
 function resize() {
-  const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, Q[save.q].pr); applyQ(save.q, w, h, pr); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; baseFov = w / h < .8 ? 66 : 54; pMat.uniforms.uS.value = h * pr * .8; camera.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight + seaGap, pr = Math.min(devicePixelRatio || 1, Q[save.q].pr); applyQ(save.q, w, h, pr); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; baseFov = w / h < .8 ? 66 : 54; pMat.uniforms.uS.value = h * pr * .8; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 
