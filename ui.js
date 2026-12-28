@@ -84,7 +84,7 @@ const UI = {
     const i = $('cd'), m = $('cdm'), t = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!t) return i.focus(); let h = '';
     try { h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('foxsurf:' + t))), b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { }
     if (h != '4919503225931930f0b8ec2e51b5b86904de5045cae5f72faaff2da623438b9b') { m.textContent = 'That code is not right'; Snd.play('warn'); return; }
-    save.vip = 1; ownAll(); store(); i.blur(); $('box').hidden = true; this.yay(); this.toast('Everything unlocked', 'All surfers and boards are yours'); this.menu(); this.open('riders');
+    if (!save.vip) { save.coins = Math.max(save.coins, 1360); save.gems = Math.max(save.gems, 18); } save.vip = 1; ownAll(); store(); i.blur(); $('box').hidden = true; this.yay(); this.toast('Everything unlocked', 'All surfers and boards are yours'); this.menu(); this.open('riders');
   },
   act(a, v) {
     if (a == 'me') { this.box(`<h2>Enter code</h2><input id="cd" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code" style="font:900 19px Nunito,sans-serif;text-align:center;letter-spacing:1px;padding:14px 8px;border:3px solid #b9dfe9;border-radius:16px;background:#fff;color:#0b2f4e;width:100%;-webkit-user-select:text;user-select:text"><p class="sub" id="cdm" role="status"></p><button class="b" data-a="code">OK</button><button class="b w" data-a="cx">Close</button>`); $('cd').addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') this.code(); }); return $('cd').focus(); }

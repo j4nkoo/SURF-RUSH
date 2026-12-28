@@ -76,12 +76,13 @@ const PAINT = {
   aurora(g, W, H) { g.fillStyle = lgr(g, 0, 0, W, H, [[0, '#dfeaf8'], [.5, '#a9c8ec'], [1, '#e9d9a6']]); g.fillRect(0, 0, W, H); for (const q of [-1, 1]) for (let l = 2; l >= 0; l--) for (let i = 0; i < 9; i++) { const a = -.15 - i * .15 + l * .06, L = 300 - l * 62 - i * 13; g.save(); g.translate(W / 2 + q * 16, 640 + i * 30 + l * 14); g.scale(q, 1); g.rotate(a); g.fillStyle = ['#ffd45c', '#ffe9a8', '#ffffff'][l]; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .5, -42, L, -4); g.quadraticCurveTo(L * .5, 34, 0, 22); g.fill(); g.strokeStyle = 'rgba(190,130,20,.45)'; g.lineWidth = 3; g.stroke(); g.restore(); } g.strokeStyle = '#ffc93a'; g.shadowColor = '#ffd84d'; g.shadowBlur = 44; g.lineWidth = 22; g.beginPath(); g.ellipse(W / 2, 330, 112, 42, 0, 0, 7); g.stroke(); g.fillStyle = '#8ff0ff'; poly(g, [[W / 2, 420], [W / 2 + 46, 520], [W / 2, 640], [W / 2 - 46, 520]]); g.fill(); g.shadowBlur = 0; g.fillStyle = 'rgba(255,201,58,.85)'; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; poly(g, [[W / 2 + Math.cos(a) * 150, 1190 + Math.sin(a) * 150], [W / 2 + Math.cos(a + .13) * 58, 1190 + Math.sin(a + .13) * 58], [W / 2 + Math.cos(a - .13) * 58, 1190 + Math.sin(a - .13) * 58]]); g.fill(); } g.beginPath(); g.arc(W / 2, 1190, 46, 0, 7); g.fill(); }
 };
 function deckTexture(d) {
-  const W = 512, H = 1480, c = document.createElement('canvas'); c.width = 1024; c.height = 1480; const g = c.getContext('2d'); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); PAINT[d.id](g, W, H, d); g.restore();
+  const t = canvasTex(() => {
+  const W = 512, H = 1480, c = document.createElement('canvas'); c.width = 1024; c.height = 1480; const g = c.getContext('2d', PAINTCTX); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); PAINT[d.id](g, W, H, d); g.restore();
   // underside: colour bands and the same sign, smaller
   g.save(); g.translate(512, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.fillStyle = lgr(g, 0, 0, 0, H, [[0, hx(d.c[1])], [.5, hx(d.c[2])], [1, hx(d.c[1])]]); g.fillRect(0, 0, W, H); g.fillStyle = hx(d.c[0], .85); for (let i = 0; i < 4; i++) { poly(g, [[0, 300 + i * 150], [W / 2, 420 + i * 150], [W, 300 + i * 150], [W, 360 + i * 150], [W / 2, 480 + i * 150], [0, 360 + i * 150]]); g.fill(); } g.restore();
   // stringer, pinline and wax
   g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); const S = SHAPES[d.sh]; for (const [k, col, lw] of [[.90, 'rgba(255,255,255,.85)', 7], [.955, hx(d.c[1], .95), 16]]) { g.strokeStyle = col; g.lineWidth = lw; for (const q of [-1, 1]) { g.beginPath(); for (let i = 1; i < 60; i++) { const u = i / 60; g.lineTo(W / 2 + q * S.w(u) * k / .9 * W, (u * 2.56 + .02) / 2.6 * H); } g.stroke(); } }
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+  return c; }); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
 const boardCache = {};
 function boardModel(d) {

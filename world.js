@@ -9,6 +9,13 @@ const WORLDS = [
   { id: 'neon', sq: 'Oqeani Neon', en: 'Neon Ocean', top: 0x0b0630, hor: 0xc02fb4, deep: 0x1a0f5c, shal: 0x3f34d6, foam: 0x4df6ff, sun: 0xff8fe0, amb: 0xa99bff, li: .85, sy: .16, sky: [.2, 1, 0], full: ['pylon', 'pylon', 'speedboat'], low: ['jetski', 'jetski', 'barrel'], high: ['gate'], big: ['cargo'], sc: ['neontower', 'neontower', 'neonpalm'], part: 3, key: 57, bpm: 128, sc_: [0, 3, 5, 7, 10], wv: 'sawtooth', ch: [0, 8, 3, 10] },
   { id: 'atlantis', sq: 'Atlantida e Lashtë', en: 'Ancient Atlantis', top: 0x06455e, hor: 0x8ff0c8, deep: 0x065a68, shal: 0x1fc79a, foam: 0xe9ffd8, sun: 0xfff0b0, amb: 0xb0ffe4, li: .95, sy: .3, sky: [.6, .5, .5], full: ['column', 'column', 'rock'], low: ['shark', 'wave', 'barrel'], high: ['bridge', 'net'], big: ['pirate'], sc: ['temple', 'ruins', 'arch', 'ruins', 'stack'], part: 4, key: 62, bpm: 104, sc_: [0, 2, 5, 7, 9], wv: 'triangle', ch: [0, 5, 10, 7] }
 ];
+// A painted canvas can be wiped by the phone when memory runs short, and everything drawn on it turns black. So every painting is copied into plain memory at once
+const CV = [];
+function canvasTex(paint) {
+  let c, d = null; for (let k = 0; !d && k < 4; k++) { c = paint(); const q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < q.length; i += 388) if (q[i] | q[i + 1] | q[i + 2] | q[i + 3]) { d = q; break; } }
+  const t = new THREE.CanvasTexture(c); if (d) { t.isDataTexture = true; t.image = { data: new Uint8Array(d.buffer), width: c.width, height: c.height }; c.width = c.height = 0; } CV.push(new WeakRef(t)); return t;
+}
+const PAINTCTX = { willReadFrequently: true }; // painted by the processor, not by the graphics chip
 const VIEW = 175;
 // six levels, from a simple Android phone to a desktop. pr: pixels, ref: mirror size, sh: shadow map, mb: blur samples, lod: from where on the light models are used, env: sky light in every material
 const TIERS = [
@@ -148,7 +155,7 @@ sky.renderOrder = 2; sky.frustumCulled = false; scene.add(sky);
 // HDR environment: the live sky is rendered in high dynamic range and prefiltered, so it lights and reflects in every model
 const envScene = new THREE.Scene(), envMat = sky.material.clone(); envMat.uniforms = seaU; envMat.defines = { ENV: 1, LQ: 0 };
 envScene.add(new THREE.Mesh(sky.geometry, envMat));
-const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envT = 0;
+let pmrem = new THREE.PMREMGenerator(renderer), envRT = null, envT = 0;
 function bakeEnv() { const o = envRT; envRT = pmrem.fromScene(envScene, 0, 1, 900); scene.environment = TQ.env ? envRT.texture : null; if (o) o.dispose(); }
 
 // planar reflection: the scene seen by a camera mirrored in the water surface
@@ -160,13 +167,15 @@ function guessTier() {
   let r = ''; try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); r = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { }
   const mem = navigator.deviceMemory || 8, cpu = navigator.hardwareConcurrency || 8, n = (r.match(/(?:Adreno[^0-9]*|Mali-G|Immortalis-G)(\d+)/) || [])[1] | 0, touch = navigator.maxTouchPoints > 1;
   if (!renderer.capabilities.isWebGL2) return 0; let t = 5;
-  if (/Apple/.test(r) && touch) t = 4;
+  if (/Apple/.test(r) && touch) return 4; // Safari does not tell the truth about cores, and no iPhone that runs this is weak
   else if (/Adreno/.test(r)) t = n >= 730 ? 4 : n >= 650 && n < 700 || n == 725 || n == 720 ? 3 : n >= 642 || n == 619 ? 2 : n >= 610 ? 1 : 0;
   else if (/Immortalis/.test(r)) t = 4;
   else if (/Mali-G/.test(r)) t = n >= 710 ? 4 : n >= 615 ? 3 : n >= 610 ? 2 : n == 76 || n == 77 || n == 78 ? 2 : n >= 57 && n < 100 ? 1 : 0;
   else if (/Mali|PowerVR|Videocore/i.test(r)) t = 0; else if (/Xclipse/.test(r)) t = 3; else if (/SwiftShader|llvmpipe|Software/i.test(r)) t = 1; else if (touch && /Android/.test(navigator.userAgent)) t = 2; else if (/Intel/.test(r)) t = 3;
   if (mem <= 3) t = 0; else if (mem <= 4 || cpu <= 4) t = Math.min(t, 1); return t;
 }
+// the graphics chip was reset (phone short of memory, or a long time in the background): make again what only lived there
+canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { for (const r of CV) { const t = r.deref(); if (t) t.needsUpdate = true; } noiseTex.needsUpdate = true; envRT = null; pmrem = new THREE.PMREMGenerator(renderer); bakeEnv(); sunL.shadow.map = null; seaU.uSh.value = 0; hadVP = false; resize(); if (window.warmAgain) warmAgain(); }, 0));
 const wantTier = () => save.q == 'low' ? 1 : save.q == 'mid' ? 3 : save.q == 'high' ? 5 : save.tier ?? (save.tier = guessTier());
 function setTier() { // new shaders are needed, so this only happens in a menu
   TI = wantTier(); TQ = TIERS[TI]; { const n = TI < 2 ? 54 : 90; if (sea.geometry.parameters.widthSegments != n) { sea.geometry.dispose(); sea.geometry = seaGeo(n, n / .6); } } const d = sea.material.defines, n = TI < 2 ? 0 : TI < 4 ? 4 : 6, l = TI < 2 ? 1 : 0;
@@ -210,15 +219,15 @@ mixWorld(1); bakeEnv();
 // ---------- particles ----------
 const PN = 1500, pt = { p: new Float32Array(PN * 3), c: new Float32Array(PN * 3), s: new Float32Array(PN), k: new Float32Array(PN * 3), v: new Float32Array(PN * 3), l: new Float32Array(PN), m: new Float32Array(PN), z: new Float32Array(PN), g: new Float32Array(PN), i: 0 };
 // four sprites: torn spray, soft mist, single drops / rain streaks, glowing spark
-const sprTex = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, blob = (x, y, r, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(.55, `rgba(255,255,255,${a * .55})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+const sprTex = (() => { const t = canvasTex(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d', PAINTCTX); let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, blob = (x, y, r, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(.55, `rgba(255,255,255,${a * .55})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   { // torn white water: cloud noise eaten away towards the edge, with loose droplets around it
     const d = g.createImageData(256, 256), P = Array.from({ length: 1024 }, R), n = (x, y) => { const i = Math.floor(x), j = Math.floor(y), e = t => t * t * (3 - 2 * t), u = e(x - i), v = e(y - j), h = (a, b) => P[(a & 31) + (b & 31) * 32]; return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const r = Math.hypot(x - 128, y - 128) / 122, f = n(x / 40, y / 40) * .60 + n(x / 18, y / 18 + 9) * .30 + n(x / 7, y / 7 + 4) * .10, a = Math.max(0, Math.min(1, (f + .52 * (1 - r) - .56) * 1.9)) * Math.max(0, 1 - r ** 3), k = (y * 256 + x) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = 255; d.data[k + 3] = 235 * a * a * (3 - 2 * a); } g.putImageData(d, 0, 0);
     for (let i = 0; i < 90; i++) { const a = R() * 6.28, q = 30 + Math.pow(R(), .8) * 88; blob(128 + Math.cos(a) * q, 128 + Math.sin(a) * q, 1.4 + Math.pow(R(), 4) * 5, .9); } }
   for (let i = 0; i < 40; i++) { const a = R() * 6.28, q = R() * 66; blob(384 + Math.cos(a) * q, 128 + Math.sin(a) * q, 24 + R() * 34, .10); }
   { const x = 128, y = 384; const q = g.createLinearGradient(0, y - 110, 0, y + 110); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.6, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, 5, 110, 0, 0, 7); g.fill(); }
-  blob(384, 384, 118, .55); blob(384, 384, 52, 1); const t = new THREE.CanvasTexture(c); t.flipY = false; return t;
+  blob(384, 384, 118, .55); blob(384, 384, 52, 1); return c; }); t.flipY = false; return t;
 })();
 const pMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { uS: { value: 600 }, uSp: { value: sprTex }, uL: { value: new THREE.Color(1, 1, 1) } },

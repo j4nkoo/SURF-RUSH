@@ -30,6 +30,7 @@ const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() +
 const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'kai', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'auto', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', av: 0, tut: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 if (!save.av) { save.av = 1; save.q = 'auto'; }
+if (save.tg !== 2) { save.tg = 2; delete save.tier; delete save.tcap; } // the first guess was too low on iPhones
 save.lang = 'en'; // the game is in English for everyone, older saves included
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
 const L = (sq, en) => save.lang == 'sq' ? sq : en;
