@@ -109,7 +109,7 @@ const CIN = 4.7;
 function startCin() { Object.assign(G, { cin: 0, D: -100, sp: 17, next: 1e9 }); resetScenery(); scNext = [-185, -172]; Snd.playing = false; Snd.play('horn'); G.meg = take('shark'); G.meg.scale.setScalar(4.6); G.meg.visible = false; cp.set(3.2, 1.1, -6.2); cl.set(0, 1.4, 3); UI.cin(true); }
 function endCin(skip) {
   if (!(G.cin >= 0)) return; G.cin = -1; give(G.meg); G.meg = null; UI.cin(false); if (skip) { P.y = 0; P.vy = 0; P.air = false; P.spin = 0; }
-  const d = G.D; G.next = d + (save.tut ? 70 : 150); if (!save.tut) line(1, d + 30, 6); G.sp = Math.max(G.sp, 25); useBoosts(); Snd.playing = true; UI.hud(true); if (!skip) UI.pop(L('Ik!', 'Go!')); hadVP = false;
+  const d = G.D; G.next = d + 150; if (!save.tut) line(1, d + 30, 6); G.sp = Math.max(G.sp, 25); useBoosts(); Snd.playing = true; UI.hud(true); if (!skip) UI.pop(L('Ik!', 'Go!')); hadVP = false;
 }
 function stepCin(dt) {
   const c = G.cin += dt, m = G.meg, w = waveH(0, 12, G.D, G.t), E = (a, b) => sst(a, b, c); if (c > CIN) return endCin();
@@ -192,7 +192,9 @@ const EVENTS = {
   kraken: { sq: ['Krakeni!', 'Shmang tentakulat'], en: ['Kraken!', 'Dodge the tentacles'] },
   pirates: { sq: ['Sulm piratësh!', 'Largohu nga korsitë e kuqe'], en: ['Pirate attack!', 'Get off the red lanes'] }
 };
-function startEvent(k) { G.ev = { k, phase: 'wait', t: 0, at: G.next + 4, act: [], st: [], n: .8 }; }
+// open water before and after an event: about three seconds at any speed
+const breather = s => G.D + Math.max(140, G.sp * s);
+function startEvent(k) { G.ev = { k, phase: 'wait', t: 0, at: G.next + 4, act: [], st: [], n: 1.8 }; }
 function actor(key, o) { const m = take(key); G.ev.act.push(Object.assign({ m }, o)); return m; }
 function stepEvent(dt) {
   const e = G.ev; e.t += dt;
@@ -215,13 +217,13 @@ function stepEvent(dt) {
     if (a.ship) { m.rotation.set(0, 0, Math.sin(t * 1.4 + a.ship) * .05); m.position.set(a.ship * 9.5, waveH(9, -14, G.D, t), -13 - 70 * (1 - ez)); }
   }
   if (c && Math.random() < dt * 60) { const z = e.k == 'kraken' || e.k == 'pirates' ? -rnd(8, 30) : rnd(9, 14); burst(rnd(-7, 7), 0, z, 3, [0xffffff, cur.shal.getHex()], 11, .8, 1); }
-  if (c && e.t > 2.5) { e.phase = 'run'; e.t = 0; G.next = G.D + 62; G.safe = P.lane; }
+  if (c && e.t > 2.5) { e.phase = 'run'; e.t = 0; G.next = breather(2.6); G.safe = P.lane; if (e.k == 'kraken' || e.k == 'tsunami') line(P.lane, G.D + 30, 8); }
   if (e.phase == 'run') {
     if (e.k == 'meg' || e.k == 'pirates') {
       e.n -= dt; if (G.coins.length < 25) { line(pick([0, 1, 2]), G.D + 70, 9); }
       if (e.n <= 0 && e.t < 11.5) { e.n = Math.max(.85, 1.7 - G.D / 5000); const l = Math.random() < .65 ? P.lane : pick([0, 1, 2]), ls = [l]; if (G.D > 900 && Math.random() < Math.min(.8, .3 + G.D / 6000)) ls.push((l + 1 + (Math.random() * 2 | 0)) % 3); Snd.play('warn'); ls.forEach(x => e.st.push({ l: x, t: 0 })); }
     }
-    if (e.t > 13 && !e.st.length) { e.phase = 'out'; e.t = 0; const c = 100 + Math.round(G.D / 100) * 5; G.got += c; G.gemsGot += 3; G.score += 1000; count('event'); count('coins', c); Snd.play('win'); buzz(80); UI.banner([L('Mbijetove!', 'You survived!'), '+' + c + ' ' + L('monedha', 'coins') + ', +3 ' + L('gurë', 'gems')], 'good'); burst(P.x, 2, -2, 50, [0xffd23f, 0xff5a4e, 0x2fd8ff, 0xffffff], 9, .4, 1.4, 8); Snd.hot = 0; G.next = Math.max(G.next, G.D + 60); }
+    if (e.t > 13 && !e.st.length) { e.phase = 'out'; e.t = 0; const c = 100 + Math.round(G.D / 100) * 5; G.got += c; G.gemsGot += 3; G.score += 1000; count('event'); count('coins', c); Snd.play('win'); buzz(80); UI.banner([L('Mbijetove!', 'You survived!'), '+' + c + ' ' + L('monedha', 'coins') + ', +3 ' + L('gurë', 'gems')], 'good'); burst(P.x, 2, -2, 50, [0xffd23f, 0xff5a4e, 0x2fd8ff, 0xffffff], 9, .4, 1.4, 8); Snd.hot = 0; }
   }
   // strikes
   marks.forEach((m, i) => { const s = e.st[i]; m.visible = !!s && s.t < 1.05; if (m.visible) { m.position.set((s.l - 1) * LANE, .5, -13); m.material.opacity = .28 + .28 * Math.sin(s.t * 22); } });
@@ -236,7 +238,7 @@ function stepEvent(dt) {
     if (!s.hit && q > hitQ) { s.hit = 1; burst(x, .2, -.5, 22, e.k == 'meg' ? [0xffffff, cur.shal.getHex()] : [0xffffff, 0xff8a1f, 0xffe14d], 9, .5, .9); Snd.play(e.k == 'meg' ? 'land' : 'boom'); G.shake = Math.max(G.shake || 0, .25); if (Math.abs(P.x - x) < 1.05 && P.y < 2.1) hurt(null); }
     if (q > 1 || (e.k == 'pirates' && s.hit)) { if (e.k == 'meg') { splash(x, -18, 3.2, 1.6); ringWave(x, -18, .9); } else splash(x, -.5, 1.6); if (s.m) give(s.m); e.st.splice(i, 1); }
   }
-  if (e.phase == 'out' && e.t > 1.4) endEvent();
+  if (e.phase == 'out' && e.t > 1.4) { endEvent(); G.next = Math.max(G.next, breather(3)); G.safe = P.lane; line(P.lane, G.D + 40, 10); }
 }
 function endEvent(quiet) { const e = G.ev; for (const a of e.act) give(a.m); for (const s of e.st) if (s.m) give(s.m); marks.forEach(m => m.visible = false); G.ev = null; Snd.hot = 0; G.lastEv = e.k; G.evAt = G.D + Math.max(380, 750 - G.D * .09) + rnd(300); }
 
@@ -253,7 +255,7 @@ function hurt(o) {
   P.dead = .01; G.shake = .8; Snd.play('crash'); Snd.playing = false; buzz([90, 40, 160]); burst(P.x, 1, 0, 40, [0xffffff, cur.shal.getHex(), cur.foam.getHex()], 10, .5, 1.1); P.vy = 7; P.dv = rnd(-1, 1);
 }
 function stumble() { P.lane = P.from; if (G.stum > 0) return hurt(null); G.stum = 5; G.shake = .35; Snd.play('smash'); buzz(50); UI.pop(L('Kujdes!', 'Careful!')); burst(P.x, 1, 0, 10, 0xffffff, 5); }
-function revive() { save.gems -= reviveCost(); G.rev++; store(); P.dead = 0; P.y = 0; P.vy = 0; P.air = false; P.duck = 0; G.s = 'run'; G.grace = 3; G.shield = true; for (const o of G.objs) if (o.d < G.D + 70) o.dead = 1, o.t = 9; if (G.ev) { for (const s of G.ev.st) if (s.m) give(s.m); G.ev.st = []; } Snd.playing = true; Snd.play('power'); UI.hud(true); }
+function revive() { save.gems -= reviveCost(); G.rev++; store(); P.dead = 0; P.y = 0; P.vy = 0; P.air = false; P.duck = 0; G.s = 'run'; G.grace = 3; G.shield = true; for (const o of G.objs) if (o.d < G.D + Math.max(70, G.sp * 2)) o.dead = 1, o.t = 9; if (G.ev) { for (const s of G.ev.st) if (s.m) give(s.m); G.ev.st = []; } Snd.playing = true; Snd.play('power'); UI.hud(true); }
 const reviveCost = () => 5 * Math.pow(2, G.rev);
 function finish() {
   const lv = level(); G.score = Math.round(G.score); save.coins += G.got; save.gems += G.gemsGot; save.xp += Math.round(Math.max(0, G.D) / 10 + G.got / 2); G.newBest = G.score > save.best; if (G.newBest) save.best = G.score;
@@ -395,8 +397,8 @@ function update(rdt) {
     if (P.duck > 0 && P.duck < .12) for (const o of G.objs) if (o.f.bot && !o.dead) { const z = G.D - o.d; if (z < o.f.hl + .9 && z > -G.sp * .3 - o.f.hl) { P.duck = .12; break; } } // stay down until the bridge has passed
     // spawn
     if (!G.ev && G.D > G.evAt - 120) startEvent(pick(Object.keys(EVENTS).filter(k => k != G.lastEv)));
-    const hold = G.ev && (G.ev.phase != 'run' || G.ev.k == 'meg' || G.ev.k == 'pirates');
-    if (!hold && G.cin < 0) while (G.next < G.D + 165) row();
+    const hold = G.ev && (G.ev.phase != 'run' || G.ev.k == 'meg' || G.ev.k == 'pirates' || G.ev.t + (G.next - G.D) / G.sp > 12); // nothing is placed that you would meet after the event is over
+    if (!hold && G.cin < 0) while (G.next < G.D + 165 && !(G.ev && G.ev.t + (G.next - G.D) / G.sp > 12)) row();
     if (G.D > G.wAt && !G.ev && G.cin < 0) { G.wAt += 800; setWorld(worldI + 1); Snd.w = WORLDS[worldI]; UI.world(WORLDS[worldI]); }
     if (G.ev && G.wAt < G.D + 30) G.wAt = G.D + 90;
   } else if (P.dead) { P.vy -= 16 * rdt; P.y = Math.max(-1.6, P.y + P.vy * rdt); }
