@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sq">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Surf Rush</title>
-<meta name="claude:search" content="Surf Rush is a 3D endless runner game set on an open ocean. The player swipes to change lanes, jump and duck past boats, sharks and bridges, collects coins and gems, and unlocks surfers and surfboards. Bright cartoon look with turquoise water and six worlds. Also called a surfing game, lane runner or subway-style runner. In Albanian and English.">
+<meta name="claude:search" content="Surf Rush is a 3D endless runner game set on an open ocean. The player swipes to change lanes, jump and duck past boats, sharks and bridges, collects coins and gems, and unlocks surfers and surfboards. Bright cartoon look with turquoise water and six worlds. Also called a surfing game, lane runner or subway-style runner. In English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#1f8fe8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Surf Rush"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -108,10 +108,10 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 #load b{font:400 84px/.86 var(--d);transform:rotate(-4deg);text-shadow:0 5px 0 #0a5f96}#load p{background:#0b2f4e;border-radius:14px;padding:8px 16px}
 </style>
 <div id="box" hidden></div>
-<div id="load"><b>Surf<br>Rush</b><p id="lm">Duke përgatitur oqeanin</p></div>
+<div id="load"><b>Surf<br>Rush</b><p id="lm">Getting the ocean ready</p></div>
 
 <script src="three.min.js"></script>
-<script>addEventListener('error',e=>{const p=document.getElementById('lm');if(p&&!window.ready)p.textContent='Loja nuk u hap: '+(window.THREE?e.message||'gabim':'kontrollo internetin dhe provo përsëri')});</script>
+<script>addEventListener('error',e=>{const p=document.getElementById('lm');if(p&&!window.ready)p.textContent='The game did not open: '+(window.THREE?e.message||'error':'check your connection and try again')});</script>
 <script src="textures.js"></script>
 <script src="models.js"></script>
 <script src="models-hd.js"></script>

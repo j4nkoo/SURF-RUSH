@@ -1,7 +1,7 @@
 # Surf Rush
 
-Lojë surfi 3D nga j4nkoo.
+A 3D surfing game, created by j4nkoo.
 
-**Luaj këtu: https://j4nkoo.github.io/SURF-RUSH/**
+**Play: https://j4nkoo.github.io/SURF-RUSH/**
 
-Instalimi në iPhone: hape linkun në Safari, shtyp •••, pastaj Share, pastaj "Add to Home Screen".
+Install on iPhone: open the link in Safari, tap •••, then Share, then "Add to Home Screen".

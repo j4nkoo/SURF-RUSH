@@ -1,6 +1,6 @@
 // SURF RUSH - menus, HUD, panels
 const $ = i => document.getElementById(i);
-const fmt = n => Math.round(n).toLocaleString('de-DE');
+const fmt = n => Math.round(n).toLocaleString('en-US');
 const S = (p, s = 28, v = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}" aria-hidden="true">${p}</svg>`;
 const IC = {
   coin: (s = 24) => S('<circle cx="12" cy="12" r="11" fill="#d98a00"/><circle cx="12" cy="11" r="10" fill="#ffc21a"/><circle cx="12" cy="11" r="7" fill="#ffe680"/><path d="M7 13c2-5 7-6 9-2-3-1-3 2-1 3-3 1-6 1-8-1z" fill="#d98a00"/>', s),
@@ -75,7 +75,7 @@ const UI = {
     if (k == 'top') { t = L('Rekordet e tua', 'Your records'); h = save.top.length ? save.top.map((r, i) => `<div class="row"><b class="n" style="font-size:24px;width:30px">${i + 1}</b><div>${(RIDERS.find(x => x.id == r.r) || RIDERS[0]).n}<br><small>${fmt(r.d)} m</small></div><b class="n" style="font-size:24px">${fmt(r.s)}</b></div>`).join('') : `<p>${L('Ende pa rezultate. Luaj lojën e parë dhe shfaqet këtu.', 'No scores yet. Play your first run and it shows up here.')}</p>`; }
     if (k == 'set') {
       t = L('Cilësimet', 'Settings'); const sg = (n, key, o) => `<div class="row"><div>${n}</div><div class="seg">${o.map(([v, l]) => `<button data-a="set" data-v="${key},${v}" class="${String(save[key]) == v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`, oo = [['true', L('Po', 'On')], ['false', L('Jo', 'Off')]];
-      h = sg(L('Muzika', 'Music'), 'music', oo) + sg(L('Efektet', 'Sounds'), 'sfx', oo) + sg(L('Dridhja', 'Vibration'), 'buzz', oo) + sg(L('Grafika', 'Graphics'), 'q', [['low', L('Ulët', 'Low')], ['mid', L('Mes', 'Mid')], ['high', L('Lartë', 'High')]]) + sg(L('Turbullim lëvizjeje', 'Motion blur'), 'mb', oo) + sg('FPS', 'fps', [['30', '30'], ['60', '60']]) + sg(L('Gjuha', 'Language'), 'lang', [['sq', 'Shqip'], ['en', 'English']]) + `<button class="b w" data-a="tut">${L('Shfaq udhëzimet përsëri', 'Show the tutorial again')}</button><p class="sub">${L('Përparimi ruhet vetëm në këtë telefon.', 'Progress is saved on this phone only.')}</p><p class="sub" style="text-align:center">Created by j4nkoo</p>`;
+      h = sg(L('Muzika', 'Music'), 'music', oo) + sg(L('Efektet', 'Sounds'), 'sfx', oo) + sg(L('Dridhja', 'Vibration'), 'buzz', oo) + sg(L('Grafika', 'Graphics'), 'q', [['low', L('Ulët', 'Low')], ['mid', L('Mes', 'Mid')], ['high', L('Lartë', 'High')]]) + sg(L('Turbullim lëvizjeje', 'Motion blur'), 'mb', oo) + sg('FPS', 'fps', [['30', '30'], ['60', '60']]) + `<button class="b w" data-a="tut">${L('Shfaq udhëzimet përsëri', 'Show the tutorial again')}</button><p class="sub">${L('Përparimi ruhet vetëm në këtë telefon.', 'Progress is saved on this phone only.')}</p><p class="sub" style="text-align:center">Created by j4nkoo</p>`;
     }
     $('pt').textContent = t; $('body').innerHTML = h;
   },

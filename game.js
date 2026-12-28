@@ -27,8 +27,9 @@ function payBoosts() { boosts = []; for (const k of picked) { if (save.bst[k] > 
 function useBoosts() { for (const k of boosts) collect(k, P); if (boosts.length > 1) UI.pop(''); boosts = []; }
 const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'kai', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'high', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'sq', tut: false };
+const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'kai', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'high', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', tut: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+save.lang = 'en'; // the game is in English for everyone, older saves included
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
 const L = (sq, en) => save.lang == 'sq' ? sq : en;
 
@@ -49,7 +50,7 @@ function count(k, n = 1) {
   save.st[k] = (save.st[k] || 0) + n;
   for (const g of [save.daily, save.weekly]) for (const m of g.l) if (MIS[m.i][0] == k && m.p < m.n) { m.p = Math.min(m.n, m.p + n); if (m.p >= m.n) UI.toast(L('Misioni u krye', 'Mission complete'), misText(m)); }
 }
-const misText = m => MIS[m.i][save.lang == 'sq' ? 2 : 3].replace('#', m.n.toLocaleString('de-DE'));
+const misText = m => MIS[m.i][save.lang == 'sq' ? 2 : 3].replace('#', m.n.toLocaleString('en-US'));
 const level = () => 1 + Math.floor(Math.sqrt(save.xp / 120));
 function buzz(p) { if (save.buzz && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { } }
 

@@ -242,7 +242,7 @@ const SCENERY = { // the other islands are in models-hd.js
 const RIDERS = [ // the same fox in different outfits
   { id: 'kai', n: 'Kai', cost: 0, sq: 'Dhelpra surfiste, gjithmonë e para në ujë.', en: 'The surfer fox, always first in the water.' },
   { id: 'luna', n: 'Luna', cost: 800, sq: 'Me lule në vesh dhe pa frikë nga valët.', en: 'A flower by her ear and no fear of waves.' },
-  { id: 'bora', n: 'Pirati', cost: 2500, sq: 'Kapiten me një sy dhe shumë thesare.', en: 'A one-eyed captain with plenty of treasure.' },
+  { id: 'bora', n: 'Pirate', cost: 2500, sq: 'Kapiten me një sy dhe shumë thesare.', en: 'A one-eyed captain with plenty of treasure.' },
   { id: 'nuk', n: 'Nuk', cost: 5000, sq: 'Xhup, shall dhe kapelë për oqeanin e ngrirë.', en: 'Parka, scarf and hat for the frozen ocean.' },
   { id: 'shark', n: 'Megalo', cost: 9000, sq: 'Vesh kostum peshkaqeni që ta lënë rehat.', en: 'Wears a shark suit so the sharks back off.' },
   { id: 'vex', n: 'Vex', gems: 50, sq: 'DJ i qytetit neon, i shpejtë si drita.', en: 'Neon city DJ, quick as light.' },
@@ -251,13 +251,13 @@ const RIDERS = [ // the same fox in different outfits
   { id: 'ninja', n: 'Shin', cost: 7000, sq: 'Nuk e sheh kur vjen, vetëm kur iku.', en: 'You never see him arrive, only leave.' },
   { id: 'vamp', n: 'Drako', cost: 12000, sq: 'Vampir me pelerinë që dashuron natën.', en: 'A caped vampire who loves the night.' },
   { id: 'astro', n: 'Orion', gems: 65, sq: 'Ka surfuar unazat e Saturnit.', en: 'Has surfed the rings of Saturn.' },
-  { id: 'skeleton', n: 'Kocka', gems: 90, sq: 'Vetëm kocka, por balancë perfekte.', en: 'All bones, perfect balance.' },
-  { id: 'ghost', n: 'Fantazma', gems: 130, sq: 'Rri pezull mbi dërrasë dhe nuk lag putrat.', en: 'Floats above the board, paws always dry.' },
+  { id: 'skeleton', n: 'Bones', gems: 90, sq: 'Vetëm kocka, por balancë perfekte.', en: 'All bones, perfect balance.' },
+  { id: 'ghost', n: 'Ghost', gems: 130, sq: 'Rri pezull mbi dërrasë dhe nuk lag putrat.', en: 'Floats above the board, paws always dry.' },
   { id: 'santa', n: 'Niko', cost: 5000, sq: 'Sjell dhurata edhe mbi valë.', en: 'Delivers presents, even over waves.' },
-  { id: 'frost', n: 'Akulli', cost: 8000, sq: 'Dhelpër arktike me xhaketë dimri.', en: 'An arctic fox in full winter gear.' },
+  { id: 'frost', n: 'Frost', cost: 8000, sq: 'Dhelpër arktike me xhaketë dimri.', en: 'An arctic fox in full winter gear.' },
   { id: 'racer', n: 'Turbo', cost: 10000, sq: 'Pilot garash. Frenat nuk i njeh.', en: 'A race driver who has never met a brake.' },
-  { id: 'toxic', n: 'Toksik', cost: 14000, sq: 'Doli nga laboratori me flokë jeshile.', en: 'Left the lab with green hair.' },
-  { id: 'shade', n: 'Hija', gems: 80, sq: 'E sheh vetëm kur i ndriçojnë sytë.', en: 'You only see the glowing eyes.' },
-  { id: 'royal', n: 'Mbreti', gems: 110, sq: 'Kurorë, armaturë ari dhe zero frikë.', en: 'A crown, golden armour and no fear.' },
+  { id: 'toxic', n: 'Toxic', cost: 14000, sq: 'Doli nga laboratori me flokë jeshile.', en: 'Left the lab with green hair.' },
+  { id: 'shade', n: 'Shadow', gems: 80, sq: 'E sheh vetëm kur i ndriçojnë sytë.', en: 'You only see the glowing eyes.' },
+  { id: 'royal', n: 'King', gems: 110, sq: 'Kurorë, armaturë ari dhe zero frikë.', en: 'A crown, golden armour and no fear.' },
   { id: 'robo', n: 'Bot X', gems: 150, sq: 'I ndërtuar për valë, i mbushur me rrymë.', en: 'Built for waves, fully charged.' }
 ];

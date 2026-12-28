@@ -1,8 +1,8 @@
 {
  "name": "Surf Rush",
  "short_name": "Surf Rush",
- "description": "Lojë surfi 3D",
- "lang": "sq",
+ "description": "3D surfing game",
+ "lang": "en",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
