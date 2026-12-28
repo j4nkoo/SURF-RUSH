@@ -5,6 +5,12 @@ THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(
   'gl_Position = projectionMatrix * mvPosition;',
   'if (projectionMatrix[3][3] < .5) mvPosition.y -= mvPosition.z * mvPosition.z * 0.0005; // not in the shadow camera\ngl_Position = projectionMatrix * mvPosition;');
 
+// shadows on models: 5 turned samples instead of 17
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/#if defined\( SHADOWMAP_TYPE_PCF \)[\s\S]*?#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)/, `#if defined( SHADOWMAP_TYPE_PCF )
+  float sj = 6.283 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec2 sv = vec2(cos(sj), sin(sj)) * shadowRadius / shadowMapSize; vec2 sw = vec2(-sv.y, sv.x);
+  shadow = ( texture2DCompare(shadowMap, shadowCoord.xy, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + sv, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy - sv * .7, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + sw * .85, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy - sw, shadowCoord.z) ) * .2;
+#elif defined( SHADOWMAP_TYPE_PCF_SOFT )`);
+
 // colours are authored in sRGB and lit in linear space
 const gl2ok = !!document.createElement('canvas').getContext('webgl2');
 const lin = h => new THREE.Color(h).convertSRGBToLinear();

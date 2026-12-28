@@ -27,8 +27,9 @@ function payBoosts() { boosts = []; for (const k of picked) { if (save.bst[k] > 
 function useBoosts() { for (const k of boosts) collect(k, P); if (boosts.length > 1) UI.pop(''); boosts = []; }
 const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'kai', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'high', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', tut: false };
+const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'kai', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'auto', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', av: 0, tut: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+if (!save.av) { save.av = 1; save.q = 'auto'; }
 save.lang = 'en'; // the game is in English for everyone, older saves included
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
 const L = (sq, en) => save.lang == 'sq' ? sq : en;
@@ -123,6 +124,7 @@ function stepCin(dt) {
   if (G.cb == 1 && c > 2.95) { G.cb = 2; P.vy = 12.5; P.air = true; P.spin = 1; P.turns = 1; P.spr = 1.1; splash(0, 4, 4, 2.4); ringWave(0, 5, 1.1); Snd.play('smash'); Snd.play('jump'); G.shake = .6; burst(0, .4, 1.6, 40, [0xffffff, cur.shal.getHex()], 12, .7, 1.1); G.sp = 32; }
 }
 function startRun(at = 0, scene) {
+  if (wantTier() != TI) { G.s = 'menu'; resize(); } paceStart();
   G.cvAt = 420 + rnd(160); G.cvE = 0; G.near = 0; P.trk = 0; P.sp1 = false; P.spin = 0; hadVP = false; if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); }
   if (G.ev) endEvent(true); clearAll(); resetScenery(); dress(save.rider, save.board);
   Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: 750, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
@@ -321,7 +323,7 @@ function stepLife(dt, run) {
 }
 // ---------- every board leaves its own mark; the rarer it is, the more it does ----------
 function boardFx(dt, w0, low) {
-  const id = boardD.id, r = boardD.r, k = dt * (save.q == 'low' ? 28 : 60), y = P.y + w0, R = () => Math.random() < k; if (P.dead) return;
+  const id = boardD.id, r = boardD.r, k = dt * (TI < 2 ? 26 : TI < 4 ? 42 : 60), y = P.y + w0, R = () => Math.random() < k; if (P.dead) return;
   const tail = (c, sz, l, gr, sp = 1.2, kind) => puff(P.x + rnd(-.28, .28), y + .16, rnd(.7, 1.3), rnd(-1, 1) * sp, rnd(.3, 1.8) * sp, G.sp * .3 + rnd(2), pick(c), sz, l, gr, kind);
   if (id == 'draco') { if (R()) tail([0xff5316, 0xff8a1f, 0xffd24d], rnd(.35, .62), .45, -5); if (Math.random() < k * .4) puff(P.x + rnd(-.3, .3), y + .3, 1.4, rnd(-.5, .5), rnd(1, 2), G.sp * .3, 0x3a3030, .5, .8, -2, 1); }
   else if (id == 'glacier') { if (Math.random() < k * .7) tail([0xdff6ff, 0x9fe4ff], rnd(.16, .26), .8, 2, 1.3, 3); if (Math.random() < k * .5) tail([0xe9fbff], .8, .9, -.3, .5, 1); }
@@ -368,7 +370,7 @@ function update(rdt) {
   let dt = rdt; G.t += dt; const run = G.s == 'run'; if (G.s == 'intro') dt = stepIntro(rdt);
   if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (run && P.sp1 && P.air && !P.dead && Math.abs(P.vy) < 5) dt *= .42; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
   if (run) {
-    if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > 1.25) { G.s = 'over'; UI.over(); } }
+    if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > 1.25) { G.s = 'over'; paceEnd(); UI.over(); } }
     else { const dd = Math.max(0, G.D), tgt = G.cin >= 0 ? (G.cin > 2.9 ? 32 : 17) : (21 + 42 * (1 - Math.exp(-dd / 2300)) + dd * .003) * (G.fx.rocket > 0 ? 1.55 : 1) * (G.ev && G.ev.k == 'tsunami' && G.ev.phase == 'run' ? 1.15 : 1); G.sp += (tgt - G.sp) * Math.min(1, dt * 1.5); }
   } else if (G.s == 'over') G.sp *= Math.exp(-rdt * 2);
   const ds = G.sp * dt; G.D += ds;
@@ -478,7 +480,7 @@ function update(rdt) {
 
   stepPts(dt); stepWeather(dt, G.sp, G.t); stepScenery(G.D, G.t); stepShores(G.objs, G.D); cam(rdt); storm(rdt, run);
   postU.uLn.value = run && !P.dead && !calm && G.cin < 0 ? Math.max(sst(30, 62, G.sp) * .8, G.fx.rocket > 0 ? 1 : 0) * (G.cave ? .5 : 1) : 0; postU.uTm.value = G.t;
-  sea.position.set(0, 0, 0); sky.position.copy(camera.position); if (run) UI.tick(rdt); if (Snd.seaG) Snd.seaG.gain.value = .045 + G.sp * .0022;
+  sea.position.set(0, 0, 0); if (TI < 2) { const q = 1 / (1 + Math.max(0, P.y) * .8); seaU.uBl.value.set(P.x + P.y * .5, .1 + P.y * .3, P.dead ? 0 : .4 + .6 * q, .9 + .8 * q); } sky.position.copy(camera.position); if (run) UI.tick(rdt); if (Snd.seaG) Snd.seaG.gain.value = .045 + G.sp * .0022;
 }
 
 let boltT = 6, boltK = 0;
@@ -513,15 +515,32 @@ if (document.documentElement.classList.contains('app')) { // the page may grow a
   let W = 0, H = 0, n = 0; const look = () => { const d = innerHeight > innerWidth && navigator.standalone && ++n > 4 ? screen.height - innerHeight : 0, gap = d > 8 && d < 110 ? d : 0; if (gap != seaGap || innerWidth != W || innerHeight != H) { W = innerWidth; H = innerHeight; seaGap = gap; document.documentElement.style.setProperty('--gap', gap + 'px'); if (window.ready) resize(); else W = 0; } }; setInterval(look, 400);
 }
 function resize() {
-  const w = innerWidth, h = innerHeight + seaGap, pr = Math.min(devicePixelRatio || 1, Q[save.q].pr); applyQ(save.q, w, h, pr); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; baseFov = w / h < .8 ? 66 : 54; pMat.uniforms.uS.value = h * pr * .8; camera.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight + seaGap, pr = Math.min(devicePixelRatio || 1, TQ.pr); if (wantTier() != TI && G.s != 'run') { setTier(); return resize(); } applyQ(w, h, pr); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; baseFov = w / h < .8 ? 66 : 54; pMat.uniforms.uS.value = h * pr * rScale * .8; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 
 let last = 0, slowN = 0, manual = false;
+// keeps the game smooth: while you surf only the number of pixels changes, a little at a time; heavier changes wait for the next menu, because they would stop the picture for a moment
+const pc = { n: 0, t: 0, good: 0, down: 0, base: 0, hold: false, time: 0, low: 1 };
+function paceStart() { pc.n = pc.t = pc.good = pc.down = pc.time = 0; pc.hold = false; pc.low = 1; cutRef = false; if (rScale != 1) { rScale = 1; resize(); } }
+function pace(el) {
+  if (G.s != 'run' || el > 250) { pc.n = pc.t = 0; return; }
+  pc.time += el; pc.t += el; if (++pc.n < 32) return; const a = pc.t / pc.n, goal = save.fps == 30 ? 33.4 : 16.7; pc.n = pc.t = 0; if (pc.hold) return;
+  if (a > goal * 1.13) {
+    pc.good = 0; if (!pc.down) pc.base = a; pc.down++;
+    if (rScale > .63) { rScale = Math.max(.62, rScale * (a > goal * 1.6 ? .8 : .88)); pc.low = Math.min(pc.low, rScale); resize(); }
+    else if (!cutRef && (TQ.ref || TQ.mb)) cutRef = true;
+    else { pc.hold = true; if (a > pc.base * .93 && a < goal * 2.2) { rScale = pc.low = 1; cutRef = false; resize(); } } // fewer pixels do not help: the phone itself holds back (battery saver), so keep the good picture
+  } else if (a < goal * 1.04 && rScale < 1 && ++pc.good > 12 && pc.down < 6) { pc.good = 0; pc.down++; rScale = Math.min(1, rScale * 1.1); resize(); }
+}
+function paceEnd() { // after a run: remember what this phone can do
+  if (save.q != 'auto' || pc.time < 8000 || pc.hold && pc.low == 1) return; const t = wantTier();
+  if (cutRef || pc.low < .72) { if (t > 0) save.tier = save.tcap = t - 1; } else if (pc.low == 1 && pc.time > 40000 && t < Math.min(save.tcap ?? 4, 4)) save.tier = t + 1;
+  store();
+}
 function frame(now) {
   if (!manual) requestAnimationFrame(frame);
   const el = now - last; if (save.fps == 30 && el < 31) return; last = now; const dt = Math.min(.05, el / 1000);
-  // step quality down by itself on slower phones
-  if (G.s == 'run' && save.fps == 60) { slowN = el > 27 ? slowN + 1 : Math.max(0, slowN - .5); if (slowN > 100 && save.q != 'low') { save.q = save.q == 'high' ? 'mid' : 'low'; slowN = 0; resize(); } }
+  pace(el);
   if (G.s != 'pause') update(dt); draw();
 }

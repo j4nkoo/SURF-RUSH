@@ -75,7 +75,7 @@ const UI = {
     if (k == 'top') { t = L('Rekordet e tua', 'Your records'); h = save.top.length ? save.top.map((r, i) => `<div class="row"><b class="n" style="font-size:24px;width:30px">${i + 1}</b><div>${(RIDERS.find(x => x.id == r.r) || RIDERS[0]).n}<br><small>${fmt(r.d)} m</small></div><b class="n" style="font-size:24px">${fmt(r.s)}</b></div>`).join('') : `<p>${L('Ende pa rezultate. Luaj lojën e parë dhe shfaqet këtu.', 'No scores yet. Play your first run and it shows up here.')}</p>`; }
     if (k == 'set') {
       t = L('Cilësimet', 'Settings'); const sg = (n, key, o) => `<div class="row"><div>${n}</div><div class="seg">${o.map(([v, l]) => `<button data-a="set" data-v="${key},${v}" class="${String(save[key]) == v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`, oo = [['true', L('Po', 'On')], ['false', L('Jo', 'Off')]];
-      h = sg(L('Muzika', 'Music'), 'music', oo) + sg(L('Efektet', 'Sounds'), 'sfx', oo) + sg(L('Dridhja', 'Vibration'), 'buzz', oo) + sg(L('Grafika', 'Graphics'), 'q', [['low', L('Ulët', 'Low')], ['mid', L('Mes', 'Mid')], ['high', L('Lartë', 'High')]]) + sg(L('Turbullim lëvizjeje', 'Motion blur'), 'mb', oo) + sg('FPS', 'fps', [['30', '30'], ['60', '60']]) + `<button class="b w" data-a="tut">${L('Shfaq udhëzimet përsëri', 'Show the tutorial again')}</button><p class="sub">${L('Përparimi ruhet vetëm në këtë telefon.', 'Progress is saved on this phone only.')}</p><p class="sub" style="text-align:center">Created by j4nkoo</p>`;
+      h = sg(L('Muzika', 'Music'), 'music', oo) + sg(L('Efektet', 'Sounds'), 'sfx', oo) + sg(L('Dridhja', 'Vibration'), 'buzz', oo) + sg(L('Grafika', 'Graphics'), 'q', [['auto', 'Auto'], ['low', L('Ulët', 'Low')], ['mid', L('Mes', 'Mid')], ['high', L('Lartë', 'High')]]) + sg(L('Turbullim lëvizjeje', 'Motion blur'), 'mb', oo) + sg('FPS', 'fps', [['30', '30'], ['60', '60']]) + `<button class="b w" data-a="tut">${L('Shfaq udhëzimet përsëri', 'Show the tutorial again')}</button><p class="sub">${L('Përparimi ruhet vetëm në këtë telefon.', 'Progress is saved on this phone only.')}</p><p class="sub" style="text-align:center">Created by j4nkoo</p>`;
     }
     $('pt').textContent = t; $('body').innerHTML = h;
   },
@@ -135,9 +135,10 @@ const UI = {
 };
 Snd.on.music = save.music; Snd.on.sfx = save.sfx;
 async function boot() {
+  setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
   try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
-  makeTextures(save.q == 'high' ? 1024 : 512); prewarm(); resize(); toMenu(); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
+  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); const first = prewarm(); resize(); toMenu(); warm(first); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
   $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
   for (const r of RIDERS) if (save.own.includes(r.id)) try { await loadRider(r.id); } catch (e) { } // the ones you own arrive first, the rest when you look at them
 }

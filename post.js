@@ -54,16 +54,17 @@ const postM = new THREE.ShaderMaterial({
 });
 const postS = new THREE.Scene(), postC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), postQ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postM); postQ.frustumCulled = false; postS.add(postQ);
 const hv = new THREE.Vector3(), gT = new THREE.Vector3(), prevVP = new THREE.Matrix4(); let hadVP = false;
-function sizePost(q, w, h, pr) { mainRT.setSize(Math.round(w * pr), Math.round(h * pr)); const n = q == 'high' ? 9 : 5; if (postM.defines.N != n) { postM.defines.N = n; postM.needsUpdate = true; } hadVP = false; }
+function sizePost(taps, w, h, pr) { mainRT.setSize(Math.round(w * pr), Math.round(h * pr)); const n = Math.max(3, taps); if (postM.defines.N != n) { postM.defines.N = n; postM.needsUpdate = true; } hadVP = false; }
 function stepGrade(dt, now) {
   const g = GRADES[WORLDS[worldI].id], k = now ? 1 : 1 - Math.exp(-dt * 1.4), ev = G.ev && G.ev.phase != 'wait', slow = G.fx.slow > 0;
   gr.sh.lerp(tmpC.set(g.sh), k); gr.hi.lerp(tmpC.set(g.hi), k);
   gT.set(g.con + (ev ? .07 : 0), g.sat * (P.dead ? .45 : slow ? .6 : 1), g.vig + (ev ? .1 : 0) + (slow ? .15 : 0)); gr.v.lerp(gT, now ? 1 : 1 - Math.exp(-dt * 3));
 }
+let needZ = false; pts.onAfterRender = () => { if (!needZ) mainRT.depthBuffer = false; }; // the depth picture is only copied when the blur needs it
 function renderFinal() {
   camera.updateMatrixWorld(); const U = postU;
   U.uVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  const on = gl2 && save.mb && save.q != 'low' && G.s == 'run' && !P.dead && hadVP; U.uMb.value = on ? 1 : 0;
+  const on = gl2 && save.mb && TQ.mb && !cutRef && G.s == 'run' && !P.dead && hadVP; U.uMb.value = on ? 1 : 0;
   if (on) {
     U.uInv.value.copy(camera.projectionMatrixInverse); U.uCam.value.copy(camera.matrixWorld);
     // half of the camera's own movement, so lane changes stay readable
@@ -73,6 +74,6 @@ function renderFinal() {
     U.uHero.value.set(hv.x * .5 + .5, hv.y * .5 + .5, .75 / (d * t * camera.aspect), .85 / (d * t));
   }
   prevVP.copy(U.uVP.value); hadVP = true;
-  renderer.setRenderTarget(mainRT); renderer.render(scene, camera); renderer.setRenderTarget(null);
+  needZ = on; renderer.setRenderTarget(mainRT); renderer.render(scene, camera); mainRT.depthBuffer = true; renderer.setRenderTarget(null);
   renderer.shadowMap.autoUpdate = false; renderer.render(postS, postC);
 }
