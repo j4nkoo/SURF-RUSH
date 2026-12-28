@@ -29,7 +29,7 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>if (navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) document.documentElement.classList.add('app');</script>
-<script>window.GV=27</script>
+<script>window.GV=28</script>
 </head>
 <body>
 <canvas id="sea" aria-label="Surf Rush"></canvas>
@@ -45,17 +45,18 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 #sides span{width:56px;height:56px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #a9c6d8,0 8px 12px #0b2f4e33}#sides i{position:absolute;top:-4px;right:-3px;width:17px;height:17px;border-radius:50%;background:#ff3b4e;border:3px solid #fff}
 #home{display:grid;gap:14px}
 #play{min-height:74px;border-radius:26px;font-size:42px;width:100%;box-shadow:0 6px 0 #b52a2a,0 12px 18px #0b2f4e44;animation:beat 1.8s infinite}
-#nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#nav button{height:60px;border-radius:20px;background:#0b2f4ed9;color:#fff;font:400 16px/1 var(--d);display:flex;align-items:center;justify-content:center;gap:7px}#nav button:active{background:#0b2f4e}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#nav button{border-radius:20px;background:#0b2f4ed9;color:#fff;font:400 15px/1 var(--d);display:grid;place-items:center;align-content:center;gap:4px}#nav button:active{background:#0b2f4e}
 .load{background:#0b2f4ed9;border-radius:24px;padding:11px 11px 15px;color:#fff;text-align:center}.load h3{font-size:18px;line-height:1.1;margin-bottom:9px}.load>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .load button{position:relative;background:#fff;color:var(--ink);border:3px solid #fff;border-radius:18px;padding:7px 2px 6px;display:grid;justify-items:center;gap:4px;font:900 13px/1.1 Nunito,sans-serif;box-shadow:0 4px 0 #a9c6d8}.load button:active{transform:translateY(3px);box-shadow:0 1px 0 #a9c6d8}.load small{display:flex;align-items:center;gap:3px;font:400 15px/1 var(--d);height:17px}.load small.own{color:#0f8f50}
 .load .on{background:#fff3c4;border-color:var(--sun);box-shadow:0 4px 0 #d78f00}.load .ck{position:absolute;top:-9px;right:-7px}.load button:disabled>*{opacity:.42}.load button:disabled{background:#dfe9ee}
-#mdots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#mdots button{height:46px;border-radius:13px;border:3px solid #fff;box-shadow:0 2px 6px #0b2f4e40}#mdots .on{outline:4px solid var(--sun)}#mdots .lk{filter:saturate(.35) brightness(.72)}
-#nx{align-self:flex-end;background:#fffef6;color:#0b2f4e;border-radius:16px;padding:7px 12px;font:900 14px/1.1 Nunito,sans-serif;text-align:right}#nx[hidden]{display:none}
+#mdots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}#mdots button{height:46px;border-radius:13px;border:3px solid #fff;box-shadow:0 2px 6px #0b2f4e40}#mdots .on{outline:4px solid var(--sun)}#mdots .lk{filter:saturate(.35) brightness(.72)}
+#nx{align-self:flex-end;background:#fffef6;color:#0b2f4e;border-radius:16px;padding:7px 12px;font:900 14px/1.1 Nunito,sans-serif;text-align:right}#nx.m{background:var(--sun);font:400 34px/1 var(--d);padding:8px 16px;border-radius:20px}#nx[hidden]{display:none}
 @media(max-height:700px){#play{min-height:60px;font-size:34px}#nav button{height:50px}#home{gap:11px}.load button>svg{width:34px;height:34px}.load h3{margin-bottom:6px;font-size:16px}#sides span{width:48px;height:48px}}
 /* compact power picker so the surfer has the stage */
 .load{padding:8px 9px 11px;border-radius:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center}.load h3{font-size:15px;margin:0;max-width:52px;text-align:left}.load button{padding:4px 1px 4px;border-width:2px;border-radius:14px;gap:2px;font-size:12px}.load button>svg{width:27px;height:27px}.load small{font-size:13px;height:14px}.load small svg{width:13px;height:13px}.load .ck{top:-7px;right:-5px}.load .ck svg{width:20px;height:20px}
 #box .load{grid-template-columns:minmax(0,1fr)}#box .load h3{max-width:none;text-align:center}
-#home{gap:11px}#play{min-height:66px;font-size:38px}#nav button{height:54px}
+#home{gap:11px}#play{min-height:66px;font-size:38px}#nav button{height:62px}
+@media(max-height:700px){#nav button{height:54px;gap:2px}#nav svg{width:23px;height:23px}#sides>div{gap:9px}#sides button{gap:4px}}
 </style>
 <div id="menu" class="lay">
   <div id="top"></div>
@@ -110,6 +111,17 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:#fff;background:linear-gradient(#1f8fe8,#bdf1ff 52%,#0fb5cf 52%,#0a5f96);z-index:20;transition:opacity .5s;padding:20px}
 #load b{font:400 84px/.86 var(--d);transform:rotate(-4deg);text-shadow:0 5px 0 #0a5f96}#load p{background:#0b2f4e;border-radius:14px;padding:8px 16px}
 </style>
+<style>
+.row.me{background:#fff0b8}.rkr{text-align:left}.rkh{display:grid;justify-items:center;gap:6px;text-align:center}.rkh h3{font-size:30px;line-height:1}.rkh .bar{width:100%;margin:2px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.two .b{font-size:17px;padding:6px 8px}
+#nm,#cc,.fi{font:900 17px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid #b9dfe9;border-radius:14px;padding:9px 11px;width:100%;-webkit-user-select:text;user-select:text}#cc{width:42%}
+.czg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cz{display:grid;justify-items:center;align-content:start;gap:4px;background:#e3f6fa;border:3px solid #e3f6fa;border-radius:16px;padding:8px 2px 6px;font:900 13px/1.15 Nunito,sans-serif}.cz i{width:40px;height:40px;border-radius:50%;box-shadow:0 2px 5px #0b2f4e44}.cz small{display:flex;align-items:center;gap:3px;min-height:15px;font:400 13px/1 var(--d);color:#3a5d78}.cz.on{border-color:var(--sun);background:#fff3c4}.cz:disabled{opacity:.6}
+#pan .seg button{padding:0 6px;font-size:15px}
+#cer{position:fixed;inset:0;z-index:8;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:space-between;padding:calc(7vh + var(--st)) 20px calc(7vh + var(--sb))}#cer>i{position:absolute;left:0;right:0;height:calc(5vh + var(--st));background:#06182a;top:0;animation:bar .4s}#cer>i+i{top:auto;bottom:0}@keyframes bar{from{transform:scaleY(0)}}#cer .up{display:grid;justify-items:center;gap:10px;animation:pop .5s .1s both}#cer .up p{font:400 24px/1.1 var(--d);text-shadow:0 2px 5px #0b2f4e}#cer .lo{display:grid;justify-items:center;gap:8px;animation:pop .5s .75s both}#cer h2{font-size:clamp(44px,14vw,66px);line-height:1;text-shadow:0 4px 0 #0b2f4e}#cer .lo p{font-size:18px;max-width:320px;text-shadow:0 1px 5px #0b2f4e,0 0 2px #0b2f4e}#cer .b{min-width:180px;margin-top:6px;color:var(--ink)}#cer .ic{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%)}#cer .ic svg{width:150px;height:150px;filter:drop-shadow(0 8px 12px #0b2f4e66);animation:pop .6s .3s both}
+#lb{position:fixed;inset:0;pointer-events:none}#lb::before,#lb::after{content:'';position:absolute;left:0;right:0;height:8%;background:#06182a;top:0;transform:translateY(-101%);transition:transform .35s}#lb::after{top:auto;bottom:0;transform:translateY(101%)}#lb.on::before,#lb.on::after{transform:none}#hud{transition:opacity .25s}#hud.cine{opacity:0}
+#ban.rec{background:linear-gradient(90deg,#7d3cff00,#7d3cff 22%,#e2388f 78%,#e2388f00)}#ban.rec p{font:400 34px/1.1 var(--d)}#ban.map h2{font-size:clamp(34px,10vw,54px)}
+</style>
+<div id="lb" aria-hidden="true"></div>
 <div id="box" hidden></div>
 <div id="load"><b>Surf<br>Rush</b><p id="lm">Getting the ocean ready</p></div>
 
@@ -130,6 +142,8 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 <script src="game.js"></script>
 <script src="fall.js"></script>
 <script src="maps.js"></script>
+<script src="modes.js"></script>
+<script src="plus.js"></script>
 <script src="intro.js"></script>
 <script src="ui.js"></script>
 <script src="install.js"></script>

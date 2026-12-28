@@ -7,8 +7,11 @@ const WORLDS = [
   { id: 'atlantis', sq: 'Atlantida e Lashtë', en: 'Atlantis', about: 'Temples and pillars of a lost city.', top: 0x06455e, hor: 0x8ff0c8, deep: 0x065a68, shal: 0x1fc79a, foam: 0xe9ffd8, sun: 0xfff0b0, amb: 0xb0ffe4, li: .95, sy: .3, sky: [.6, .5, .5], full: ['column', 'column', 'rock'], low: ['shark', 'wave', 'barrel'], high: ['bridge', 'net'], big: ['pirate'], sc: ['temple', 'ruins', 'arch', 'ruins', 'stack'], part: 4, key: 62, bpm: 104, sc_: [0, 2, 5, 7, 9], wv: 'triangle', ch: [0, 5, 10, 7] },
   { id: 'pirate', sq: 'Mbretëria e Piratëve', en: 'Pirate Bay', about: 'Old galleons, wrecks and skull island.', top: 0x24506e, hor: 0xe9cf96, deep: 0x0c4f52, shal: 0x2fa889, foam: 0xfff2d6, sun: 0xffd98a, amb: 0xd8dcc0, li: .95, sy: .2, sky: [1, 0, 0], full: ['speedboat', 'rock', 'rock'], low: ['barrel', 'barrel', 'shark'], high: ['bridge', 'net'], big: ['pirate'], sc: ['skull', 'galleon', 'wreck', 'darkisle', 'galleon', 'skull'], part: 0, key: 57, bpm: 126, sc_: [0, 2, 3, 7, 8], wv: 'square', ch: [0, 8, 3, 7] },
   { id: 'sunset', sq: 'Perëndimi i Diellit', en: 'Golden Sunset', about: 'The calm sea at the end of the day.', top: 0x3d4a9a, hor: 0xffa76b, deep: 0x1d4f86, shal: 0xe08a6a, foam: 0xfff0dd, sun: 0xffb04a, amb: 0xffc9a8, li: 1, sy: .13, sky: [.85, 0, 0], full: ['yacht', 'speedboat', 'rock'], low: ['barrel', 'jetski', 'wave'], high: ['bridge', 'net'], big: ['cargo'], sc: ['island', 'arch', 'sailboat', 'superyacht', 'hut', 'stack'], part: 0, key: 58, bpm: 104, sc_: [0, 2, 4, 7, 9], wv: 'triangle', ch: [0, 5, 9, 7] },
-  { id: 'storm', sq: 'Stuhia e Madhe', en: 'The Great Storm', about: 'Lightning, rain and the highest waves.', top: 0x1c2a3c, hor: 0x7f93a3, deep: 0x10324a, shal: 0x2f6f7e, foam: 0xe6eef2, sun: 0xc9d8e6, amb: 0x9fb4c4, li: .72, sy: .5, sky: [1, 0, 0], st: 1, full: ['yacht', 'rock', 'speedboat'], low: ['barrel', 'shark', 'wave', 'wave'], high: ['bridge', 'net'], big: ['pirate', 'cargo'], sc: ['lighthouse', 'stack', 'wreck', 'arch', 'darkisle'], part: 5, key: 54, bpm: 138, sc_: [0, 2, 3, 7, 8], wv: 'sawtooth', ch: [0, 8, 5, 7] }
+  { id: 'storm', sq: 'Stuhia e Madhe', en: 'The Great Storm', about: 'Lightning, rain and the highest waves.', top: 0x1c2a3c, hor: 0x7f93a3, deep: 0x10324a, shal: 0x2f6f7e, foam: 0xe6eef2, sun: 0xc9d8e6, amb: 0x9fb4c4, li: .72, sy: .5, sky: [1, 0, 0], st: 1, full: ['yacht', 'rock', 'speedboat'], low: ['barrel', 'shark', 'wave', 'wave'], high: ['bridge', 'net'], big: ['pirate', 'cargo'], sc: ['lighthouse', 'stack', 'wreck', 'arch', 'darkisle'], part: 5, key: 54, bpm: 138, sc_: [0, 2, 3, 7, 8], wv: 'sawtooth', ch: [0, 8, 5, 7] },
+  { id: 'deep', sq: 'Nën ujë', en: 'Underwater', about: 'Coral, wrecks, submarines and sharks below the surface.', top: 0x7fe9f2, hor: 0x0f7fa6, deep: 0x0a4a6e, shal: 0x36bccb, foam: 0xdffcff, sun: 0xd6fff4, amb: 0xa9ecff, li: .85, sy: 1.6, sky: [0, 0, 0], amp: .30, fog: [16, 118], full: ['rock', 'column', 'sub', 'sub'], low: ['mine', 'coral', 'shark'], high: ['net'], big: ['navsub'], sc: ['coralbank', 'wreck', 'coralbank', 'kelp', 'ruins', 'coralbank'], part: 6, key: 59, bpm: 96, sc_: [0, 2, 4, 7, 11], wv: 'sine', ch: [0, 9, 5, 4] }
 ];
+const DEEP = 8; // not on the way like the others: a gate can lead down there, and another one back up
+const wxT = { k: '', st: 0, dim: 0, fog: 0, amp: 0, part: 0 }, WXC = { top: 0x22303f, hor: 0x8296a3, deep: 0x12374c, shal: 0x33727e, sun: 0xcfdce6, amb: 0x9fb4c4 }; // the weather on top of a map
 // A painted canvas can be wiped by the phone when memory runs short, and everything drawn on it turns black. So every painting is copied into plain memory at once
 const CV = [];
 function canvasTex(paint) {
@@ -45,7 +48,7 @@ const noiseTex = (() => {
   }
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 })();
-const seaU = { uNs: { value: noiseTex }, uBl: { value: new THREE.Vector4(0, 0, 0, 0) }, uD: { value: 0 }, uT: { value: 0 }, uTop: { value: cur.top }, uHor: { value: cur.hor }, uDeep: { value: cur.deep }, uShal: { value: cur.shal }, uFoam: { value: cur.foam }, uSun: { value: cur.sun }, uSd: { value: new THREE.Vector3(.2, .42, -1).normalize() }, uSky: { value: new THREE.Vector3(1, 0, 0) }, uRef: { value: null }, uRq: { value: 0 }, uSM: { value: null }, uSMat: { value: sunL.shadow.matrix }, uSh: { value: 0 }, uTx: { value: 1 / 2048 }, uTex: { value: null }, uRip: { value: 0 }, uAmp: { value: 1.25 }, uSt: { value: 0 }, uIsl: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 999, 1, 0)) }, uObs: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 999, 1, 1)) }, uRg: { value: Array.from({ length: 3 }, () => new THREE.Vector4(0, 0, 99, 0)) } };
+const seaU = { uNs: { value: noiseTex }, uBl: { value: new THREE.Vector4(0, 0, 0, 0) }, uD: { value: 0 }, uT: { value: 0 }, uTop: { value: cur.top }, uHor: { value: cur.hor }, uDeep: { value: cur.deep }, uShal: { value: cur.shal }, uFoam: { value: cur.foam }, uSun: { value: cur.sun }, uSd: { value: new THREE.Vector3(.2, .42, -1).normalize() }, uSky: { value: new THREE.Vector3(1, 0, 0) }, uRef: { value: null }, uRq: { value: 0 }, uSM: { value: null }, uSMat: { value: sunL.shadow.matrix }, uSh: { value: 0 }, uTx: { value: 1 / 2048 }, uTex: { value: null }, uRip: { value: 0 }, uAmp: { value: 1.25 }, uSt: { value: 0 }, uFg: { value: new THREE.Vector2(55, 180) }, uIsl: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 999, 1, 0)) }, uObs: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 999, 1, 1)) }, uRg: { value: Array.from({ length: 3 }, () => new THREE.Vector4(0, 0, 99, 0)) } };
 
 // one ocean for the eye and for the physics: chop, a long rolling swell, and rings pushed out by anything heavy that lands in it
 function waveH(x, z, D, t) {
@@ -68,7 +71,7 @@ const sea = new THREE.Mesh(seaGeo(90, 150), new THREE.ShaderMaterial({
     p.y=h; vH=h/uAmp; vec4 w=modelMatrix*vec4(p,1.); vW=vec3(w.x,w.y,w.z); vec4 m=viewMatrix*w; vZ=-m.z; m.y-=m.z*m.z*.0005; vC=projectionMatrix*m; gl_Position=vC; }`,
   fragmentShader: `#include <packing>
   ${gl2ok ? 'precision highp sampler2DArray; uniform sampler2DArray uTex; uniform float uRip;' : ''}
-  uniform float uD,uT,uRq,uSh,uTx; uniform sampler2D uRef,uSM; uniform mat4 uSMat; varying vec4 vC; uniform vec3 uTop,uHor,uDeep,uShal,uFoam,uSun,uSd,uSky; varying vec3 vW,vN; varying float vH,vZ,vRg; uniform float uSt,uAmp; uniform vec4 uIsl[6],uObs[6];
+  uniform vec2 uFg; uniform float uD,uT,uRq,uSh,uTx; uniform sampler2D uRef,uSM; uniform mat4 uSMat; varying vec4 vC; uniform vec3 uTop,uHor,uDeep,uShal,uFoam,uSun,uSd,uSky; varying vec3 vW,vN; varying float vH,vZ,vRg; uniform float uSt,uAmp; uniform vec4 uIsl[6],uObs[6];
   uniform sampler2D uNs; uniform vec4 uBl;
   float cell(vec2 p,float t){ p*=.0625; return min(texture2D(uNs,p+vec2(t,-t*.6)*.016).r,texture2D(uNs,p.yx*vec2(1.,-1.)+vec2(-t*.7,t)*.016+.37).g)*2.; }
 #if SHN>0
@@ -114,7 +117,7 @@ const sea = new THREE.Mesh(seaGeo(90, 150), new THREE.ShaderMaterial({
 #if !LQ
     if(uSt>.05&&near>.05){ vec2 rp=p*1.7; vec2 ri=floor(rp); float rt=fract(uT*1.6+fract(sin(dot(mod(ri,289.),vec2(12.99,78.23)))*437.5)*7.); float rr=length(fract(rp)-.5); col+=vec3(.6)*uSt*near*smoothstep(.05,.0,abs(rr-rt*.42))*(1.-rt)*.45; } // rain rings
 #endif
-    col=mix(col,uHor,smoothstep(55.,180.,vZ));
+    col=mix(col,uHor,smoothstep(uFg.x,uFg.y,vZ));
     gl_FragColor=vec4(col,1.); }`
 }));
 sea.frustumCulled = false; sea.renderOrder = 1; scene.add(sea);
@@ -188,7 +191,7 @@ const was = [], sw = [];
 function draw() {
   renderer.shadowMap.autoUpdate = true;
   { const f = TI < 2 && G.s == 'run' && G.cin < 0; if (!!rider.far !== f) lod(rider.g, rider.far = f); }
-  seaU.uRq.value = TQ.ref && !cutRef ? 1 : 0;
+  seaU.uRq.value = TQ.ref && !cutRef && worldI != DEEP ? 1 : 0;
   if (seaU.uRq.value) {
     camera.updateMatrixWorld(); refCam.projectionMatrix.copy(camera.projectionMatrix); refCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
     refCam.matrix.copy(mirY).multiply(camera.matrixWorld).multiply(mirX); refCam.matrixWorldNeedsUpdate = true;
@@ -204,14 +207,14 @@ function draw() {
 noRef.push(sea);
 
 let worldI = 0, blend = 1;
-const tmpC = new THREE.Color();
-function setWorld(i, now) { worldI = i % WORLDS.length; blend = now ? 1 : 0; envT = 0; if (now) { mixWorld(1); bakeEnv(); } }
+const tmpC = new THREE.Color(), tmpW = new THREE.Color(), tmpV = new THREE.Color();
+function setWorld(i, now) { if (now) wxT.k = '', wxT.st = wxT.dim = wxT.fog = wxT.amp = wxT.part = 0; worldI = i % WORLDS.length; blend = now ? 1 : 0; envT = 0; if (now) { mixWorld(1); bakeEnv(); } }
 function mixWorld(k) {
   const w = WORLDS[worldI];
-  for (const c of ['top', 'hor', 'deep', 'shal', 'foam', 'sun', 'amb']) cur[c].lerp(tmpC.set(w[c]), k);
-  cur.li += (w.li - cur.li) * k; cur.sy += (w.sy - cur.sy) * k;
-  for (let i = 0; i < 3; i++) cur.sky[i] += (w.sky[i] - cur.sky[i]) * k;
-  seaU.uSd.value.set(.3, cur.sy, -1).normalize(); seaU.uSky.value.fromArray(cur.sky); cur.st = (cur.st || 0) + ((w.st || 0) - (cur.st || 0)) * k; seaU.uSt.value = cur.st; seaU.uAmp.value = 1.25 + cur.st * .95;
+  for (const c of ['top', 'hor', 'deep', 'shal', 'foam', 'sun', 'amb']) { tmpC.set(w[c]); if (WXC[c] && wxT.dim) tmpC.lerp(tmpW.set(WXC[c]), wxT.dim); if (c == 'top' && wxT.fog) tmpC.lerp(tmpW.set(w.hor).lerp(tmpV.set(WXC.hor), wxT.dim), wxT.fog * .8); cur[c].lerp(tmpC, k); }
+  cur.li += (w.li * (1 - wxT.dim * .28) - cur.li) * k; cur.sy += (w.sy - cur.sy) * k;
+  for (let i = 0; i < 3; i++) cur.sky[i] += (w.sky[i] * (1 - (i ? wxT.dim : 0)) * (1 - wxT.fog * .85) - cur.sky[i]) * k;
+  seaU.uSd.value.set(.3, cur.sy, -1).normalize(); seaU.uSky.value.fromArray(cur.sky); cur.st = (cur.st || 0) + (Math.max(w.st || 0, wxT.st) - (cur.st || 0)) * k; seaU.uSt.value = cur.st; cur.am = (cur.am || 0) + (wxT.amp - (cur.am || 0)) * k; cur.ba = (cur.ba ?? 1.25) + ((w.amp || 1.25) - (cur.ba ?? 1.25)) * k; seaU.uAmp.value = cur.ba + cur.st * .95 + cur.am; { const f = w.fog || [65, VIEW + 5], n = f[0] + (22 - f[0]) * wxT.fog, r = f[1] + (112 - f[1]) * wxT.fog, F = scene.fog; F.near += (n - F.near) * k; F.far += (r - F.far) * k; seaU.uFg.value.set(F.near * .85, F.far); }
   scene.fog.color.copy(cur.hor); sunL.color.copy(cur.sun).lerp(tmpC.set(0xffffff), .45); sunL.intensity = cur.li * 1.25; hemi.color.copy(cur.amb); hemi.groundColor.copy(cur.shal); hemi.intensity = TQ.env ? .18 : 1.05;
 }
 mixWorld(1); bakeEnv();
@@ -239,6 +242,7 @@ const pts = mkPts(pt.p, pt.c, pt.s, pt.k);
 // kind: 0 spray, 1 mist, 2 streak, 3 spark. Pale colours are water, everything else glows
 function puff(x, y, z, vx, vy, vz, col, size, life, grav = 9, kind) {
   const i = pt.i = (pt.i + 1) % PN, j = i * 3; tmpC.set(col); if (kind === undefined) { const mn = Math.min(tmpC.r, tmpC.g, tmpC.b); kind = mn > .8 || col === cur.shal.getHex() || col === cur.foam.getHex() ? 0 : 3; if (kind == 0) { size *= 1.9; if (mn < .8) tmpC.lerp(cur.foam, .6); } else size *= 1.25; }
+  if (worldI == DEEP && kind < 2) { kind = 3; grav = -2; size *= .42; vx *= .4; vz *= .4; vy = Math.abs(vy) * .35; tmpC.set(0xcdf7ff); } // water in water: bubbles
   pt.p[j] = x; pt.p[j + 1] = y; pt.p[j + 2] = z; pt.v[j] = vx; pt.v[j + 1] = vy; pt.v[j + 2] = vz;
   pt.c[j] = tmpC.r; pt.c[j + 1] = tmpC.g; pt.c[j + 2] = tmpC.b; pt.z[i] = size; pt.l[i] = pt.m[i] = life; pt.g[i] = grav; pt.k[j] = kind; pt.k[j + 1] = rnd(6.28); pt.k[j + 2] = 1;
 }
@@ -252,12 +256,12 @@ function stepPts(dt) {
   for (const k of ['position', 'color', 'size', 'kind']) pts.geometry.attributes[k].needsUpdate = true;
 }
 // weather
-const WN = 220, wk = new Float32Array(WN * 3).map((_, i) => i % 3 == 0 ? 3 : i % 3 == 2 ? 1 : 0), wp = new Float32Array(WN * 3), wc = new Float32Array(WN * 3), ws = new Float32Array(WN), wr = new Float32Array(WN).map(() => Math.random());
+const WN = 360, wk = new Float32Array(WN * 3).map((_, i) => i % 3 == 0 ? 3 : i % 3 == 2 ? 1 : 0), wp = new Float32Array(WN * 3), wc = new Float32Array(WN * 3), ws = new Float32Array(WN), wr = new Float32Array(WN).map(() => Math.random());
 for (let i = 0; i < WN; i++) { wp[i * 3] = rnd(-22, 22); wp[i * 3 + 1] = rnd(0, 18); wp[i * 3 + 2] = rnd(-50, 10); }
 const weather = mkPts(wp, wc, ws, wk);
-const WX = [null, { c: [0xffffff], v: -3, s: .16 }, { c: [0xff7a1f, 0xffd04d, 0xff4a1f], v: 2.6, s: .14 }, { c: [0x26f3ff, 0xff2fd0, 0xa6ff3d], v: .8, s: .13 }, { c: [0xbfffe8, 0x7dffd6], v: 1.8, s: .19 }, { c: [0xb9d3e2, 0xdcecf5], v: -34, s: .62, k: 2 }];
+const WX = [null, { c: [0xffffff], v: -3, s: .16 }, { c: [0xff7a1f, 0xffd04d, 0xff4a1f], v: 2.6, s: .14 }, { c: [0x26f3ff, 0xff2fd0, 0xa6ff3d], v: .8, s: .13 }, { c: [0xbfffe8, 0x7dffd6], v: 1.8, s: .19 }, { c: [0xb9d3e2, 0xdcecf5], v: -34, s: .62, k: 2 }, { c: [0xdffcff, 0x9fe9ff], v: 2.4, s: .20 }, { c: [0xffffff, 0xe4f2ff], v: -9, s: .24 }, { c: [0x3a2c30, 0x5a4448, 0xff7a1f, 0x3a2c30], v: -4, s: .26, k: 1 }];
 function stepWeather(dt, sp, t) {
-  const w = WX[WORLDS[worldI].part], k = Math.min(1, dt * 2);
+  const w = WX[wxT.part || WORLDS[worldI].part], k = Math.min(1, dt * 2);
   for (let i = 0; i < WN; i++) {
     const j = i * 3; ws[i] += ((w ? w.s * (.5 + wr[i]) : 0) - ws[i]) * k;
     if (w) { wk[j] = w.k || 3; wk[j + 2] = w.k ? .5 : 1; tmpC.set(w.c[i % w.c.length]); wc[j] = tmpC.r; wc[j + 1] = tmpC.g; wc[j + 2] = tmpC.b; wp[j + 1] += w.v * dt * (.6 + wr[i]); }
@@ -332,7 +336,7 @@ function warm(list) {
 // build each model once, then clone it: clones share geometry
 function copyOf(P, k, S, n) { const l = P[k] || (P[k] = []); if (l.length < n) { const E = GEO[(S === SCENERY ? 's_' : 'm_') + k], q = E ? geoTree(E.t[l.length % E.t.length], E.g) : S[k](); if (!E) addLod(q, S === SCENERY ? 38 : k == 'tentacle' ? 60 : 44); l.push(q); } const o = pick(l).clone(); o.traverse(m => { if (m.material === TENT) m.customDepthMaterial = tentDepth; if (k == 'tsunami') m.castShadow = false; }); return o; }
 // the first world is built before the game opens; the rest is built piece by piece while a menu is showing
-const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js'];
+const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js', 'geo-e.js'];
 function prewarm() {
   const first = [], M = [], add = (P, k, S, i, now) => { const j = () => copyOf(P, k, S, i); if (now) first.push(j()); else { j.k = k; later.push(j); } };
   for (const k in MODELS) if (typeof MODELS[k] == 'function' && k != 'coin' && k != '_c' && k != 'sharkM') for (let i = 0; i < (k == 'container' ? 4 : 1); i++) add(protoM, k, MODELS, i + 1, !(['cave', 'dolphin', 'whale'].includes(k) || WORLDS.slice(1).some(w => [...w.full, ...w.low, ...w.high, ...w.big].includes(k)) && !['full', 'low', 'high', 'big'].some(q => WORLDS[0][q].includes(k))));

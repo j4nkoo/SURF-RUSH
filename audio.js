@@ -5,16 +5,18 @@ const Snd = {
     if (this.c) { if (this.c.state == 'suspended') this.c.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
-      const c = this.c = new A(); this.out = c.createDynamicsCompressor(); this.out.connect(c.destination);
+      const c = this.c = new A(); this.out = c.createDynamicsCompressor(); this.lpf = c.createBiquadFilter(); this.lpf.type = 'lowpass'; this.lpf.frequency.value = 20000; this.out.connect(this.lpf); this.lpf.connect(c.destination);
       this.mus = c.createGain(); this.fx = c.createGain(); this.mus.connect(this.out); this.fx.connect(this.out); this.vol();
       const b = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = c.createBufferSource(); s.buffer = b; s.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; const g = this.seaG = c.createGain(); g.gain.value = .05; s.connect(f); f.connect(g); g.connect(this.fx); s.start();
+      const loop = (ty, f) => { const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; q.type = ty; q.frequency.value = f; g.gain.value = 0; s.connect(q); q.connect(g); g.connect(this.fx); s.start(0, Math.random()); return g; }; this.rainG = loop('highpass', 3800); this.rushG = loop('lowpass', 900);
       { // a soft hall, made of fading noise
         const n = c.sampleRate * 1.7 | 0, r = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const q = r.getChannelData(k); let z = 0; for (let i = 0; i < n; i++) { const e = i / n; z += ((Math.random() * 2 - 1) - z) * (.75 - .6 * e); q[i] = z * Math.pow(1 - e, 3.2) * Math.min(1, i / 300); } }
         const v = c.createConvolver(), g2 = c.createGain(); v.buffer = r; g2.gain.value = .55; v.connect(g2); g2.connect(this.fx); this.rv = v; }
       setInterval(() => this.tick(), 60);
     } catch (e) { this.c = null; }
   },
+  under(on) { if (this.c) this.lpf.frequency.setTargetAtTime(on ? 620 : 20000, this.c.currentTime, .12); },
   vol() { if (!this.c) return; this.mus.gain.value = this.on.music ? .32 : 0; this.fx.gain.value = this.on.sfx ? .7 : 0; },
   tone(f, d, o = {}) {
     const c = this.c; if (!c) return; const t = o.at || c.currentTime, s = c.createOscillator(), g = c.createGain(); s.type = o.w || 'sine'; s.frequency.setValueAtTime(f, t); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + d);

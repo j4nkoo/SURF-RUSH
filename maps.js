@@ -2,7 +2,7 @@
 const MAP_FIRST = 500, MAP_LEN = 600;
 if (!Array.isArray(save.maps)) { save.maps = ['tropic']; const far = Math.max(0, ...save.top.map(t => t.d)); WORLDS.forEach((w, i) => { if (i && far >= MAP_FIRST + MAP_LEN * (i - 1)) save.maps.push(w.id); }); }
 if (save.vip) for (const w of WORLDS) if (!save.maps.includes(w.id)) save.maps.push(w.id);
-const hasMap = id => save.maps.includes(id), mapI = () => Math.max(0, WORLDS.findIndex(w => w.id == save.map && hasMap(w.id))), nextMap = () => WORLDS[(worldI + 1) % WORLDS.length];
+const hasMap = id => save.maps.includes(id), mapI = () => Math.max(0, WORLDS.findIndex(w => w.id == save.map && hasMap(w.id))), nextI = () => { if (worldI == DEEP) return G.back || 0; const n = (worldI + 1) % DEEP; return n % 2 ? n : DEEP; }, nextMap = () => WORLDS[nextI()]; // every second gate goes under water first
 const gate = { g: null, d: -1, on: false, id: '' };
 function gateModel() {
   if (gate.g) return; const g = gate.g = new THREE.Group(), R = 5.5, mk = () => new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
@@ -26,15 +26,15 @@ function stepMaps(dt, run) {
   }
   const z = G.D - G.wAt, near = z > -VIEW && !G.ev; g.visible = near; if (near) { const w = nextMap(); gateDress(w); g.position.set(0, 2.7 + Math.sin(G.t * 1.3) * .12, z); gate.sp.rotation.z += dt * .7; const k = Math.min(1, (z + VIEW) / 45); gate.u.k.value = k; g.scale.setScalar(.6 + .4 * (1 - Math.pow(1 - k, 3)));
     if (z > -80 && Math.random() < dt * (TI < 2 ? 14 : 34)) { const a = rnd(6.28); puff(Math.cos(a) * 5.7, 2.7 + Math.sin(a) * 5.7, z + .2, -Math.cos(a) * 2.4, -Math.sin(a) * 2.4, 2, pick([w.sun, w.foam]), rnd(.2, .42), .8, 0, 3); } }
-  if (chip) { const left = Math.ceil((G.wAt - G.D) / 5) * 5, on = live && !G.ev && left <= 200; if (chip.hidden == on) chip.hidden = !on; if (on) { const s = nextMap()[save.lang] + ' ' + left + ' m'; if (gate.txt != s) chip.textContent = gate.txt = s; } }
+  if (chip) { const wave = live && G.ev && G.ev.k == 'barrel' && G.ev.phase == 'run'; chip.classList.toggle('m', !!wave); if (wave) { chip.hidden = false; const s = 'x' + Math.floor(G.wm); if (gate.txt != s) chip.textContent = gate.txt = s; return; } const left = Math.ceil((G.wAt - G.D) / 5) * 5, on = live && !G.ev && left <= 200; if (chip.hidden == on) chip.hidden = !on; if (on) { const s = nextMap()[save.lang] + ' ' + left + ' m'; if (gate.txt != s) chip.textContent = gate.txt = s; } }
 }
 function travel() { // through the gate: everything behind the flash is already the new sea
-  const w = nextMap(), first = !hasMap(w.id); worldI = (worldI + 1) % WORLDS.length; setWorld(worldI, true); stepGrade(0, true); hadVP = false; G.wAt = G.D + MAP_LEN; G.maps = (G.maps || 0) + 1;
-  for (const s of scen) { scene.remove(s.o); scPool[s.k].push(s.o); } scen.length = 0; scNext = [G.D - 34, G.D - 22]; addScenery(G.D);
-  Snd.w = w; Snd.play('warp'); buzz([20, 30, 70]); G.score += 200; count('maps'); if (!calm) { camera.fov += 20; G.shake = Math.max(G.shake || 0, .22); }
+  const w = nextMap(), first = !hasMap(w.id); up = worldI == DEEP, down = nextI() == DEEP; if (down) G.back = (worldI + 1) % DEEP; worldI = nextI(); setWorld(worldI, true); G.wxT = rnd(7, 12); stepGrade(0, true); hadVP = false; G.wAt = G.D + MAP_LEN; G.maps = (G.maps || 0) + 1;
+  for (const s of scen) { scene.remove(s.o); scPool[s.k].push(s.o); } scen.length = 0; for (const a of life.splice(0)) give(a.m); lifeT = 2; scNext = [G.D - 34, G.D - 22]; addScenery(G.D);
+  Snd.w = w; Snd.play('warp'); buzz([20, 30, 70]); G.score += 200; if (down) { P.y = Math.max(P.y, 2.6); P.vy = -5; P.air = true; P.duck = 0; cp.y += 3; Snd.play('bigsplash'); } if (up) { P.vy = 13; P.air = true; P.duck = 0; P.trk = 0; cp.y = .5; splash(P.x, 0, 3.4, 1.8); ringWave(P.x, 0, 1.2); Snd.play('bigsplash'); if (!calm) wetLens(); } count('maps'); if (worldI == DEEP) count('dive'); if (!calm) { camera.fov += 20; G.shake = Math.max(G.shake || 0, .22); }
   let e = $('warp'); if (!e) { e = document.createElement('div'); e.id = 'warp'; e.setAttribute('aria-hidden', 'true'); $('sea').after(e); } const h = c => '#' + new THREE.Color(c).getHexString(); e.style.cssText = `position:fixed;inset:-12%;pointer-events:none;background:radial-gradient(circle at 50% 46%,#fff 0 12%,${h(w.sun)} 34%,${h(w.hor)} 62%,${h(w.shal)})`; if (e.animate) e.animate(calm ? [{ opacity: .6 }, { opacity: 0 }] : [{ opacity: .95, transform: 'scale(1)' }, { opacity: .6, transform: 'scale(1.15)', offset: .25 }, { opacity: 0, transform: 'scale(1.9)' }], { duration: calm ? 500 : 780, easing: 'ease-out', fill: 'forwards' }); else e.style.opacity = 0;
   for (let i = 0; i < (TI < 2 ? 20 : 44); i++) { const a = rnd(6.28), r = rnd(1.5, 5); puff(Math.cos(a) * r, 2.6 + Math.sin(a) * r * .8, rnd(-9, -2), Math.cos(a) * 3, Math.sin(a) * 3, rnd(14, 26), pick([w.sun, w.foam, 0xffffff]), rnd(.25, .5), rnd(.5, .9), 0, i % 2 ? 2 : 3); } splash(P.x, .5, 1.5, 1.4);
-  if (first) { save.maps.push(w.id); store(); G.got += 50; } UI.show('map', w[save.lang], first ? 'New map unlocked · +50 coins' : 'Map bonus +200', 2300);
+  if (first) { save.maps.push(w.id); store(); G.got += 50; } UI.show('map', w[save.lang], first ? 'New map unlocked · +50 coins' : down ? 'Mind the submarines' : 'Map bonus +200', 2300);
 }
 // nothing solid stands in front of a gate, and what comes after it belongs to the next map
 const rowWorld = d => d > G.wAt && !G.ev ? nextMap() : WORLDS[worldI];
@@ -43,8 +43,8 @@ function rowGate(d) { if (G.ev || d < G.wAt - 52 || d > G.wAt + 24) return false
 // the Maps panel: the sea behind it is the map you are looking at
 function mapShow(i) { if (worldI != i || G.mv !== i) { G.mv = i; worldI = i; setWorld(i, true); stepGrade(0, true); resetScenery(); scNext = [-95, -60]; Snd.w = WORLDS[i]; } }
 function mapPanel(ui) {
-  const i = ui.idx, w = WORLDS[i], own = hasMap(w.id), on = mapI() == i, need = MAP_FIRST + MAP_LEN * (i - 1); mapShow(i);
+  const i = ui.idx, w = WORLDS[i], own = hasMap(w.id), on = mapI() == i, _ = 0; mapShow(i);
   return `<div class="car"><button class="i" data-a="mnav" data-v="-1" aria-label="Previous">${IC.l}</button><div><h3>${w.en}</h3><p class="sub">${w.about}</p></div><button class="i" data-a="mnav" data-v="1" aria-label="Next">${IC.r}</button></div>`
     + `<div id="mdots" role="list">${WORLDS.map((q, k) => `<button data-a="mgo" data-v="${k}" role="listitem" aria-label="${q.en}" class="${k == i ? 'on' : ''}${hasMap(q.id) ? '' : ' lk'}" style="background:linear-gradient(#${new THREE.Color(q.top).getHexString()},#${new THREE.Color(q.hor).getHexString()} 55%,#${new THREE.Color(q.shal).getHexString()} 56%,#${new THREE.Color(q.deep).getHexString()})"></button>`).join('')}</div>`
-    + (own ? `<button class="b" data-a="map" ${on ? 'disabled' : ''}>${on ? 'You start here' : 'Start here'}</button>` : `<button class="b" disabled>Locked</button>`) + `<p class="sub" style="text-align:center">${own ? 'After this map a gate takes you to ' + WORLDS[(i + 1) % WORLDS.length].en + '.' : `Reach it by surfing: ${fmt(need)} m from Tropical Island, or through the gate of ${WORLDS[i - 1].en}.`}</p>`;
+    + (own ? `<button class="b" data-a="map" ${on ? 'disabled' : ''}>${on ? 'You start here' : 'Start here'}</button>` : `<button class="b" disabled>Locked</button>`) + `<p class="sub" style="text-align:center">${own ? i == DEEP ? 'After the dive a gate brings you back up.' : 'The next map is ' + WORLDS[(i + 1) % DEEP].en + '.' : i == DEEP ? 'Reach it through the gate of Neon City.' : `Reach it through the gate of ${WORLDS[i - 1].en}.`}</p>`;
 }

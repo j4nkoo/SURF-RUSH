@@ -8,7 +8,8 @@ const GRADES = {
   frozen: { sh: 0x6a80a2, hi: 0x82888c, con: 1.1, sat: .94, vig: 0.09 },
   volcano: { sh: 0x7b6d92, hi: 0xa27f56, con: 1.16, sat: 1.08, vig: 0.18 },
   neon: { sh: 0x5e6fa8, hi: 0x9a7498, con: 1.18, sat: 1.18, vig: 0.17 },
-  atlantis: { sh: 0x5e8c94, hi: 0x9a9068, con: 1.1, sat: 1.06, vig: 0.14 }
+  atlantis: { sh: 0x5e8c94, hi: 0x9a9068, con: 1.1, sat: 1.06, vig: 0.14 },
+  deep: { sh: 0x55809a, hi: 0x84a59c, con: 1.10, sat: 1.14, vig: 0.20 }
 };
 const gr = { sh: new THREE.Color(GRADES.tropic.sh), hi: new THREE.Color(GRADES.tropic.hi), v: new THREE.Vector3(1.08, 1.12, .16) };
 const gl2 = renderer.capabilities.isWebGL2;

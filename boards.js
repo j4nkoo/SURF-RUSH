@@ -77,12 +77,12 @@ const PAINT = {
 };
 function deckTexture(d) {
   const t = canvasTex(() => {
-  const W = 512, H = 1480, c = document.createElement('canvas'); c.width = 1024; c.height = 1480; const g = c.getContext('2d', PAINTCTX); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); PAINT[d.id](g, W, H, d); g.restore();
+  const W = 512, H = 1480, hue = czOf(d.id).h || 0, c = document.createElement('canvas'); c.width = 1024; c.height = 1480; const g = c.getContext('2d', PAINTCTX); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); PAINT[d.id](g, W, H, d); g.restore();
   // underside: colour bands and the same sign, smaller
   g.save(); g.translate(512, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.fillStyle = lgr(g, 0, 0, 0, H, [[0, hx(d.c[1])], [.5, hx(d.c[2])], [1, hx(d.c[1])]]); g.fillRect(0, 0, W, H); g.fillStyle = hx(d.c[0], .85); for (let i = 0; i < 4; i++) { poly(g, [[0, 300 + i * 150], [W / 2, 420 + i * 150], [W, 300 + i * 150], [W, 360 + i * 150], [W / 2, 480 + i * 150], [0, 360 + i * 150]]); g.fill(); } g.restore();
   // stringer, pinline and wax
   g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); const S = SHAPES[d.sh]; for (const [k, col, lw] of [[.90, 'rgba(255,255,255,.85)', 7], [.955, hx(d.c[1], .95), 16]]) { g.strokeStyle = col; g.lineWidth = lw; for (const q of [-1, 1]) { g.beginPath(); for (let i = 1; i < 60; i++) { const u = i / 60; g.lineTo(W / 2 + q * S.w(u) * k / .9 * W, (u * 2.56 + .02) / 2.6 * H); } g.stroke(); } }
-  return c; }); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+  hueCanvas(c, hue); return c; }); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
 const boardCache = {};
 function boardModel(d) {
@@ -114,5 +114,5 @@ function boardModel(d) {
   if (d.id == 'nebula') { spin(new Build().glow(tor(.60, .012, 6, 60), 0xff5fd2, [0, 0, 0], [0, 0, 0], [1, 1.75, 1]).glow(sph(.075, 18, 14), 0x6fe9ff, [.60, 0, 0]).glow(sph(.045, 14, 10), 0xffe28a, [0, 1.05, 0]).done(), (q, t) => { q.rotation.set(1.571 + Math.sin(t * .8) * .16, 0, 0); q.position.y = .04; q.children[0].rotation.z = 0; q.rotation.y = Math.sin(t * .6) * .16; }); for (let i = 0; i < 5; i++) spin(new Build().glow(new THREE.OctahedronGeometry(.026), 0xffffff).done(), (q, t) => { const a = t * (.9 + i * .13) + i * 1.3; q.position.set(Math.cos(a) * .55, .16 + Math.sin(a * 2) * .1, Math.sin(a) * 1.05); }); }
   if (d.id == 'void') { spin(new Build().add(sph(.13, 22, 16), 0x020204).glow(tor(.18, .016, 8, 44), 0xffb45a).glow(tor(.235, .010, 6, 44), 0xff6a1f).glow(tor(.28, .006, 6, 44), 0xb06bff).done(), (q, t) => { q.position.set(0, .42 + Math.sin(t * 1.8) * .03, -1.12); q.children[1].rotation.set(1.2 + Math.sin(t) * .2, 0, t * 3); }); for (const x of X) b.glow(box(.02, .025, 1.7), 0xb06bff, [x * .415, .02, .02]); }
   if (d.id == 'aurora') { spin(new Build().glow(tor(.19, .022, 10, 40), 0xffe28a).done(), (q, t) => { q.position.set(0, .40 + Math.sin(t * 2) * .025, -1.10); q.rotation.set(1.35, 0, 0); }); for (const x of X) { const w = new Build(); for (let l = 0; l < 2; l++) for (let i = 0; i < 9; i++) { const L = .78 - i * .045 - l * .20; w.add(surf((u, v) => [u * L, .035 * Math.sin(u * 2.6) + l * .014, (v - .5) * .115 * Math.max(.06, Math.sin(Math.min(1, u * .9 + .14) * Math.PI)) + u * u * .10], 7, 3), l ? 0xffffff : i % 2 ? 0xfff2c2 : 0xffe28a, [0, .012 * i, -.22 + i * .062], [0, -.20 - i * .115, .06]); } spin(w.done(GLOSS), (q, t) => { q.position.set(x * .30, .06, .02); q.scale.set(x, 1, 1); q.rotation.z = x * (.30 + Math.sin(t * 3.2) * .16); }); } }
-  if (b.a.p.length || b.b.p.length) o.add(b.done(GLOSS)); o.userData = {}; o.tick = t => { for (const f of anim) f(t); }; o.tick(0); return boardCache[d.id] = o;
+  if (b.a.p.length || b.b.p.length) o.add(b.done(GLOSS)); czFit(d, o, mat, anim); o.userData = {}; o.tick = t => { for (const f of anim) f(t); }; o.tick(0); return boardCache[d.id] = o;
 }
