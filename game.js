@@ -354,7 +354,7 @@ function pose(dt) {
 
 // ---------- main update ----------
 function update(rdt) {
-  let dt = rdt; G.t += dt; const run = G.s == 'run';
+  let dt = rdt; G.t += dt; const run = G.s == 'run'; if (G.s == 'intro') dt = stepIntro(rdt);
   if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (run && P.sp1 && P.air && !P.dead && Math.abs(P.vy) < 5) dt *= .42; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
   if (run) {
     if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > 1.25) { G.s = 'over'; UI.over(); } }
@@ -476,9 +476,10 @@ function storm(dt) { boltK *= Math.exp(-dt * 5); if (cur.st > .6 && (boltT -= dt
 const cp = new THREE.Vector3(1.9, 1.7, -4.4), cl = new THREE.Vector3(0, 1, 0), tp = new THREE.Vector3(), tl = new THREE.Vector3();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function cam(dt) {
-  let k = 1 - Math.exp(-dt * 7); { const mn = G.s == 'menu', tz = mn ? 0 : -15; sunL.target.position.set(0, 0, tz); sunL.position.set(26, 44, tz + (mn ? -32 : 15)); }
+  let k = 1 - Math.exp(-dt * 7); { const mn = G.s == 'menu' || G.s == 'intro', tz = mn ? 0 : -15; sunL.target.position.set(0, 0, tz); sunL.position.set(26, 44, tz + (mn ? -32 : 15)); }
   const cine = G.ev && G.ev.phase == 'cine' && G.s == 'run';
   boardPivot.scale.setScalar(1); rider.g.visible = true;
+  if (G.s == 'intro') return introCam(dt);
   if (G.s == 'menu') {
     k = 1 - Math.exp(-dt * 5); const pan = G.view != 'home';
     if (G.view == 'boards') { rider.g.visible = false; trail.visible = false; boardPivot.rotation.set(1.34, Math.PI + Math.sin(G.t * .8) * .62, 0, 'YXZ'); boardPivot.position.set(0, 1.62, 0); { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .8), e = 1 - Math.pow(1 - q, 3), k = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); boardPivot.rotation.y += (1 - e) * 9.4; boardPivot.scale.setScalar(Math.max(.05, k)); boardPivot.position.y += (1 - e) * -1.6; } tp.set(0, 1.9, -4.7); tl.set(0, .72, 0); hero.rotation.set(0, 0, 0); }
