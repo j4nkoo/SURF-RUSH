@@ -128,7 +128,7 @@ function startRun(at = 0, scene) {
   if (wantTier() != TI) { G.s = 'menu'; resize(); } paceStart();
   G.cvAt = 420 + rnd(160); G.cvE = 0; G.near = 0; P.trk = 0; P.sp1 = false; P.spin = 0; hadVP = false; if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); }
   if (G.ev) endEvent(true); clearAll(); resetScenery(); dress(save.rider, save.board);
-  Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: 750, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
+  Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, dd: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: 750, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
   Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0, wantDuck: false });
   setWorld(at, true); stepGrade(0, true); Snd.w = WORLDS[at]; Snd.playing = true; Snd.hot = 0; count('runs'); UI.hud(true); if (!scene || calm) UI.world(WORLDS[at]);
   G.cb = G.cf = 0; if (scene && !calm) startCin(); else { G.cin = -1; useBoosts(); if (!save.tut) line(1, 30, 6); }
@@ -180,7 +180,7 @@ function ability() {
 {
   let sx, sy, id = null, moved = false, tap = 0;
   const el = canvas;
-  el.addEventListener('pointerdown', e => { Snd.init(); if (G.cin > .4 && G.s == 'run') return endCin(true); if (id !== null) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false; });
+  el.addEventListener('pointerdown', e => { Snd.init(); fallSkip(); if (G.cin > .4 && G.s == 'run') return endCin(true); if (id !== null) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false; });
   addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - sx, dy = e.clientY - sy, a = Math.abs(dx), b = Math.abs(dy); if (Math.max(a, b) < 26) return; if (!moved || Math.max(a, b) > 60) { move(a > b ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'up' : 'down'); moved = true; sx = e.clientX; sy = e.clientY; } });
   const up = e => { if (e.pointerId !== id) return; id = null; if (!moved && e.type == 'pointerup') { const n = performance.now(); if (n - tap < 320) { move('tap'); tap = 0; } else tap = n; } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -256,12 +256,13 @@ function hurt(o) {
   if (G.grace > 0 || G.fx.jump > 0 || G.fx.phase > 0 || G.fx.rocket > 0 || G.fx.hover > 0) return;
   if (G.shield) { G.shield = false; G.grace = 1.4; G.near = 4.5; if (o) smash(o); burst(P.x, 1, 0, 26, [0x7fd8ff, 0xffffff], 7, .35); buzz(60); return; }
   if (G.second) { G.second = false; G.grace = 2.6; for (const q of G.objs) if (!q.dead && q.d < G.D + 48 && !q.f.ramp) smash(q); burst(P.x, 1, 0, 50, [0x7dff9b, 0xf3ead2, 0xffffff], 10, .45, 1.2, 5); Snd.play('win'); Snd.play('boom'); buzz([60, 40, 60]); G.shake = .5; UI.pop(L('Jetë e dytë!', 'Second life!')); return; }
-  P.dead = .01; G.shake = .8; Snd.play('crash'); Snd.playing = false; buzz([90, 40, 160]); burst(P.x, 1, 0, 40, [0xffffff, cur.shal.getHex(), cur.foam.getHex()], 10, .5, 1.1); P.vy = 7; P.dv = rnd(-1, 1);
+  P.dead = .001; fallStart();
 }
 function stumble() { P.lane = P.from; if (G.stum > 0) return hurt(null); G.stum = 5; G.shake = .35; Snd.play('smash'); buzz(50); UI.pop(L('Kujdes!', 'Careful!')); burst(P.x, 1, 0, 10, 0xffffff, 5); }
-function revive() { save.gems -= reviveCost(); G.rev++; store(); P.dead = 0; P.y = 0; P.vy = 0; P.air = false; P.duck = 0; G.s = 'run'; G.grace = 3; G.shield = true; for (const o of G.objs) if (o.d < G.D + Math.max(70, G.sp * 2)) o.dead = 1, o.t = 9; if (G.ev) { for (const s of G.ev.st) if (s.m) give(s.m); G.ev.st = []; } Snd.playing = true; Snd.play('power'); UI.hud(true); }
+function revive() { G.dd = 0; P.x = (P.lane - 1) * LANE; for (const o of G.objs) o.m.visible = true; save.gems -= reviveCost(); G.rev++; store(); P.dead = 0; P.y = 0; P.vy = 0; P.air = false; P.duck = 0; G.s = 'run'; G.grace = 3; G.shield = true; for (const o of G.objs) if (o.d < G.D + Math.max(70, G.sp * 2)) o.dead = 1, o.t = 9; if (G.ev) { for (const s of G.ev.st) if (s.m) give(s.m); G.ev.st = []; } Snd.playing = true; Snd.play('power'); UI.hud(true); }
 const reviveCost = () => 5 * Math.pow(2, G.rev);
 function finish() {
+  G.D = Math.max(G.D, G.dd || 0); G.dd = 0;
   const lv = level(); G.score = Math.round(G.score); save.coins += G.got; save.gems += G.gemsGot; save.xp += Math.round(Math.max(0, G.D) / 10 + G.got / 2); G.newBest = G.score > save.best; if (G.newBest) save.best = G.score;
   save.top.push({ s: G.score, d: Math.max(0, Math.round(G.D)), r: save.rider, t: day() }); save.top.sort((a, b) => b.s - a.s); save.top.length = Math.min(10, save.top.length);
   G.lvUp = level() > lv ? level() : 0; if (G.lvUp) { save.coins += G.lvUp * 50; save.gems += 2; } save.tut = true; store();
@@ -356,7 +357,7 @@ function landTrick() { if (P.trk) { const p = P.tn > 1 ? 400 : 150; G.score += p
 // ---------- pose ----------
 const po = { roll: 0, pit: 0 };
 function pose(dt) {
-  const t = G.t, T = P.dead ? { roll: P.dead * 5 * (P.dv || 1), pit: P.dead * 4 } : { roll: 0, pit: P.duck > 0 || G.fx.rocket > 0 ? -.03 : P.air ? (P.vy > 0 ? .2 : -.13) : 0 };
+  const t = G.t, T = P.dead ? { roll: 0, pit: 0 } : { roll: 0, pit: P.duck > 0 || G.fx.rocket > 0 ? -.03 : P.air ? (P.vy > 0 ? .2 : -.13) : 0 };
   for (const n in T) po[n] = P.dead ? T[n] : spr(po.s || (po.s = {}), n, T[n], 11, .7, dt);
   const ln = (P.lane - 1) * LANE - P.x; P.roll = spr(po.s || (po.s = {}), 'lean', -ln * .27, 14, .62, dt);
   P.spinA = (s => s * s * (3 - 2 * s))(P.spin || 0) * 6.283 * (P.turns || 1); if (!(P.spin > 0)) P.turns = 0;
@@ -371,9 +372,9 @@ function update(rdt) {
   let dt = rdt; G.t += dt; const run = G.s == 'run'; if (G.s == 'intro') dt = stepIntro(rdt);
   if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (run && P.sp1 && P.air && !P.dead && Math.abs(P.vy) < 5) dt *= .42; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
   if (run) {
-    if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > 1.25) { G.s = 'over'; paceEnd(); UI.over(); } }
+    if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > FALL) { G.s = 'over'; paceEnd(); UI.over(); } }
     else { const dd = Math.max(0, G.D), tgt = G.cin >= 0 ? (G.cin > 2.9 ? 32 : 17) : (21 + 42 * (1 - Math.exp(-dd / 2300)) + dd * .003) * (G.fx.rocket > 0 ? 1.55 : 1) * (G.ev && G.ev.k == 'tsunami' && G.ev.phase == 'run' ? 1.15 : 1); G.sp += (tgt - G.sp) * Math.min(1, dt * 1.5); }
-  } else if (G.s == 'over') G.sp *= Math.exp(-rdt * 2);
+  } else if (G.s == 'over') { G.sp *= Math.exp(-rdt * 2); if (P.dead) P.dead += rdt; }
   const ds = G.sp * dt; G.D += ds;
   stepGrade(rdt); if (blend < 1) { blend += rdt / 3.5; mixWorld(1 - Math.exp(-rdt * 1.5)); if (blend >= 1) mixWorld(1); envT -= rdt; if (envT <= 0 || blend >= 1) { envT = .8; bakeEnv(); } }
   seaU.uD.value = G.D; seaU.uT.value = tentacleTime.value = G.t;
@@ -405,7 +406,7 @@ function update(rdt) {
     if (!hold && G.cin < 0) while (G.next < G.D + 165 && !(G.ev && G.ev.t + (G.next - G.D) / G.sp > 12)) row();
     if (G.D > G.wAt && !G.ev && G.cin < 0) { G.wAt += 800; setWorld(worldI + 1); Snd.w = WORLDS[worldI]; UI.world(WORLDS[worldI]); }
     if (G.ev && G.wAt < G.D + 30) G.wAt = G.D + 90;
-  } else if (P.dead) { P.vy -= 16 * rdt; P.y = Math.max(-1.6, P.y + P.vy * rdt); }
+  } else if (P.dead) P.vy = 0;
   else if (G.s == 'menu') { P.x = 0; P.y = 0; }
   if (G.ev && G.s == 'run') stepEvent(dt);
 
@@ -428,6 +429,7 @@ function update(rdt) {
     else if (!f.ramp && !f.bot) { m.rotation.x = Math.sin(G.t * 1.3 + o.r) * .035; m.rotation.z = Math.sin(G.t * 1.1 + o.r) * .045; }
     if (f.mv && z > -70 && Math.random() < dt * 14) puff(o.x + rnd(-.5, .5), .3, z - f.hl, rnd(-1.5, 1.5), rnd(2, 4), -2, 0xffffff, .4, .5);
     if (o.key == 'cave') { m.position.y = -.2; m.rotation.set(0, 0, 0); }
+    if (P.dead) m.visible = z < .6 || z - f.hl > 10; // nothing stands between the camera and the surfer
     if (!run || P.dead || f.ramp || f.deco) continue;
     const dz = Math.abs(z) < f.hl + .45 + (f.hl < .4 ? ds * .5 : 0), dx = Math.abs(P.x - o.x) < f.hw + .3;
     if (dz && !dx) o.side = 1;
@@ -461,7 +463,7 @@ function update(rdt) {
   const w0 = waveH(P.x, 0, G.D, G.t), wF = waveH(P.x, -1.2, G.D, G.t), wB = waveH(P.x, 1.2, G.D, G.t), low = P.y < .3;
   pose(rdt); hero.position.set(P.x, P.y + spr(po.s, 'hv', w0, 15, .55, rdt) + .12, 0);
   const hov = boardD.id == 'halo' ? .14 : 0; boardPivot.position.y = hov * .5;
-  if (P.dead) { boardPivot.rotation.set(P.dead * 7, 0, P.dead * 5); boardPivot.position.set(P.dead * 1.6, P.dead * .8, 1); } else { boardPivot.rotation.set(0, 0, 0); boardPivot.position.x = boardPivot.position.z = 0; }
+  if (P.dead) stepFall(rdt); else { if (boardPivot.parent === scene) fallEnd(); boardPivot.rotation.set(0, 0, 0); boardPivot.position.x = boardPivot.position.z = 0; }
   hero.visible = !(G.grace > 0 && run && !G.shield && Math.sin(G.t * 40) > .3);
   boardM.tick(G.t); const ph = G.fx.phase > 0 && run; if (ph && Math.random() < rdt * 40) puff(P.x + rnd(-.7, .7), P.y + rnd(0, 2), rnd(-.3, 1), rnd(-1, 1), rnd(1, 3), 6, pick([0xd8f4ff, 0x8fd0f2, 0xffffff]), .3, .7, -2);
   const aura = G.shield || G.second || ph || G.fx.star > 0 || G.fx.divine > 0; shieldM.visible = !!aura && run; if (aura) { shieldM.material.opacity = ph ? .42 : .25; shieldM.material.color.set(ph ? 0xbff0ff : G.fx.star > 0 || G.fx.divine > 0 ? 0xffe14d : G.second && !G.shield ? 0x7dff9b : 0x7fd8ff).convertSRGBToLinear(); shieldM.scale.setScalar(1 + Math.sin(G.t * 7) * .04); }
@@ -481,7 +483,7 @@ function update(rdt) {
 
   stepPts(dt); stepWeather(dt, G.sp, G.t); stepScenery(G.D, G.t); stepShores(G.objs, G.D); cam(rdt); storm(rdt, run);
   postU.uLn.value = run && !P.dead && !calm && G.cin < 0 ? Math.max(sst(30, 62, G.sp) * .8, G.fx.rocket > 0 ? 1 : 0) * (G.cave ? .5 : 1) : 0; postU.uTm.value = G.t;
-  sea.position.set(0, 0, 0); if (TI < 2) { const q = 1 / (1 + Math.max(0, P.y) * .8); seaU.uBl.value.set(P.x + P.y * .5, .1 + P.y * .3, P.dead ? 0 : .4 + .6 * q, .9 + .8 * q); } sky.position.copy(camera.position); if (run) UI.tick(rdt); if (Snd.seaG) Snd.seaG.gain.value = .045 + G.sp * .0022;
+  sea.position.set(0, 0, 0); if (TI < 2) { const q = 1 / (1 + Math.max(0, P.y) * .8); seaU.uBl.value.set(P.x + P.y * .5, .1 + P.y * .3, P.dead ? 0 : .4 + .6 * q, .9 + .8 * q); } sky.position.copy(camera.position); if (run && !P.dead) UI.tick(rdt); if (Snd.seaG) Snd.seaG.gain.value = .045 + G.sp * .0022;
 }
 
 let boltT = 6, boltK = 0;
@@ -505,10 +507,11 @@ function cam(dt) {
   } else if (cine) { const e = G.ev; k = 1 - Math.exp(-dt * 5); if (e.k == 'tsunami' || e.k == 'meg') { if (e.t < 1.75) { tp.set(P.x + 2.6, 1.5, -6.5); tl.set(P.x * .5, e.k == 'tsunami' ? 5.5 : 2.2, 8); } else { tp.set(P.x * .6, 5, 8.4); tl.set(P.x * .75, 1.4, -9); k = 1 - Math.exp(-dt * 9); } } else { tp.set(P.x + (e.k == 'pirates' ? 3 : 0), 3, 9.5); tl.set(0, e.k == 'kraken' ? 5 : 2.4, -24); } }
   else if (G.intro > 0 && G.s == 'run') { k = 1 - Math.exp(-dt * 6); tp.set(P.x * .6, 4.05, 7.0); tl.set(P.x, 1.5, -8); }
   else { const y = P.dead ? 0 : P.y; const fl = P.fly ? .95 : .62; tp.set(P.x * .82, 4.05 + y * fl + hunt.k * .75, 7.0 + (P.duck > 0 ? -.35 : 0) + hunt.k * 2.1 + (P.sp1 && P.air ? -.9 : 0)); tl.set(P.x * .90, 1.42 + y * (P.fly ? .9 : .55), -8); if (G.fx.rocket > 0) tp.z = 8.4; if (G.cave) tp.y = Math.min(tp.y, 5.6); k = 1 - Math.exp(-dt * 11); }
-  cp.lerp(tp, k); cl.lerp(tl, k); camera.position.copy(cp);
+  if (P.dead) k = 1 - Math.exp(-dt * fallCam());
+  cp.lerp(tp, k); cl.lerp(tl, k); camera.position.copy(cp); if (P.dead) camera.position.y = Math.max(camera.position.y, waveH(cp.x, cp.z, G.D, G.t) + .45);
   if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 1.3); if (!calm) { camera.position.x += rnd(-1, 1) * G.shake * .3; camera.position.y += rnd(-1, 1) * G.shake * .3; } }
   camera.lookAt(cl); if (!cine && G.s == 'run') camera.rotateZ(P.roll * -.09);
-  const f = baseFov + (G.s == 'run' ? Math.min(20, (G.sp - 20) * .52) : 0); camera.fov += (f - camera.fov) * k; camera.updateProjectionMatrix();
+  const f = baseFov + (P.dead ? -12 : G.s == 'run' ? Math.min(20, (G.sp - 20) * .52) : 0); camera.fov += (f - camera.fov) * k; camera.updateProjectionMatrix();
 }
 let baseFov = 64;
 let seaGap = 0;

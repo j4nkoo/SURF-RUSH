@@ -213,8 +213,8 @@ function animate(r, dt) {
   const t = G.t, B = r.J, s = r.sp, Q = r.Q, menu = G.s == 'menu', fly = G.fx.rocket > 0 || G.fx.hover > 0, dead = P.dead > 0, X = (k, v, f = 11, z = .72) => spr(s, k, v, f, z, dt);
   const side = Math.max(-1, Math.min(1, ((P.lane - 1) * LANE - P.x) / 1.4)), ln = X('ln', side, 14, .8), vy = P.air && !dead ? Math.max(-1, Math.min(1, P.vy / 11)) : 0;
   // pose targets, as a performer would hit them: hips height, crouch pitch, arm targets
-  let h = .70, pitch = .36, tw = 0, st = .3, sh = 0, aL = [-.5, .02, -.22], aR = [.5, .08, -.16], yaw = -1.12, chin = 0, smile = .35, gasp = 0, brow = .1, gz = 0, back = 0, dk = 0;
-  if (dead) { h = .72; pitch = -.35; aL = [-.42, .5, .05]; aR = [.45, .52, -.1]; st = .2; smile = 0; gasp = 1; brow = 1; }
+  let h = .70, pitch = .36, tw = 0, st = .3, sh = 0, aL = [-.5, .02, -.22], aR = [.5, .08, -.16], yaw = -1.12, chin = 0, smile = .35, gasp = 0, brow = .1, gz = 0, back = 0, dk = 0, fz = 0; const fp = dead ? fallPose(t) : null;
+  if (dead) ({ h, pitch, aL, aR, st, smile, gasp, brow, yaw } = fp);
   else if (fly) { h = .66; pitch = .55; aL = [-.56, .16, .12]; aR = [.6, .1, .1]; smile = .9; brow = .5; }
   else if (G.cin >= 0) { // chased by the megalodon: glance back, panic, then push off
     const c = G.cin, look = c > .9 && c < 3.05; h = look ? .62 : .5; pitch = look ? .35 : .7; tw = look ? -.75 : 0; yaw = -1.2; back = look ? 1 : 0; gasp = c > 1.55 && c < 3.4 ? 1 : .25; smile = 0; brow = c > 1.2 ? 1 : .2; const f = c > 1.5 ? 1 : 0;
@@ -227,7 +227,7 @@ function animate(r, dt) {
     aR = wv ? [.36 + Math.sin(t * 7.5) * .05, .5, -.2] : cr ? [.2, -.33, -.13] : [.33, -.4, -.12]; aL = cr ? [-.18, -.3, -.15] : [-.36, -.38, -.1]; tw = wv ? -.1 : 0;
   }
   if (G.stum > 4.3 && !menu) { aL = [-.5, .4, -.3]; aR = [.55, .35, .25]; gasp = .7; smile = 0; brow = 1; }
-  let sq = 0; const hk = hunt.k; { // the face follows what happens: joy for coins, fear of the shark, focus at speed
+  let sq = fp ? fp.sq : 0; const hk = hunt.k; { // the face follows what happens: joy for coins, fear of the shark, focus at speed
     if (G.got > (r.lg || 0) && !menu) r.joy = .7; r.lg = G.got; r.joy = Math.max(0, (r.joy || 0) - dt); const cruise = !menu && !dead && !(G.cin >= 0) && !P.air && !(P.duck > 0);
     if (cruise && G.sp > 42) { sq = .16; brow -= .35; } if (cruise && r.joy > 0) { smile = 1; sq = .26; brow = .5; } if (!menu && !dead && hk > .3) { smile = 0; gasp = .35 + .3 * Math.sin(t * 11); brow = 1; sq = 0; aL[1] += .16; aR[1] += .16; } if (P.air && P.spin > 0) { smile = 1; gasp = .45; }
     if (menu) { const c = t % 17; if (c > 9.4 && c < 11.6) { sq = .34; smile = 1; brow = .7; } else if (c > 13 && c < 14.4) { brow = 1; gasp = .3; smile = .4; } const ch = t - (G.cheer ?? -9); if (ch < 1.7) { aL = [-.40, .62 + Math.sin(t * 14) * .08, -.12]; aR = [.40, .62 + Math.sin(t * 14 + 1) * .08, -.12]; smile = 1; gasp = .6; sq = .2; h = .76 + Math.abs(Math.sin(t * 8)) * .08; } } }
@@ -245,7 +245,7 @@ function animate(r, dt) {
   B.spine.rotation.set(-sp2 * .32, sy * .4, hx * .7 + sr * .5, 'YXZ'); B.chest.rotation.set(-sp2 * .28 - br * .022, sy * .6, hx * .5 + sr * .5, 'YXZ'); B.chest.scale.set(1 + br * .010, 1 + br * .004, 1 + br * .018);
   // feet stay planted on the deck
   const lift = 0, fd = Math.max(-.6, Math.min(.6, (menu ? -.62 : -1.12) - yw)), fc = Math.cos(fd), fsn = Math.sin(fd), S0 = X('st', st * .98, 10), flo = [[-S0, .06, -.02, .3], [S0, .045, .015, -.22]];
-  for (let i = 0; i < 2; i++) { const L = 'LR'[i], [fx, , fz, fy] = flo[i]; ft[i].set(fx * fc + fz * fsn, Q.A[1] + lift + (dead ? .12 * Math.sin(t * 13 + i * 2) + .1 : 0), fz * fc - fx * fsn); pol.set(i ? .42 : -.42, .1, -1).normalize(); const w = limb(B.hips, hq, hp, B['th' + L], B['kn' + L], .355, .35, ft[i], pol, false); _q2.copy(w).invert(); _e.set(dead ? .5 : 0, fy + fd, 0); wq.setFromEuler(_e); B['ft' + L].quaternion.copy(_q2).multiply(wq); }
+  for (let i = 0; i < 2; i++) { const L = 'LR'[i], [fx, , fz, fy] = flo[i]; ft[i].set(fx * fc + fz * fsn, Q.A[1] + lift + (dead ? .12 * fp.kick * Math.sin(t * 13 + i * 2) + .1 : 0), fz * fc - fx * fsn); pol.set(i ? .42 : -.42, .1, -1).normalize(); const w = limb(B.hips, hq, hp, B['th' + L], B['kn' + L], .355, .35, ft[i], pol, false); _q2.copy(w).invert(); _e.set(dead ? .5 : 0, fy + fd, 0); wq.setFromEuler(_e); B['ft' + L].quaternion.copy(_q2).multiply(wq); }
   // chest frame for the arms
   cq.copy(hq).multiply(B.spine.quaternion); cp3.copy(B.spine.userData.lp).applyQuaternion(hq).add(hp); _a.copy(B.chest.userData.lp).applyQuaternion(cq); cp3.add(_a); cq.multiply(B.chest.quaternion);
   for (let i = 0; i < 2; i++) {
@@ -253,8 +253,8 @@ function animate(r, dt) {
     hd[i].set(px * .92, py * .9 + hp.y + .5 - .28 * pt, pz - .42 * pt); pol.set(k * .5, -.75, .5).normalize(); const w = limb(B.chest, cq, cp3, B['ar' + L], B['el' + L], .25, .215, hd[i], pol, true); const vv = s['ay' + i].v; B['ha' + L].rotation.set(X('hw' + i, -.12 - vv * .06 + (menu && i && G.t % 11 > 1 && G.t % 11 < 4.6 ? .1 : 0), 13, .45), i && menu && t % 11 > 1 && t % 11 < 4.6 ? X('hs', 1.35, 9) : X('hs' + i, k * .35, 9), X('hv' + i, -k * .1 + nz(t * 1.6, 13 + i) * .1, 10, .5));
   }
   // head: steady eyes on the horizon or on the camera
-  wq.copy(cq).invert(); let ty = -yw, tx = -.04 - chin * .2; if (menu) { _a.copy(camera.position); hero.worldToLocal(_a); ty = Math.atan2(-_a.x, -_a.z) - yw; tx = .02 + Math.sin(t * .6) * .03; const gl = t % 11 > 6.3 && t % 11 < 8.6 ? .6 : 0; ty += X('gl', gl, 5, .9); } else ty += -ln * .3; ty = Math.atan2(Math.sin(ty), Math.cos(ty)); if (dead) { ty = .2; tx = .3; } if (back) ty = -1.35;
-  _e.set(X('tx', tx + nz(t * .7, 15) * .02, 8, .75), X('ty', Math.max(-1.25, Math.min(1.25, ty)) + nz(t * .6, 16) * .03, 8, .7), X('tz', ln * -.1 + (menu ? Math.sin(t * .5) * .06 : 0), 7, .6), 'YXZ'); _q.setFromEuler(_e); _q2.copy(wq).multiply(_q); B.neck.quaternion.identity().slerp(_q2, .42); B.head.quaternion.copy(_q3.copy(B.neck.quaternion).invert().multiply(_q2));
+  wq.copy(cq).invert(); let ty = -yw, tx = -.04 - chin * .2; if (menu) { _a.copy(camera.position); hero.worldToLocal(_a); ty = Math.atan2(-_a.x, -_a.z) - yw; tx = .02 + Math.sin(t * .6) * .03; const gl = t % 11 > 6.3 && t % 11 < 8.6 ? .6 : 0; ty += X('gl', gl, 5, .9); } else ty += -ln * .3; ty = Math.atan2(Math.sin(ty), Math.cos(ty)); if (dead) { ty = fp.ty; tx = fp.tx; fz = fp.tz; } if (back) ty = -1.35;
+  _e.set(X('tx', tx + nz(t * .7, 15) * .02, 8, .75), X('ty', Math.max(-1.25, Math.min(1.25, ty)) + nz(t * .6, 16) * .03, dead ? 22 : 8, .7), X('tz', fz + ln * -.1 + (menu ? Math.sin(t * .5) * .06 : 0), 7, .6), 'YXZ'); _q.setFromEuler(_e); _q2.copy(wq).multiply(_q); B.neck.quaternion.identity().slerp(_q2, .42); B.head.quaternion.copy(_q3.copy(B.neck.quaternion).invert().multiply(_q2));
   // tail and ears follow late, each joint a little slower than the one before
   const wind = menu ? .05 : Math.min(.55, G.sp * .013), down = P.duck > 0 ? .55 : 0, scared = G.cin > 1.2 || dead ? 1 : 0;
   const sw = menu ? 0 : Math.min(1, G.sp / 55), aw = Math.atan2(Math.sin(-yw), Math.cos(-yw)) * .11 * sw; // the brush streams behind at speed, whips in turns, floats in the air

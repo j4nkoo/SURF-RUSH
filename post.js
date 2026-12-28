@@ -58,7 +58,7 @@ function sizePost(taps, w, h, pr) { mainRT.setSize(Math.round(w * pr), Math.roun
 function stepGrade(dt, now) {
   const g = GRADES[WORLDS[worldI].id], k = now ? 1 : 1 - Math.exp(-dt * 1.4), ev = G.ev && G.ev.phase != 'wait', slow = G.fx.slow > 0;
   gr.sh.lerp(tmpC.set(g.sh), k); gr.hi.lerp(tmpC.set(g.hi), k);
-  gT.set(g.con + (ev ? .07 : 0), g.sat * (P.dead ? .45 : slow ? .6 : 1), g.vig + (ev ? .1 : 0) + (slow ? .15 : 0)); gr.v.lerp(gT, now ? 1 : 1 - Math.exp(-dt * 3));
+  gT.set(g.con + (ev ? .07 : 0), g.sat * (P.dead ? (G.s == 'over' ? .8 : 1.06) : slow ? .6 : 1), g.vig + (ev ? .1 : 0) + (slow ? .15 : 0)); gr.v.lerp(gT, now ? 1 : 1 - Math.exp(-dt * 3));
 }
 let needZ = false; pts.onAfterRender = () => { if (!needZ) mainRT.depthBuffer = false; }; // the depth picture is only copied when the blur needs it
 function renderFinal() {

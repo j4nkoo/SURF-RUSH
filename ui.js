@@ -149,7 +149,7 @@ async function boot() {
   setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
   try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
-  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); const first = prewarm(); resize(); toMenu(); warm(first); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
+  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); warm([...first, ...[fall.star, fall.pow].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
   $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
   for (const r of RIDERS) if (save.own.includes(r.id)) try { await loadRider(r.id); } catch (e) { } // the ones you own arrive first, the rest when you look at them
 }
