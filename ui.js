@@ -8,6 +8,7 @@ const IC = {
   riders: S('<circle cx="12" cy="8" r="5" fill="#ffcf9f"/><path d="M6 8c0-8 12-8 12 0-3-3-8-3-12 0z" fill="#ff5a4e"/><path d="M3 23c0-10 18-10 18 0z" fill="#ffd23f"/>'),
   boards: S('<path d="M17 1c5 6 0 19-9 22C3 17 8 3 17 1z" fill="#fff"/><path d="M17 1c0 8-4 17-9 22" stroke="#ff5a4e" stroke-width="2.6" fill="none"/>'),
   shop: S('<path d="M3 9h18l-2 13H5z" fill="#ffd23f"/><path d="M7 11V7c0-7 10-7 10 0v4" stroke="#fff" stroke-width="2.4" fill="none"/>'),
+  maps: S('<path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z" fill="#2fc4b2"/><path d="M9 2l6 3v17l-6-3z" fill="#ffe08a"/><path d="M12 6c-3 0-5 2-5 5 0 4 5 8 5 8s5-4 5-8c0-3-2-5-5-5z" fill="#ff3b4e"/><circle cx="12" cy="11" r="2" fill="#fff"/>'),
   mis: S('<rect x="3" y="2" width="18" height="21" rx="4" fill="#fff"/><path d="M7 9l2 2 4-4M7 16l2 2 4-4" stroke="#0fb5cf" stroke-width="2.6" fill="none"/><path d="M15 10h3M15 17h3" stroke="#0b2f4e" stroke-width="2"/>'),
   gift: S('<rect x="3" y="10" width="18" height="13" rx="2" fill="#b868ff"/><rect x="1" y="6" width="22" height="6" rx="2" fill="#d59bff"/><path d="M12 6v17M12 6C6 7 5 0 9 1c2 0 3 5 3 5s1-5 3-5c4-1 3 6-3 5z" stroke="#ffd23f" stroke-width="2.6" fill="none"/>'),
   top: S('<path d="M6 2h12v8c0 8-12 8-12 0z" fill="#ffd23f"/><path d="M6 4H2c0 6 2 7 5 7M18 4h4c0 6-2 7-5 7" stroke="#ffd23f" stroke-width="2.2" fill="none"/><path d="M10 15h4v4h3v3H7v-3h3z" fill="#fff"/>'),
@@ -44,11 +45,11 @@ const UI = {
     $('play').innerHTML = IC.play + L('Luaj', 'Play');
     const claim = [...save.daily.l, ...save.weekly.l].some(m => m.p >= m.n && !m.done) || ACH.some((a, i) => (save.st[a[0]] || 0) >= a[1] && !save.ach.includes(i));
     const sd = (k, a, b, dot) => `<button data-k="${k}"><span>${IC[k].replace(/width="28" height="28"/, 'width="34" height="34"').replace(k == 'mis' ? 'fill="#fff"/>' : '\0', 'fill="#0fb5cf"/>').replace(k == 'mis' ? 'stroke="#0fb5cf"' : '\0', 'stroke="#fff"').replace(k == 'top' ? 'fill="#fff"' : '\0', 'fill="#0b2f4e"')}</span>${dot ? '<i></i>' : ''}${L(a, b)}</button>`;
-    $('sides').innerHTML = `<div>${sd('gift', 'Dhurata', 'Gifts', save.gift.day != day())}${sd('mis', 'Misione', 'Missions', claim)}</div><div>${sd('top', 'Rekorde', 'Records')}</div>`;
+    $('sides').innerHTML = `<div>${sd('gift', 'Dhurata', 'Gifts', save.gift.day != day())}${sd('mis', 'Misione', 'Missions', claim)}</div><div>${sd('maps', 'Hartat', 'Maps')}${sd('top', 'Rekorde', 'Records')}</div>`;
     $('nav').innerHTML = [['riders', 'Surferat', 'Surfers'], ['boards', 'Dërrasat', 'Boards'], ['shop', 'Dyqani', 'Shop']].map(([k, a, b]) => `<button data-k="${k}">${IC[k]}${L(a, b)}</button>`).join('');
   },
-  open(k) { this.tab = k; G.view = k; $('home').hidden = true; $('logo').hidden = true; $('top').parentElement.hidden = true; $('sheet').hidden = false; mkMissions(); if (k == 'riders') this.idx = RIDERS.findIndex(r => r.id == save.rider); if (k == 'boards') this.idx = BOARDS.findIndex(r => r.id == save.board); this.draw(); $('body').scrollTop = 0; },
-  close() { dress(save.rider, save.board); store(); if (G.s == 'menu') this.menu(); else $('sheet').hidden = true; },
+  open(k) { this.tab = k; G.view = k; $('home').hidden = true; $('logo').hidden = true; $('top').parentElement.hidden = true; $('sheet').hidden = false; mkMissions(); if (k == 'riders') this.idx = RIDERS.findIndex(r => r.id == save.rider); if (k == 'boards') this.idx = BOARDS.findIndex(r => r.id == save.board); if (k == 'maps') this.idx = mapI(); this.draw(); $('body').scrollTop = 0; },
+  close() { dress(save.rider, save.board); store(); if (this.tab == 'maps') mapShow(mapI()); if (G.s == 'menu') this.menu(); else $('sheet').hidden = true; },
   price: d => d.gems ? IC.gem(22) + d.gems : IC.coin(22) + fmt(d.cost),
   can: d => d.gems ? save.gems >= d.gems : save.coins >= d.cost,
   draw() {
@@ -63,6 +64,7 @@ const UI = {
       if (k == 'boards' && own) { const l = save.bl[d.id] || 0, c = 400 * (l + 1); h += `<div class="row"><div>${L('Aftësia mbushet', 'Ability charges')} ${l * 10}% ${L('më shpejt', 'faster')}<div class="bar"><b style="width:${l * 20}%"></b></div></div>${l < 5 ? `<button class="b" data-a="bup" ${save.coins >= c ? '' : 'disabled'}>${IC.coin(20)}${fmt(c)}</button>` : L('Maksimumi', 'Max')}</div>`; }
       h += `<p class="sub" style="text-align:center">${this.idx + 1} / ${A.length}</p>`;
     }
+    if (k == 'maps') { t = 'Maps'; h = mapPanel(this); }
     if (k == 'shop') {
       t = L('Dyqani', 'Shop'); const N = { magnet: ['Magnet', 'Magnet'], x2: ['Pikë x2', 'Score x2'], rocket: ['Raketë', 'Rocket'], star: ['I pathyeshëm', 'Invincible'] };
       h = Object.keys(N).map(p => { const l = save.pw[p], c = 300 * (l + 1) * (l + 1); return `<div class="row">${pic(p, 40)}<div>${L(...N[p])}<br><small>${(POWERS[p] + l * 1.2).toFixed(1).replace('.', L(',', '.'))} ${L('sekonda', 'seconds')}</small><div class="bar"><b style="width:${l * 20}%"></b></div></div>${l < 5 ? `<button class="b" data-a="pup" data-v="${p}" ${save.coins >= c ? '' : 'disabled'}>${IC.coin(20)}${fmt(c)}</button>` : L('Maksimumi', 'Max')}</div>`; }).join('') + `<h3>${L('Fuqi për nisje', 'Starting powers')}</h3>` + Object.keys(BOOST).map(k => `<div class="row">${pic(k, 40)}<div>${L(...BNAME[k])}<br><small>${L('Ke', 'You own')} ${save.bst[k]}</small></div><button class="b" data-a="bst" data-v="${k}" ${save.coins >= BOOST[k] ? '' : 'disabled'}>${IC.coin(20)}${BOOST[k]}</button></div>`).join('') + `<div class="row"><div>10 ${L('gurë', 'gems')}<br><small>${L('Shkëmbe monedhat', 'Trade in coins')}</small></div><button class="b" data-a="gems" ${save.coins >= 1000 ? '' : 'disabled'}>${IC.coin(20)}1.000</button></div>`;
@@ -84,12 +86,14 @@ const UI = {
     const i = $('cd'), m = $('cdm'), t = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!t) return i.focus(); let h = '';
     try { h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('foxsurf:' + t))), b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { }
     if (h != '4919503225931930f0b8ec2e51b5b86904de5045cae5f72faaff2da623438b9b') { m.textContent = 'That code is not right'; Snd.play('warn'); return; }
-    if (!save.vip) { save.coins = Math.max(save.coins, 1360); save.gems = Math.max(save.gems, 18); } save.vip = 1; ownAll(); store(); i.blur(); $('box').hidden = true; this.yay(); this.toast('Everything unlocked', 'All surfers and boards are yours'); this.menu(); this.open('riders');
+    if (!save.vip) { save.coins = Math.max(save.coins, 1360); save.gems = Math.max(save.gems, 18); } save.vip = 1; ownAll(); store(); i.blur(); $('box').hidden = true; this.yay(); this.toast('Everything unlocked', 'All surfers, boards and maps are yours'); this.menu(); this.open('riders');
   },
   act(a, v) {
     if (a == 'me') { this.box(`<h2>Enter code</h2><input id="cd" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code" style="font:900 19px Nunito,sans-serif;text-align:center;letter-spacing:1px;padding:14px 8px;border:3px solid #b9dfe9;border-radius:16px;background:#fff;color:#0b2f4e;width:100%;-webkit-user-select:text;user-select:text"><p class="sub" id="cdm" role="status"></p><button class="b" data-a="code">OK</button><button class="b w" data-a="cx">Close</button>`); $('cd').addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') this.code(); }); return $('cd').focus(); }
     if (a == 'code') return this.code(); if (a == 'cx') { $('box').hidden = true; return; }
     const A = this.tab == 'riders' ? RIDERS : BOARDS, d = A[this.idx]; Snd.play('click');
+    if (a == 'mnav' || a == 'mgo') { this.idx = a == 'mgo' ? +v : (this.idx + +v + WORLDS.length) % WORLDS.length; return this.draw(); }
+    if (a == 'map') { save.map = WORLDS[this.idx].id; Snd.play('power'); splash(0, 0, 1.4, 1.5); }
     if (a == 'nav') { this.idx = (this.idx + +v + A.length) % A.length; G.selT = G.t; const c = this.tab == 'boards' ? A[this.idx].tr : 0xffd23f; for (let i = 0; i < 26; i++) { const q = i / 26 * 6.283; puff(Math.cos(q) * .9, .3, Math.sin(q) * .9, Math.cos(q) * 3, rnd(2, 6), Math.sin(q) * 3, i % 3 ? c : 0xffffff, .22, .9, 7, 3); } splash(0, 0, 1.1, 1.4); }
     if (a == 'use' || a == 'buy') { G.selT = G.t; G.cheer = G.t; } if (a == 'use') save[this.tab == 'riders' ? 'rider' : 'board'] = d.id;
     if (a == 'buy' && this.can(d)) { if (d.gems) save.gems -= d.gems; else save.coins -= d.cost; save.own.push(d.id); save[this.tab == 'riders' ? 'rider' : 'board'] = d.id; this.yay(); }
@@ -110,7 +114,7 @@ const UI = {
     store(); if (!$('sheet').hidden) this.draw();
   },
   yay() { Snd.play('buy'); buzz(30); burst(0, 1.4, -.6, 34, [0xffd23f, 0xff5a4e, 0x2fd8ff, 0xffffff], 6, .24, 1.1); },
-  go(scene) { payBoosts(); $('menu').hidden = true; $('box').hidden = true; startRun(0, scene); },
+  go(scene) { payBoosts(); $('menu').hidden = true; $('box').hidden = true; startRun(mapI(), scene); },
   cin(on) { $('cin').hidden = !on; $('skip').textContent = L('Prek ekranin për ta kaluar', 'Tap to skip'); if (on) { $('hud').hidden = true; $('ban').hidden = true; $('tip').hidden = true; } },
   hud(on) { $('hud').hidden = !on; $('menu').hidden = true; $('hs').textContent = L('Rekordi', 'Best') + ' ' + fmt(save.best); $('ab').firstElementChild.innerHTML = pic(boardD.a, 44); $('ab').setAttribute('aria-label', ABIL[boardD.a][save.lang][0]); $('pz').setAttribute('aria-label', L('Pauzë', 'Pause')); this.c = {}; },
   put(id, v) { if (this.c[id] !== v) { this.c[id] = v; $(id).innerHTML = v; } },
@@ -143,13 +147,13 @@ const UI = {
   }
 };
 Snd.on.music = save.music; Snd.on.sfx = save.sfx;
-const ownAll = () => { for (const r of [...RIDERS, ...BOARDS]) if (!save.own.includes(r.id)) save.own.push(r.id); };
+const ownAll = () => { for (const r of [...RIDERS, ...BOARDS]) if (!save.own.includes(r.id)) save.own.push(r.id); for (const w of WORLDS) if (!hasMap(w.id)) save.maps.push(w.id); };
 async function boot() {
   if (save.vip) ownAll(); // new surfers and boards too
   setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
   try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
-  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); warm([...first, ...[fall.star, fall.pow].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
+  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); if (mapI()) while (GP.length) await addScript(GP.shift()).catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); gateModel(); warm([...first, ...[fall.star, fall.pow, gate.g].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
   $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
   for (const r of RIDERS) if (save.own.includes(r.id)) try { await loadRider(r.id); } catch (e) { } // the ones you own arrive first, the rest when you look at them
 }

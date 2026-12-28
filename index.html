@@ -29,7 +29,7 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>if (navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) document.documentElement.classList.add('app');</script>
-<script>window.GV=26</script>
+<script>window.GV=27</script>
 </head>
 <body>
 <canvas id="sea" aria-label="Surf Rush"></canvas>
@@ -49,6 +49,8 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 .load{background:#0b2f4ed9;border-radius:24px;padding:11px 11px 15px;color:#fff;text-align:center}.load h3{font-size:18px;line-height:1.1;margin-bottom:9px}.load>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .load button{position:relative;background:#fff;color:var(--ink);border:3px solid #fff;border-radius:18px;padding:7px 2px 6px;display:grid;justify-items:center;gap:4px;font:900 13px/1.1 Nunito,sans-serif;box-shadow:0 4px 0 #a9c6d8}.load button:active{transform:translateY(3px);box-shadow:0 1px 0 #a9c6d8}.load small{display:flex;align-items:center;gap:3px;font:400 15px/1 var(--d);height:17px}.load small.own{color:#0f8f50}
 .load .on{background:#fff3c4;border-color:var(--sun);box-shadow:0 4px 0 #d78f00}.load .ck{position:absolute;top:-9px;right:-7px}.load button:disabled>*{opacity:.42}.load button:disabled{background:#dfe9ee}
+#mdots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#mdots button{height:46px;border-radius:13px;border:3px solid #fff;box-shadow:0 2px 6px #0b2f4e40}#mdots .on{outline:4px solid var(--sun)}#mdots .lk{filter:saturate(.35) brightness(.72)}
+#nx{align-self:flex-end;background:#fffef6;color:#0b2f4e;border-radius:16px;padding:7px 12px;font:900 14px/1.1 Nunito,sans-serif;text-align:right}#nx[hidden]{display:none}
 @media(max-height:700px){#play{min-height:60px;font-size:34px}#nav button{height:50px}#home{gap:11px}.load button>svg{width:34px;height:34px}.load h3{margin-bottom:6px;font-size:16px}#sides span{width:48px;height:48px}}
 /* compact power picker so the surfer has the stage */
 .load{padding:8px 9px 11px;border-radius:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center}.load h3{font-size:15px;margin:0;max-width:52px;text-align:left}.load button{padding:4px 1px 4px;border-width:2px;border-radius:14px;gap:2px;font-size:12px}.load button>svg{width:27px;height:27px}.load small{font-size:13px;height:14px}.load small svg{width:13px;height:13px}.load .ck{top:-7px;right:-5px}.load .ck svg{width:20px;height:20px}
@@ -95,7 +97,7 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 </style>
 <div id="vg"></div>
 <div id="hud" class="lay" hidden>
-  <div id="h1"><div><div id="sc">0</div><div id="hs"></div><div id="fx"></div></div><div class="r"><div><button class="i" id="pz"></button></div><div id="cn" class="chip"></div><div id="ds" class="chip" style="padding-left:12px"></div></div></div>
+  <div id="h1"><div><div id="sc">0</div><div id="hs"></div><div id="fx"></div></div><div class="r"><div><button class="i" id="pz"></button></div><div id="cn" class="chip"></div><div id="ds" class="chip" style="padding-left:12px"></div><div id="nx" hidden></div></div></div>
   <button id="ab"><span></span></button>
 </div>
 <div id="cin" hidden><i></i><i></i><span id="skip"></span></div><div id="ban" hidden></div><div id="pop"></div><div id="tip" hidden></div><div id="toast" role="status"></div>
@@ -127,6 +129,7 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 <script src="audio.js"></script>
 <script src="game.js"></script>
 <script src="fall.js"></script>
+<script src="maps.js"></script>
 <script src="intro.js"></script>
 <script src="ui.js"></script>
 <script src="install.js"></script>

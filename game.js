@@ -106,7 +106,7 @@ const G = { cin: -1, s: 'menu', D: 0, t: 0, sp: 9, objs: [], coins: [], picks: [
 const P = { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, roll: 0, spin: 0, squash: 0, wantDuck: false };
 
 function clearAll() { for (const o of G.objs) give(o.m); for (const p of G.picks) give(p.m); G.objs = []; G.coins = []; G.picks = []; }
-function toMenu() { if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); } if (G.ev) endEvent(true); clearAll(); G.s = 'menu'; G.sp = 9; G.D = 0; resetScenery(); Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0 }); G.fx = {}; setWorld(0, true); Snd.w = WORLDS[0]; Snd.hot = 0; dress(save.rider, save.board); }
+function toMenu() { if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); } if (G.ev) endEvent(true); clearAll(); G.s = 'menu'; G.sp = 9; G.D = 0; resetScenery(); Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0 }); G.fx = {}; G.mv = -1; setWorld(mapI(), true); Snd.w = WORLDS[worldI]; Snd.hot = 0; dress(save.rider, save.board); }
 // the opening scene: a megalodon hunts the surfer, breaks the surface and just misses. Tap to skip.
 const CIN = 4.7;
 function startCin() { Object.assign(G, { cin: 0, D: -100, sp: 17, next: 1e9 }); resetScenery(); scNext = [-185, -172]; Snd.playing = false; Snd.play('horn'); G.meg = take('shark'); G.meg.scale.setScalar(4.6); G.meg.visible = false; cp.set(3.2, 1.1, -6.2); cl.set(0, 1.4, 3); UI.cin(true); }
@@ -128,7 +128,7 @@ function startRun(at = 0, scene) {
   if (wantTier() != TI) { G.s = 'menu'; resize(); } paceStart();
   G.cvAt = 420 + rnd(160); G.cvE = 0; G.near = 0; P.trk = 0; P.sp1 = false; P.spin = 0; hadVP = false; if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); }
   if (G.ev) endEvent(true); clearAll(); resetScenery(); dress(save.rider, save.board);
-  Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, dd: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: 750, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
+  Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, dd: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: MAP_FIRST, maps: 0, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
   Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0, wantDuck: false });
   setWorld(at, true); stepGrade(0, true); Snd.w = WORLDS[at]; Snd.playing = true; Snd.hot = 0; count('runs'); UI.hud(true); if (!scene || calm) UI.world(WORLDS[at]);
   G.cb = G.cf = 0; if (scene && !calm) startCin(); else { G.cin = -1; useBoosts(); if (!save.tut) line(1, 30, 6); }
@@ -141,11 +141,12 @@ function arc(l, d, vy, y0 = 0) { const T = 2 * vy / 30, n = 7; for (let i = 0; i
 function power(l, d, y = 1) { const k = pick(['magnet', 'x2', 'rocket', 'shield', 'star', 'boxy', 'boxy', 'gem', 'gem']); pickup(k, l, d, y); }
 function pickup(k, l, d, y = 1) { G.picks.push({ k, m: take(k), x: (l - 1) * LANE, y, d }); }
 function row() {
-  const W = WORLDS[worldI], h = Math.min(1, G.next / 3000), d = G.next, gap = () => G.sp * (1.3 - .46 * h) + 6 - 3 * h, r = Math.random() * (1 - .1 * h) + .1 * h;
+  if (rowGate(G.next)) return;
+  const W = rowWorld(G.next), h = Math.min(1, G.next / 3000), d = G.next, gap = () => G.sp * (1.3 - .46 * h) + 6 - 3 * h, r = Math.random() * (1 - .1 * h) + .1 * h;
   const o3 = [0, 1, 2], fr = G.safe = Math.max(0, Math.min(2, G.safe + pick([-1, 0, 1]))), rest = o3.filter(l => l != fr);
   const full = () => pick(W.full), low = () => d < 350 ? 'barrel' : pick(W.low.filter(k => k != 'wave')); let len = 4;
   const evk = G.ev && G.ev.phase == 'run' ? G.ev.k : '';
-  if (!evk && G.cin < 0 && d > (G.cvAt ?? 420)) { obj('cave', 1, d + 30, 0); G.cvE = d + 58; G.cvAt = d + 700 + rnd(500); }
+  if (!evk && G.cin < 0 && d > (G.cvAt ?? 420) && (d + 95 < G.wAt || d > G.wAt + 220)) { obj('cave', 1, d + 30, 0); G.cvE = d + 58; G.cvAt = d + 700 + rnd(500); }
   if (evk == 'kraken') { obj('tentacle', rest[0], d); if (Math.random() < .3 + h * .5) obj('tentacle', rest[1], d + 2); line(fr, d - 6, 7); G.next += gap() * .95; return; }
   if (evk == 'tsunami') { if (r < .4) { obj('ramp', fr, d); arc(fr, d + 2.4 + 14 / 30 * G.sp, 14, 1.6); line(rest[0], d, 6); G.next += gap() + G.sp * .7; } else { line(rest[0], d - 4, 8); obj(low(), fr, d); arc(fr, d, 11.4); if (r > .7) obj(low(), rest[1], d + 1); G.next += gap(); } return; }
   // jump, then duck straight after (or the other way round)
@@ -401,14 +402,13 @@ function update(rdt) {
     P.duck = Math.max(0, P.duck - dt);
     if (P.duck > 0 && P.duck < .12) for (const o of G.objs) if (o.f.bot && !o.dead) { const z = G.D - o.d; if (z < o.f.hl + .9 && z > -G.sp * .3 - o.f.hl) { P.duck = .12; break; } } // stay down until the bridge has passed
     // spawn
-    if (!G.ev && G.D > G.evAt - 120) startEvent(pick(Object.keys(EVENTS).filter(k => k != G.lastEv)));
+    if (!G.ev && G.D > G.evAt - 120 && G.wAt - G.D > 260) startEvent(pick(Object.keys(EVENTS).filter(k => k != G.lastEv)));
     const hold = G.ev && (G.ev.phase != 'run' || G.ev.k == 'meg' || G.ev.k == 'pirates' || G.ev.t + (G.next - G.D) / G.sp > 12); // nothing is placed that you would meet after the event is over
     if (!hold && G.cin < 0) while (G.next < G.D + 165 && !(G.ev && G.ev.t + (G.next - G.D) / G.sp > 12)) row();
-    if (G.D > G.wAt && !G.ev && G.cin < 0) { G.wAt += 800; setWorld(worldI + 1); Snd.w = WORLDS[worldI]; UI.world(WORLDS[worldI]); }
-    if (G.ev && G.wAt < G.D + 30) G.wAt = G.D + 90;
   } else if (P.dead) P.vy = 0;
   else if (G.s == 'menu') { P.x = 0; P.y = 0; }
   if (G.ev && G.s == 'run') stepEvent(dt);
+  stepMaps(rdt, run);
 
   superpowers(dt, run); stepHunt(dt, run); stepLife(dt, run); G.cave = G.objs.some(o => o.key == 'cave' && Math.abs(G.D - o.d) < o.f.hl + 5);
   // obstacles
@@ -498,7 +498,8 @@ function cam(dt) {
   if (G.s == 'intro') return introCam(dt);
   if (G.s == 'menu') {
     k = 1 - Math.exp(-dt * 5); const pan = G.view != 'home';
-    if (G.view == 'boards') { rider.g.visible = false; trail.visible = false; boardPivot.rotation.set(1.34, Math.PI + Math.sin(G.t * .8) * .62, 0, 'YXZ'); boardPivot.position.set(0, 1.62, 0); { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .8), e = 1 - Math.pow(1 - q, 3), k = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); boardPivot.rotation.y += (1 - e) * 9.4; boardPivot.scale.setScalar(Math.max(.05, k)); boardPivot.position.y += (1 - e) * -1.6; } tp.set(0, 1.9, -4.7); tl.set(0, .72, 0); hero.rotation.set(0, 0, 0); }
+    if (G.view == 'maps') { tp.set(0, 3.5, 8.6); tl.set(0, -1.9, -12); hero.rotation.y = 0; }
+    else if (G.view == 'boards') { rider.g.visible = false; trail.visible = false; boardPivot.rotation.set(1.34, Math.PI + Math.sin(G.t * .8) * .62, 0, 'YXZ'); boardPivot.position.set(0, 1.62, 0); { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .8), e = 1 - Math.pow(1 - q, 3), k = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); boardPivot.rotation.y += (1 - e) * 9.4; boardPivot.scale.setScalar(Math.max(.05, k)); boardPivot.position.y += (1 - e) * -1.6; } tp.set(0, 1.9, -4.7); tl.set(0, .72, 0); hero.rotation.set(0, 0, 0); }
     else { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .75), e = 1 - Math.pow(1 - q, 3); hero.rotation.y = G.view == 'riders' ? Math.sin(G.t * .5) * .5 + (1 - e) * -6.283 : 0; if (G.view == 'riders') hero.position.y += Math.sin(q * Math.PI) * .75; if (pan) { tp.set(1.3, 1.9, -4); tl.set(0, .62, 0); } else { const h = innerHeight, tn = Math.tan(camera.fov * Math.PI / 360), top = 172, bot = h > 700 ? 282 : 236, d = Math.max(4.1, Math.min(8, 2.02 * h / (2 * tn * Math.max(120, h - top - bot)))), nd = 1 - (top + h - bot) / h; tp.set(d * .24, 1.95, -d * .97); tl.set(0, 1.3 - nd * tn * d, 0); } }
   } else if (G.cin >= 0 && G.s == 'run') {
     const c = G.cin; if (c < 1.55) { tp.set(3.2 - c * .9, 1.1 + c * .1, -6.2 + c * .5); tl.set(0, 1.5, 4); k = 1 - Math.exp(-dt * 5); }
