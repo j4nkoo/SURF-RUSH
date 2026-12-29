@@ -379,7 +379,7 @@ function pose(dt) {
 // ---------- main update ----------
 function update(rdt) {
   let dt = rdt; G.t += dt; const run = G.s == 'run'; if (G.s == 'intro') dt = stepIntro(rdt);
-  if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (run && P.sp1 && P.air && !P.dead && Math.abs(P.vy) < 5) dt *= .42; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
+  if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
   if (run) {
     if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > FALL) { G.s = 'over'; paceEnd(); UI.over(); } }
     else { const dd = Math.max(0, G.D), tgt = G.on ? raceSpeed() : G.cin >= 0 ? (G.cin > 2.9 ? 32 : 17) : (21 + 42 * (1 - Math.exp(-dd / 2300)) + dd * .003) * (G.fx.rocket > 0 ? 1.55 : 1) * (G.ev && G.ev.k == 'tsunami' && G.ev.phase == 'run' ? 1.15 : 1); G.sp += (tgt - G.sp) * Math.min(1, dt * 1.5); }
