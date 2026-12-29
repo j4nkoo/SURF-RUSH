@@ -21,7 +21,7 @@ const bpOwnAll = () => { save.bp.pr = 1; for (const c of BPI) gain_(bk(c)); }; i
 // what lies on both sides of a tier
 const fill = (t, pr) => { const a = pr ? [['gems', 20], ['ch', 'r'], ['coins', 800], ['gems', 15], ['ch', 'a']] : [['coins', 150], ['gems', 3], ['coins', 250], ['ch', 'w']]; const q = a[(t * 7 + (t / 5 | 0)) % a.length]; return { t, k: q[0], id: q[1], n: q[0] == 'coins' ? fmt(q[1]) + ' coins' : q[0] == 'gems' ? q[1] + ' diamonds' : CHESTS[q[1]].n, r: q[0] == 'ch' ? { w: 0, r: 2, a: 4 }[q[1]] : 1, f: pr ? 0 : 1 }; };
 const REW = Array.from({ length: SEASON.tiers }, (_, i) => { const t = i + 1, a = BPI.filter(c => c.t == t); return { t, p: a.find(c => !c.f) || (t % 2 || !a.length ? fill(t, 1) : fill(t, 1)), f: a.find(c => c.f) || (t % 2 == 0 || t % 5 == 0 ? fill(t, 0) : null) }; });
-const bpTier = () => Math.min(SEASON.tiers, save.bp.xp / SEASON.xp | 0), bpBonus = () => Math.max(0, (save.bp.xp / SEASON.xp | 0) - SEASON.tiers - save.bp.bn), bpCan = (t, s) => t <= bpTier() && !save.bp[s].includes(t) && REW[t - 1][s] && (s == 'f' || save.bp.pr);
+const bpTier = () => Math.min(SEASON.tiers, save.bp.xp / SEASON.xp | 0), bpBonus = () => Math.max(0, (save.bp.xp / SEASON.xp | 0) - SEASON.tiers - save.bp.bn), bpCan = (t, s) => t > 0 && t <= bpTier() && !save.bp[s].includes(t) && REW[t - 1][s] && (s == 'f' || save.bp.pr);
 const bpWaiting = () => { let n = bpBonus(); for (const r of REW) { if (bpCan(r.t, 'f')) n++; if (bpCan(r.t, 'p')) n++; } return n; };
 function bpXP(n) { n = Math.round(n); if (!seasonOn() || n <= 0) return 0; const a = bpTier(); save.bp.xp += n; const b = bpTier(); G.bpX = (G.bpX || 0) + n; if (b > a) G.bpUp = b; return n; }
 function bpTake(t, s) { // returns what was won

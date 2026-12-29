@@ -15,7 +15,7 @@ function proMat(name, o = {}) {
   m.customProgramCacheKey = () => 'pro'; return proMats[key] = m;
 }
 const proMesh = (o, name, opt) => { const m = new THREE.Mesh(proGeo(o), proMat(name, opt)); m.castShadow = true; return m; };
-const BPR = ['captain', 'abyssal', 'coral', 'storm', 'aether'];
+const BPR = ['captain', 'abyssal', 'coral', 'storm', 'aether', 'angel', 'demon', 'icedrag', 'firedrag', 'cyberx', 'corrupt', 'oceang', 'abyssgod', 'champ', 'million', 'endless'];
 // after the shared body motion: lids, tails, cloth, light
 function proTick(r, dt, own) {
   const I = r.face.morphTargetInfluences, t = G.t; for (const e of r.lids) { const c = Math.min(1, I[0] * 1.05); e.up.rotation.set(mixn(e.open + I[3] * .32, -.10, c), 0, e.s * e.roll * (1 - I[3])); e.lo.rotation.set(Math.PI - mixn(e.open + .12 - I[1] * .30, .12, c), 0, 0); } for (const f of r.fx) f(t, dt, own);

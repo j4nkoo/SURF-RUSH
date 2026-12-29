@@ -270,5 +270,18 @@ const RIDERS = [ // the same fox in different outfits
   { id: 'abyssal', n: 'Abyssal Fox', r: 4, bp: 25, sq: '', en: 'It came up from where no light has ever been, and brought its own.' },
   { id: 'coral', n: 'Coral Emperor', r: 5, bp: 50, sq: '', en: 'His throne sank long ago. The reef grew back as his armour.' },
   { id: 'storm', n: 'Storm Sovereign', r: 7, bp: 75, sq: '', en: 'Every thunderstorm at sea is only his shadow passing.' },
-  { id: 'aether', n: 'Aetherion', r: 6, bp: 100, sq: '', en: 'God of the Ocean. Nine tails, one for every sea.' }
+  { id: 'aether', n: 'Aetherion', r: 6, bp: 100, sq: '', en: 'God of the Ocean. Nine tails, one for every sea.' },
+  // two forms, sold in the Item Shop: the second one comes with the first
+  { id: 'angel', n: 'Angel Fox', r: 5, bp: -1, sh: 160, to: 'demon', sq: '', en: 'Light wings for the sky, and another pair for when nobody looks.' },
+  { id: 'demon', n: 'Demon Fox', r: 5, bp: -1, of: 'angel', sq: '', en: 'The other half of Angel Fox.' },
+  { id: 'icedrag', n: 'Ice Dragon', r: 5, bp: -1, sh: 180, to: 'firedrag', sq: '', en: 'Breathes winter. Until it changes its mind.' },
+  { id: 'firedrag', n: 'Fire Dragon', r: 5, bp: -1, of: 'icedrag', sq: '', en: 'The other half of Ice Dragon.' },
+  { id: 'cyberx', n: 'Cyber Fox', r: 6, bp: -1, sh: 200, to: 'corrupt', sq: '', en: 'Runs on clean code, with one file it never opens.' },
+  { id: 'corrupt', n: 'Corrupted Fox', r: 6, bp: -1, of: 'cyberx', sq: '', en: 'The file is open.' },
+  { id: 'oceang', n: 'Ocean God', r: 7, bp: -1, sh: 260, to: 'abyssgod', sq: '', en: 'Rules the bright water, and the dark water under it.' },
+  { id: 'abyssgod', n: 'Abyss God', r: 7, bp: -1, of: 'oceang', sq: '', en: 'What the Ocean God becomes below the light.' },
+  // mastery: never sold, only earned
+  { id: 'champ', n: 'Grand Champion', r: 4, bp: -1, mas: ['w', 100, 'Win 100 online races'], sq: '', en: 'One hundred wins, and every one of them was earned.' },
+  { id: 'million', n: 'Golden Million', r: 6, bp: -1, mas: ['p', 1000000, 'Score 1,000,000 points in total'], sq: '', en: 'Made of gold, one point at a time.' },
+  { id: 'endless', n: 'Endless Rider', r: 7, bp: -1, mas: ['g', 500, 'Finish 500 online races'], sq: '', en: 'Still riding. Still not tired.' }
 ];

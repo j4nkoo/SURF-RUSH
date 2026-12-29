@@ -16,11 +16,11 @@ const KIC = {
 const ALLI = [...RIDERS.filter(d => !d.bp).map(d => ({ k: 'skin', id: d.id, n: d.n, r: d.gems ? d.gems > 100 ? 6 : 5 : d.cost >= 9000 ? 4 : d.cost >= 4000 ? 3 : d.cost >= 1500 ? 2 : d.cost ? 1 : 0, base: 1, t: 0 })), ...BOARDS.filter(d => !d.bp).map((d, i) => ({ k: 'board', id: d.id, n: d.n, r: d.r, base: 1, t: 0, i })), ...PETS.filter(d => !d.bp).map((d, i) => ({ k: 'pet', id: d.id, n: d.n, r: d.r, base: 1, t: 0, i: 22 + i }))];
 const LOCK = k => [...BPI.filter(c => c.k == k), ...ALLI.filter(c => c.k == k)], lockGet = (k, id) => LOCK(k).find(c => c.id == id), KINDP = { skin: 'Surfers', board: 'Boards', pet: 'Pets', crown: 'Crowns', wing: 'Wings', trail: 'Trails', aura: 'Auras', emote: 'Emotes', vic: 'Victories', jump: 'Jumps', splash: 'Splashes', ava: 'Avatars', ban: 'Banners', brd: 'Borders', title: 'Titles', ent: 'Entrances', fin: 'Finishes' };
 const face2 = (id, c) => face(id, c || ''), avaS = (id, c = '') => `<span class="av ${bpGet('ava', id) ? 'a-' + id : ''} ${c}">${face2(id || save.rider)}</span>`;
-function bpPic(c) {
+let bpPic = function (c) {
   if (c.base) return c.k == 'skin' ? face(c.id) : `<span class="b2" style="background-position:${c.i % 8 / 7 * 100}% ${(c.i / 8 | 0) / 3 * 100}%"></span>`;
   const i = c.k == 'skin' ? BPIC.indexOf(c.id) : c.k == 'board' ? BPIC.indexOf(c.id) : c.k == 'pet' ? BPIC.indexOf(c.id) : c.k == 'crown' ? 9 : c.k == 'wing' ? 10 : c.id == 'spirit' ? 11 : c.id == 'throne' ? 12 : -1; if (i >= 0) return `<span class="bi" style="${bpC(i)}"></span>`;
   if (c.k == 'coins') return IC.coin(38); if (c.k == 'gems') return IC.gem(38); if (c.k == 'ch') return `<span class="chi c-${c.id}">${IC.chests.replace(/width="28" height="28"/, 'width="42" height="42"')}</span>`; if (c.k == 'ava') return avaS(c.id); if (c.k == 'ban') return `<span class="bnr n-${c.id}"></span>`; if (c.k == 'brd') return `<span class="bdr r-${c.id}"></span>`; return (KIC[c.k] || KIC.title)(hexS(c.c ?? RC[c.r]));
-}
+};
 const nameCard = (x, n, sub, r) => `<div class="nmc ${x.ban ? 'n-' + x.ban : ''}"><span class="bdr ${x.brd ? 'r-' + x.brd : ''}">${avaS(x.ava || r)}</span><span><b>${esc(n)}</b>${x.title ? `<i>${esc(bpGet('title', x.title).n)}</i>` : ''}<small>${sub}</small></span></div>`;
 const LK = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3.500" fill="currentColor"/></svg>';
 const BP = {
