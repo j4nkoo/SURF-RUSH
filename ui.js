@@ -169,13 +169,18 @@ const UI = {
 };
 Snd.on.music = save.music; Snd.on.sfx = save.sfx;
 const ownAll = () => { for (const r of [...RIDERS, ...BOARDS]) if (!save.own.includes(r.id)) save.own.push(r.id); for (const w of WORLDS) if (!hasMap(w.id)) save.maps.push(w.id); for (const k of [...PETS.map(p => 'p:' + p.id), ...HUES.slice(1).map(h => 'h:' + h), ...Object.keys(MATS).map(m => 'm:' + m), ...Object.keys(NEON).map(n => 'n:' + n), ...Object.keys(TRAILS).map(t => 't:' + t)]) gain_(k); if (typeof bpOwnAll != 'undefined') bpOwnAll(); };
+// the picture stays for 25 seconds from the moment the page opened, or until a tap. The rest of the game is prepared meanwhile
+function titlePic() {
+  let up = 0; try { up = sessionStorage.getItem('fz-up'); sessionStorage.removeItem('fz-up'); } catch (e) { } if (window.noIntro || up) return; SP.b = 1; setTimeout(buildLater, 300); $('lm').textContent = 'Tap to skip';
+  return new Promise(ok => { const end = () => { Snd.init(); ok(); }; if (SP.go) return end(); const t = setTimeout(end, Math.max(0, SP.n - performance.now() + SP.t)); SP.f = () => { clearTimeout(t); end(); }; });
+}
 async function boot() {
   if (save.vip) ownAll(); // new surfers and boards too
   setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
   try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
-  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); if (mapI()) while (GP.length) await addScript(GP.shift()).catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); gateModel(); deepModel(); waveModel(); warm([...first, ...[fall.star, fall.pow, gate.g, deep.g, tube_.m].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); linkFriend(); update(.016); if (/[?&]room=/.test(location.search) || ON.wantRoom) window.noIntro = true; if (!window.noIntro) { startIntro(); update(.016); } await Promise.race([Promise.all(PXW), new Promise(r => setTimeout(r, 3000))]); draw(); texCheck(); draw(); window.ready = true;
-  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); ON.invited(); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
+  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); if (mapI()) while (GP.length) await addScript(GP.shift()).catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); gateModel(); deepModel(); waveModel(); warm([...first, ...[fall.star, fall.pow, gate.g, deep.g, tube_.m].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); linkFriend(); update(.016); if (/[?&]room=/.test(location.search) || ON.wantRoom) window.noIntro = true; if (!window.noIntro) { startIntro(); update(.016); } await Promise.race([Promise.all(PXW), new Promise(r => setTimeout(r, 3000))]); draw(); texCheck(); draw(); window.ready = true; await titlePic();
+  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); if (!SP.b) setTimeout(buildLater, 900); ON.invited(); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
   for (const r of RIDERS) if (save.own.includes(r.id)) try { await loadRider(r.id); } catch (e) { } // the ones you own arrive first, the rest when you look at them
 }
 boot();

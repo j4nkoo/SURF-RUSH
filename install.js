@@ -2,7 +2,7 @@
 if ('serviceWorker' in navigator && location.protocol == 'https:' || location.hostname == '127.0.0.1') (() => {
   const S = navigator.serviceWorker, had = !!S.controller; let done = false; S.register('sw.js').then(r => { const look = () => r.update().catch(() => { }); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); setInterval(look, 6e5); }).catch(() => { });
   // a new version is ready: open it by itself, but never in the middle of a run or a panel
-  S.addEventListener('controllerchange', () => { if (!had || done) return; done = true; const t = setInterval(() => { if (window.ready && G.s == 'menu' && document.getElementById('sheet').hidden && !document.getElementById('inst')) { clearInterval(t); location.reload(); } }, 500); });
+  S.addEventListener('controllerchange', () => { if (!had || done) return; done = true; const t = setInterval(() => { if (window.ready && G.s == 'menu' && document.getElementById('sheet').hidden && !document.getElementById('inst')) { clearInterval(t); try { sessionStorage.setItem('fz-up', 1); } catch (e) { } location.reload(); } }, 500); });
 })();
 (() => {
   const ua = navigator.userAgent, app = matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1), framed = window.top !== window;
