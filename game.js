@@ -184,7 +184,12 @@ function ability() {
   let sx, sy, id = null, moved = false, tap = 0;
   const el = canvas;
   el.addEventListener('pointerdown', e => { Snd.init(); fallSkip(); if (G.cin > .4 && G.s == 'run') return endCin(true); if (id !== null) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false; });
-  addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - sx, dy = e.clientY - sy, a = Math.abs(dx), b = Math.abs(dy); if (Math.max(a, b) < 26) return; if (!moved || Math.max(a, b) > 60) { move(a > b ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'up' : 'down'); moved = true; sx = e.clientX; sy = e.clientY; } });
+  // one swipe is one move, however long it is. Only a clear turn of the finger (back, or up after a side step) counts as a new one
+  addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return; const dx = e.clientX - sx, dy = e.clientY - sy, a = Math.abs(dx), b = Math.abs(dy);
+    if (moved && (moved == 'left' ? -dx > b * .7 : moved == 'right' ? dx > b * .7 : moved == 'up' ? -dy > a * .7 : dy > a * .7)) { sx = e.clientX; sy = e.clientY; return; } // still the same swipe
+    if (Math.max(a, b) < (moved ? 44 : 26)) return; const k = a > b ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'up' : 'down'; if (k === moved) return; move(k); moved = k; sx = e.clientX; sy = e.clientY;
+  });
   const up = e => { if (e.pointerId !== id) return; id = null; if (!moved && e.type == 'pointerup') { const n = performance.now(); if (n - tap < 320) { move('tap'); tap = 0; } else tap = n; } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
