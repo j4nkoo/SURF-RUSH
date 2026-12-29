@@ -283,5 +283,7 @@ const RIDERS = [ // the same fox in different outfits
   // mastery: never sold, only earned
   { id: 'champ', n: 'Grand Champion', r: 4, bp: -1, mas: ['w', 100, 'Win 100 online races'], sq: '', en: 'One hundred wins, and every one of them was earned.' },
   { id: 'million', n: 'Golden Million', r: 6, bp: -1, mas: ['p', 1000000, 'Score 1,000,000 points in total'], sq: '', en: 'Made of gold, one point at a time.' },
-  { id: 'endless', n: 'Endless Rider', r: 7, bp: -1, mas: ['g', 500, 'Finish 500 online races'], sq: '', en: 'Still riding. Still not tired.' }
+  { id: 'endless', n: 'Endless Rider', r: 7, bp: -1, mas: ['g', 500, 'Finish 500 online races'], sq: '', en: 'Still riding. Still not tired.' },
+  // the prize of the crate event: found in the crate, or bought with a Kitsune Card
+  { id: 'kitsune', n: 'Jade Kitsune', r: 7, bp: -1, ev: 1, sq: '', en: 'Nine tails, nine fires, and only a few surfers ever meet it.' }
 ];

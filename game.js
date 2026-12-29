@@ -106,6 +106,7 @@ const DEF = {
 const G = { cin: -1, s: 'menu', D: 0, t: 0, sp: 9, objs: [], coins: [], picks: [], fx: {}, view: 'home' };
 const P = { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, roll: 0, spin: 0, squash: 0, wantDuck: false };
 
+let crMesh = { count: 0, instanceMatrix: {}, setMatrixAt() { } }, crateGot = () => { }, crateHud = () => "", crateEnd = () => "", crateRace = () => ""; // filled in by crate.js
 function clearAll() { for (const o of G.objs) give(o.m); for (const p of G.picks) give(p.m); G.objs = []; G.coins = []; G.picks = []; }
 function toMenu() { if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); } if (G.ev) endEvent(true); clearAll(); G.s = 'menu'; G.sp = 9; G.D = 0; resetScenery(); Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0 }); G.fx = {}; G.mv = -1; setWorld(mapI(), true); Snd.w = WORLDS[worldI]; Snd.hot = 0; dress(save.rider, save.board); }
 // the opening scene: a megalodon hunts the surfer, breaks the surface and just misses. Tap to skip.
@@ -456,16 +457,16 @@ function update(rdt) {
     }
   }
   // coins
-  const mag = G.fx.magnet > 0 || G.fx.divine > 0 || G.fx.vortex > 0; let n = 0; eu.set(0, G.t * 4, 0); qt.setFromEuler(eu);
+  const mag = G.fx.magnet > 0 || G.fx.divine > 0 || G.fx.vortex > 0; let n = 0, nq = 0; eu.set(0, G.t * 4, 0); qt.setFromEuler(eu);
   for (let i = G.coins.length - 1; i >= 0; i--) {
     const c = G.coins[i], z = G.D - c.d; if (z > 8) { G.coins.splice(i, 1); continue; }
     if (run && !P.dead) {
       if (z > -14 && z < 4 && (mag || z > -6 && Math.abs(c.x - P.x) < 2.7 && petOn('coco'))) { const k = 1 - Math.exp(-dt * 11); c.x += (P.x - c.x) * k; c.y += (P.y + 1 - c.y) * k; c.d += (G.D - c.d) * k * .5; }
-      if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { const v = (G.fx.gold > 0 ? 3 : G.on && G.fx.x2 > 0 ? 2 : 1) + (petOn('pip') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
+      if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { if (c.q) crateGot(c); const v = (G.fx.gold > 0 ? 3 : G.on && G.fx.x2 > 0 ? 2 : 1) + (petOn('pip') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
     }
-    if (n < 190) { eu.set(0, G.t * 3.2 + c.d * .22, 0); qt.setFromEuler(eu); v1.set(c.x, c.y + waveH(c.x, z, G.D, G.t), z); mtx.compose(v1, qt, v2); coinMesh.setMatrixAt(n++, mtx); }
+    if (n < 190) { eu.set(0, G.t * 3.2 + c.d * .22, 0); qt.setFromEuler(eu); v1.set(c.x, c.y + waveH(c.x, z, G.D, G.t), z); mtx.compose(v1, qt, v2); c.q ? nq < 40 && crMesh.setMatrixAt(nq++, mtx) : coinMesh.setMatrixAt(n++, mtx); }
   }
-  coinMesh.geometry = coinGeo[TI > 2 ? 1 : 0]; coinMesh.count = n; coinMesh.instanceMatrix.needsUpdate = true;
+  coinMesh.geometry = coinGeo[TI > 2 ? 1 : 0]; coinMesh.count = n; coinMesh.instanceMatrix.needsUpdate = true; crMesh.count = nq; crMesh.instanceMatrix.needsUpdate = true;
   for (let i = G.picks.length - 1; i >= 0; i--) {
     const p = G.picks[i], z = G.D - p.d; p.m.position.set(p.x, p.y + Math.sin(G.t * 3 + p.d) * .15 + .1, z); p.m.rotation.y = p.k == 'x2' ? Math.sin(G.t * 2) * .5 : G.t * 2;
     const hit = run && !P.dead && Math.abs(z) < 1.1 + ds * .5 && Math.abs(p.x - P.x) < 1.1 && Math.abs(p.y - P.y - .9) < 1.7; if (hit) collect(p.k, p);

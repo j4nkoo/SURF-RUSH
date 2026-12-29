@@ -7,10 +7,10 @@ Object.assign(ACT, {
   whirl: [3.6, (u, t, at) => { const q = ease(.3, 2.9, u); if (at(.4)) ring_(24, [0x5ff0ff, 0xffffff], .2, 6, 3); return { h: .58 + .2 * (1 - Math.sin(q * 3.14)), pitch: .10, st: .16, aL: [-.64, .06, 0], aR: [.64, .06, 0], ry: q * 6.283 * 4, smile: 1, brow: .4 }; }],
   laugh: [3.6, (u, t) => { const k = Math.sin(u * 17) * .02; return { h: .72 + k * 1.2, pitch: .22 + k * 2, aL: [-.20, -.14, -.34], aR: [.20, -.16, -.34], smile: 1, gasp: .7, brow: .7 }; }]
 });
-for (const d of RIDERS) if (d.bp === -1 && !d.of) BPI.push({ t: 0, k: 'skin', id: d.id, n: d.n, r: d.r, sh: d.sh, mas: d.mas }); // forms are not listed: they come with their other half
+for (const d of RIDERS) if (d.bp === -1 && !d.of) BPI.push({ t: 0, k: 'skin', id: d.id, n: d.n, r: d.r, sh: d.sh, mas: d.mas, ev: d.ev }); // forms are not listed: they come with their other half
 for (const [id, n, r, p, c] of [['robot', 'Robot', 2, 1500, 0x5fd8ff], ['disco', 'Disco Fever', 3, 2500, 0xff5fd2], ['hype', 'Hype', 2, 1200, 0xffc62e], ['guitar', 'Air Guitar', 3, 2800, 0xff7a3a], ['whirl', 'Whirlwind', 4, 4000, 0x5ff0ff], ['laugh', 'Big Laugh', 2, 1000, 0xffe14d]]) BPI.push({ t: 0, k: 'emote', id, n, r, co: p, c });
 const own2 = id => { gain_(id); const f = formOf(id); if (f) gain_(f); }; if (save.vip) { bpOwnAll(); for (const d of RIDERS) gain_(d.id); } for (const d of RIDERS) if (d.to && save.own.includes(d.id)) gain_(d.to);
-for (const [a, b] of [['angel', 'royal'], ['demon', 'abyss'], ['icedrag', 'roar'], ['firedrag', 'roar'], ['cyberx', 'flip'], ['corrupt', 'storm'], ['oceang', 'royal'], ['abyssgod', 'abyss'], ['champ', 'roar'], ['million', 'royal'], ['endless', 'flip']]) VICOF[a] = b;
+for (const [a, b] of [['angel', 'royal'], ['demon', 'abyss'], ['icedrag', 'roar'], ['firedrag', 'roar'], ['cyberx', 'flip'], ['corrupt', 'storm'], ['oceang', 'royal'], ['abyssgod', 'abyss'], ['champ', 'roar'], ['million', 'royal'], ['endless', 'flip'], ['kitsune', 'foxfire']]) VICOF[a] = b;
 // ---------- mastery: goals that no diamond can buy ----------
 save.ms = Object.assign({ p: save.top.reduce((s, q) => s + q.s, 0) || save.best, g: save.on.g }, save.ms);
 const MAS = RIDERS.filter(d => d.mas), masNow = k => k == 'w' ? save.on.w : save.ms[k], masW = [];
@@ -65,7 +65,7 @@ const SHOP = {
     if (f) h = h.replace(/<\/h3>/, `</h3><div class="fms">${[c.id, f].map(i => B('form', i, RIDERS.find(r => r.id == i).n, v.form == i)).join('')}</div><p>Change form any time while you surf</p>`);
     if (c.k == 'board' && RUSHB[c.id]) h = h.replace(/<\/h3>/, `</h3><div class="fms">${B('rushv', 0, 'Board', !v.rush)}${B('rushv', 1, RUSHB[c.id][1], v.rush)}</div><p>Rush Mode: its power wakes the creature</p>`);
     if (c.mas) { const n = Math.min(c.mas[1], masNow(c.mas[0])); h = h.replace(/<\/h3>/, `</h3><p>${c.mas[2]}</p><span class="pbar mpb"><u style="width:${n / c.mas[1] * 100}%"></u></span><p><b>${fmt(n)} / ${fmt(c.mas[1])}</b></p>`); }
-    if (!own) { let b = ''; if (c.mas) b = `<button class="b lk" disabled>${LK} Earn it</button>`; else if (this.mode == 'shop' || c.t === 0 && SHOP.today(c)) { const p = priceOf(c, SHOP.off(c)), can = (p[1] == 'g' ? save.gems : save.coins) >= p[0]; b = `<button class="b ${this.ask ? 'g' : ''}" data-p="sbuy" ${can ? '' : 'disabled'}>${this.ask ? 'Confirm' : 'Buy'} ${pTxt(p, 20)}</button>`; } else if (c.t === 0) b = `<button class="b lk" disabled>${LK} Item Shop</button>`; if (b) h = h.replace(/<div class="act">[\s\S]*?<\/div><\/div>$/, `<div class="act">${b}</div></div>`); }
+    if (!own) { let b = ''; if (c.mas) b = `<button class="b lk" disabled>${LK} Earn it</button>`; else if (this.mode == 'shop' || c.t === 0 && SHOP.today(c)) { const p = priceOf(c, SHOP.off(c)), can = (p[1] == 'g' ? save.gems : save.coins) >= p[0]; b = `<button class="b ${this.ask ? 'g' : ''}" data-p="sbuy" ${can ? '' : 'disabled'}>${this.ask ? 'Confirm' : 'Buy'} ${pTxt(p, 20)}</button>`; } else if (c.t === 0) b = `<button class="b lk" disabled>${LK} ${c.ev ? 'Kitsune Crate' : 'Item Shop'}</button>`; if (b) h = h.replace(/<div class="act">[\s\S]*?<\/div><\/div>$/, `<div class="act">${b}</div></div>`); }
     return h;
   };
   BP.shop = function () {
