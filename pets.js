@@ -1,6 +1,6 @@
 // The pets: sculpted in advance (geo-p.js), with living eyes, soft skin and their own way of moving
 const PGEO = {}, petCache = {}; let petLoad = null;
-const petReady = id => { if (BPPET[id]) return BPG.ready(); if (PGEO[id]) return true; if (!petLoad) petLoad = addScript('geo-p.js').catch(() => { petLoad = null; }); return false; };
+const petReady = id => { if (id == 'flurry') return true; if (BPPET[id]) return BPG.ready(); if (PGEO[id]) return true; if (!petLoad) petLoad = addScript('geo-p.js').catch(() => { petLoad = null; }); return false; };
 // skin that lets a little light through and catches the sky along its edge
 function petSkin(o, jelly) {
   const m = new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, side: THREE.DoubleSide, roughness: .50, clearcoat: .22, clearcoatRoughness: .38 }, o));

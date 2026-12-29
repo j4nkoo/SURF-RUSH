@@ -91,7 +91,7 @@ function bpBoard(d) { // sculpted boards arrive with their own file; until then 
   const o = new THREE.Group(), anim = []; o.userData = {}; o.tick = t => { for (const f of anim) f(t); }; whenItems(() => { BPBOARD[d.id](o, anim); czFit(d, o, { }, anim); o.tick(G.t); }); return boardCache[d.id] = o;
 }
 function boardModel(d) {
-  if (boardCache[d.id]) return boardCache[d.id]; if (d.bp) return bpBoard(d);
+  if (boardCache[d.id]) return boardCache[d.id]; if (d.bp > 0) return bpBoard(d);
   const o = new THREE.Group(), b = new Build(), [c1, c2, c3] = d.c, X = [-1, 1], ghosty = d.id == 'phantom', anim = [], spin = (m, f) => { o.add(m); anim.push(t => f(m, t)); return m; };
   const mat = new THREE.MeshPhysicalMaterial({ map: deckTexture(d), roughness: d.id == 'midas' ? .34 : .55, metalness: d.id == 'midas' ? .55 : d.id == 'halo' || d.id == 'void' ? .3 : 0, clearcoat: .55, clearcoatRoughness: .22, color: new THREE.Color(['glacier', 'phantom', 'aurora'].includes(d.id) ? 0xc4c9d2 : 0xffffff), side: THREE.DoubleSide, transparent: ghosty, opacity: ghosty ? .78 : 1 });
   if (['halo', 'volt', 'void', 'nebula', 'rip', 'phantom', 'magma', 'acid', 'cyber', 'titan'].includes(d.id)) { mat.emissive = new THREE.Color(0xffffff); mat.emissiveMap = mat.map; mat.emissiveIntensity = { halo: .55, volt: .6, void: .5, nebula: .5, rip: .18, phantom: .12, magma: .55, acid: .30, cyber: .35, titan: .22 }[d.id]; }

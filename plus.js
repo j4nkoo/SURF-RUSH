@@ -23,7 +23,8 @@ const PETS = [
   { id: 'pip', n: 'Pip', k: 'Puffin', r: 1, cost: 1500, fly: 1, e: '10% more coins' }, { id: 'shelly', n: 'Shelly', k: 'Sea turtle', r: 2, cost: 2800, e: 'Every run starts with a shield' }, { id: 'coco', n: 'Coco', k: 'Parrot', r: 2, cost: 3600, fly: 1, e: 'Pulls in coins near you' },
   { id: 'finn', n: 'Finn', k: 'Baby dolphin', r: 3, cost: 6500, e: 'Your ability charges 20% faster' }, { id: 'gizmo', n: 'Gizmo', k: 'Drone', r: 3, cost: 8000, fly: 1, e: 'Power-ups last 30% longer' }, { id: 'luma', n: 'Luma', k: 'Glow jelly', r: 4, gems: 45, fly: 1, e: '15% more score' },
   { id: 'ember', n: 'Ember', k: 'Baby dragon', r: 5, gems: 80, fly: 1, e: 'Burns an obstacle ahead every 18 seconds' }, { id: 'nibble', n: 'Nibble', k: 'Baby megalodon', r: 6, only: 'Weekly chest only', e: '+3 gems for every event you survive' }, { id: 'solar', n: 'Solar', k: 'Phoenix', r: 7, only: 'Reach Grandmaster', fly: 1, e: 'One second life in every run' },
-  { id: 'kraken', n: 'Inky', k: 'Baby kraken', r: 5, bp: 30, only: 'Battle Pass tier 30', fly: 1, e: 'Just for show: waves its arms at everyone' }, { id: 'dragon', n: 'Seraphine', k: 'Celestial sea dragon', r: 7, bp: 85, only: 'Battle Pass tier 85', fly: 1, e: 'Just for show: a dragon of light at your side' }];
+  { id: 'kraken', n: 'Inky', k: 'Baby kraken', r: 5, bp: 30, only: 'Battle Pass tier 30', fly: 1, e: 'Just for show: waves its arms at everyone' }, { id: 'dragon', n: 'Seraphine', k: 'Celestial sea dragon', r: 7, bp: 85, only: 'Battle Pass tier 85', fly: 1, e: 'Just for show: a dragon of light at your side' },
+  { id: 'flurry', n: 'Flurry', k: 'Little snowman', r: 4, bp: -1, ev: 1, only: 'Christmas Crate', e: 'Just for show: waves his arms and lets it snow' }];
 const petOn = id => !G.on && save.pet == id && has('p:' + id);
 const pet = { m: null, id: '', x: 1.4, y: 1.5, z: 0, side: 1, t: 0, fire: 9 };
 function stepPet(dt, run) {
