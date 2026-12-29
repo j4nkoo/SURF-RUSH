@@ -18,4 +18,7 @@ const PI_ = {
   vortex: '<circle cx="24" cy="24" r="21" fill="#3a1c78"/><path d="M24 5a19 19 0 0 1 19 19c0 7-6 12-12 12s-10-4-10-9 4-8 7-8" stroke="#b06bff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 43A19 19 0 0 1 5 24c0-7 6-12 12-12s10 4 10 9-4 8-7 8" stroke="#ff8a1f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="#07060d"/>',
   divine: '<path d="M24 9l4.500 10.500L39 24l-10.500 4.500L24 39l-4.500-10.500L9 24l10.500-4.500z" fill="#fff6c8"/><path d="M24 1v5M24 42v5M1 24h5M42 24h5M7.500 7.500L11 11M37 37l3.500 3.500M40.500 7.500L37 11M11 37l-3.500 3.500" stroke="#ffd23f" stroke-width="3.600" stroke-linecap="round"/>'
 };
-const pic = (k, s = 48) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${PI_[k]}</svg>`;
+const pic = (k, s = 48) => IT_.includes(k) ? itPic(k, s) : k == 'gold' ? itPic('coin', s) : `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${PI_[k]}</svg>`;
+
+// the same coins, diamonds and powers as in the water, as small pictures (items.webp, eight in a row)
+const IT_ = ['coin', 'gem', 'magnet', 'shield', 'x2', 'rocket', 'star', 'boxy'], itPic = (k, s) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true" style="overflow:hidden"><image href="items.webp" x="${IT_.indexOf(k) * -48}" width="384" height="48"/></svg>`;

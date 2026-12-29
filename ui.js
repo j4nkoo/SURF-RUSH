@@ -3,8 +3,8 @@ const $ = i => document.getElementById(i);
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const S = (p, s = 28, v = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}" aria-hidden="true">${p}</svg>`;
 const IC = {
-  coin: (s = 24) => S('<circle cx="12" cy="12" r="11" fill="#d98a00"/><circle cx="12" cy="11" r="10" fill="#ffc21a"/><circle cx="12" cy="11" r="7" fill="#ffe680"/><path d="M7 13c2-5 7-6 9-2-3-1-3 2-1 3-3 1-6 1-8-1z" fill="#d98a00"/>', s),
-  gem: (s = 24) => S('<path d="M6 3h12l5 7-11 12L1 10z" fill="#12a5f0"/><path d="M6 3l6 7 6-7zM1 10h11L6 3z" fill="#8ff0ff"/><path d="M12 10h11L12 22z" fill="#0b7fd0"/>', s),
+  coin: (s = 24) => itPic('coin', s),
+  gem: (s = 24) => itPic('gem', s),
   riders: S('<circle cx="12" cy="8" r="5" fill="#ffcf9f"/><path d="M6 8c0-8 12-8 12 0-3-3-8-3-12 0z" fill="#ff5a4e"/><path d="M3 23c0-10 18-10 18 0z" fill="#ffd23f"/>'),
   boards: S('<path d="M17 1c5 6 0 19-9 22C3 17 8 3 17 1z" fill="#fff"/><path d="M17 1c0 8-4 17-9 22" stroke="#ff5a4e" stroke-width="2.6" fill="none"/>'),
   shop: S('<path d="M3 9h18l-2 13H5z" fill="#ffd23f"/><path d="M7 11V7c0-7 10-7 10 0v4" stroke="#fff" stroke-width="2.4" fill="none"/>'),

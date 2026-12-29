@@ -83,12 +83,12 @@ const trail = new THREE.Mesh(trG, new THREE.ShaderMaterial({ uniforms: trU, tran
 const trX = new Array(400).fill(0); // lateral history per 0.25 m
 let trD = 0;
 function trailCol() { const q = BPT[G.pv && G.pv.k == 'trail' ? G.pv.id : save.eq.trail] || TRAILS[trailId()], a = new THREE.Color(q ? q[1] : hueHex(boardD.tr, czOf(boardD.id).h)); for (let i = 0; i < TR * 2; i++) { trC[i * 3] = a.r; trC[i * 3 + 1] = a.g; trC[i * 3 + 2] = a.b; } trU.uGl.value = q ? .8 : Math.max(0, (boardD.r - 1) / 6); trG.attributes.color.needsUpdate = true; }
-const shieldM = new THREE.Mesh(sph(1.25, 24, 16), new THREE.MeshBasicMaterial({ color: lin(0x7fd8ff), transparent: true, opacity: .25, depthWrite: false })); shieldM.position.y = 1; hero.add(shieldM);
+const shieldM = new THREE.Mesh(IB.sph(1.25, 32, 22), itemMat({ color: lin(0x7fd8ff), transparent: true, depthWrite: false }, true)); shieldM.position.y = 1; hero.add(shieldM);
 const flame = new Build().glow(cone(.24, 1.5, 10), 0xffa51f, [0, 0, 2], [1.571, 0, 0]).glow(cone(.13, 1, 8), 0xfff3a0, [0, 0, 1.85], [1.571, 0, 0]).done(); hero.add(flame);
 const blob = new THREE.Mesh(new THREE.CircleGeometry(.8, 20), new THREE.MeshBasicMaterial({ color: lin(0x04304f), transparent: true, opacity: .35, depthWrite: false })); blob.rotation.x = -Math.PI / 2; scene.add(blob);
 
 // coins
-const coinMesh = new THREE.InstancedMesh(Build.geo(MODELS.coin()), GOLD, 190); coinMesh.frustumCulled = false; coinMesh.castShadow = true; coinMesh.count = 0; scene.add(coinMesh);
+const coinMesh = new THREE.InstancedMesh(ITEMS.coin().geo(), ITEMM, 190), coinGeo = [ITEMS.coin(true).geo(), coinMesh.geometry]; coinMesh.frustumCulled = false; coinMesh.castShadow = true; coinMesh.count = 0; scene.add(coinMesh);
 const mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(1, 1, 1);
 
 // strike markers
@@ -463,9 +463,9 @@ function update(rdt) {
       if (z > -14 && z < 4 && (mag || z > -6 && Math.abs(c.x - P.x) < 2.7 && petOn('coco'))) { const k = 1 - Math.exp(-dt * 11); c.x += (P.x - c.x) * k; c.y += (P.y + 1 - c.y) * k; c.d += (G.D - c.d) * k * .5; }
       if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { const v = (G.fx.gold > 0 ? 3 : G.on && G.fx.x2 > 0 ? 2 : 1) + (petOn('pip') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
     }
-    if (n < 190) { v1.set(c.x, c.y + waveH(c.x, z, G.D, G.t), z); mtx.compose(v1, qt, v2); coinMesh.setMatrixAt(n++, mtx); }
+    if (n < 190) { eu.set(0, G.t * 3.2 + c.d * .22, 0); qt.setFromEuler(eu); v1.set(c.x, c.y + waveH(c.x, z, G.D, G.t), z); mtx.compose(v1, qt, v2); coinMesh.setMatrixAt(n++, mtx); }
   }
-  coinMesh.count = n; coinMesh.instanceMatrix.needsUpdate = true;
+  coinMesh.geometry = coinGeo[TI > 2 ? 1 : 0]; coinMesh.count = n; coinMesh.instanceMatrix.needsUpdate = true;
   for (let i = G.picks.length - 1; i >= 0; i--) {
     const p = G.picks[i], z = G.D - p.d; p.m.position.set(p.x, p.y + Math.sin(G.t * 3 + p.d) * .15 + .1, z); p.m.rotation.y = p.k == 'x2' ? Math.sin(G.t * 2) * .5 : G.t * 2;
     const hit = run && !P.dead && Math.abs(z) < 1.1 + ds * .5 && Math.abs(p.x - P.x) < 1.1 && Math.abs(p.y - P.y - .9) < 1.7; if (hit) collect(p.k, p);
