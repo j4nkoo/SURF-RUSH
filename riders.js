@@ -3,7 +3,7 @@
 let FOX_BASE = null; const OUTFIT_DATA = {}, RIDER_DATA = OUTFIT_DATA, riderWait = {}, riderCache = {};
 const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete riderWait[src]; no(new Error(src)); }; document.head.append(s); });
 const once = src => riderWait[src] || (riderWait[src] = addScript(src));
-const loadRider = id => Promise.all([once('fox-base.js'), once('fox-' + id + '.js')]);
+const loadRider = id => Promise.all([once('fox-base.js'), once(BPR.includes(id) ? 'bp/' + id + '.js' : 'fox-' + id + '.js')]);
 
 // detail map: R skin pores and fine lines, G woven cloth, B hair strands, A blotches
 const detailMap = (() => {
@@ -173,6 +173,7 @@ function repaint(g, id) {
 }
 function dye(g, id, hy) { const h = FUR[id] && FUR[id].h; if (!h) return g; const a = lC(h[0]), b = lC(h[1]), c = g.attributes.color.array, p = g.attributes.position.array; for (let i = 0; i < c.length; i += 3) { const t = THREE.MathUtils.smoothstep(p[i + 1], 1.87, 2.0) , s = c[i] / 1.0; for (let q = 0; q < 3; q++) c[i + q] = (a[q] + (b[q] - a[q]) * t) * Math.min(1.1, s); } return g; }
 function detailedRider(d, bare) {
+  if (OUTFIT_DATA[d.id].pro) return proRider(d);
   const D = OUTFIT_DATA[d.id], F = FOX_BASE, Q = F.joints, { S, E, W, H, K, A } = Q; if (!bodyM) { bodyM = bodyMat(false); faceM = bodyMat(true); }
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(1.2);
   const B = {}, all = []; const bone = (n, par, x, y, z, rz = 0) => { const b = new THREE.Bone(); b.name = n; const wp = new THREE.Vector3(x, y, z); b.userData.rest = wp; b.userData.wq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rz)); if (par) { const iq = par.userData.wq.clone().invert(); b.position.copy(wp).sub(par.userData.rest).applyQuaternion(iq); b.quaternion.copy(iq).multiply(b.userData.wq); par.add(b); } else b.position.copy(wp); b.userData.lp = b.position.clone(); B[n] = b; all.push(b); return b; };
@@ -266,4 +267,5 @@ function animate(r, dt) {
   r.blink -= dt; if (r.blink < -.16) r.blink = rnd(1.6, 4.6); const bl = r.blink < 0 ? Math.sin(Math.min(1, -r.blink / .16) * Math.PI) : 0, I = r.face.morphTargetInfluences; I[0] = Math.max(bl, X('sq', sq, 10, .9)); I[1] = X('sm', smile, 8, .9); I[2] = X('gs', gasp, 13, .8); I[3] = X('bw', brow + nz(t * .5, 20) * .08, 9, .8);
   if (r_vox) r_vox.forEach(g => { g.scale.y = Math.max(.08, 1 - I[0]); g.ir.position.set(-r.look.x * .12, r.look.y * .12, 0); });
   r.sac -= dt; if (r.sac < 0) { r.sac = rnd(.5, 2.2); r.look.set(rnd(-.09, .09), rnd(-.05, .05)); } r.eyes.forEach((e, i) => { e.rotation.set(X('ex', r.look.y, 40, 1), X('ey', r.look.x + (menu ? 0 : -ln * .3), 40, 1), 0); });
+  if (r.pro) proTick(r, dt, r === rider);
 }

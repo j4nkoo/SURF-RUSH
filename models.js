@@ -265,5 +265,10 @@ const RIDERS = [ // the same fox in different outfits
   { id: 'toxic', n: 'Toxic', cost: 14000, sq: 'Doli nga laboratori me flokë jeshile.', en: 'Left the lab with green hair.' },
   { id: 'shade', n: 'Shadow', gems: 80, sq: 'E sheh vetëm kur i ndriçojnë sytë.', en: 'You only see the glowing eyes.' },
   { id: 'royal', n: 'King', gems: 110, sq: 'Kurorë, armaturë ari dhe zero frikë.', en: 'A crown, golden armour and no fear.' },
-  { id: 'robo', n: 'Bot X', gems: 150, sq: 'I ndërtuar për valë, i mbushur me rrymë.', en: 'Built for waves, fully charged.' }
+  { id: 'robo', n: 'Bot X', gems: 150, sq: 'I ndërtuar për valë, i mbushur me rrymë.', en: 'Built for waves, fully charged.' },
+  { id: 'captain', n: 'Captain Blacktail', r: 3, bp: 1, sq: '', en: 'An old pirate captain. The sea took his tail and gave him a ghost for it.' },
+  { id: 'abyssal', n: 'Abyssal Fox', r: 4, bp: 25, sq: '', en: 'It came up from where no light has ever been, and brought its own.' },
+  { id: 'coral', n: 'Coral Emperor', r: 5, bp: 50, sq: '', en: 'His throne sank long ago. The reef grew back as his armour.' },
+  { id: 'storm', n: 'Storm Sovereign', r: 7, bp: 75, sq: '', en: 'Every thunderstorm at sea is only his shadow passing.' },
+  { id: 'aether', n: 'Aetherion', r: 6, bp: 100, sq: '', en: 'God of the Ocean. Nine tails, one for every sea.' }
 ];
