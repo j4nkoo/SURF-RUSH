@@ -2,7 +2,7 @@
 const TIERS_R = [['Bronze', 0, 0xc77b3b, 0x8a4a1c], ['Silver', 300, 0xc4d2dd, 0x74879a], ['Gold', 750, 0xffc62e, 0xb97700], ['Platinum', 1400, 0x5fe0d0, 0x178a86], ['Diamond', 2300, 0x5fb4ff, 0x2456c8], ['Master', 3500, 0xc77dff, 0x6a22b8], ['Grandmaster', 5200, 0xff5a5a, 0x9a1030]];
 const css = c => '#' + c.toString(16).padStart(6, '0'), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 Object.assign(save, { ch: Object.assign({ w: 1, r: 0, a: 0, x: 0 }, save.ch), rp: save.rp || 0, rpt: save.rpt || 0, cz: save.cz || {}, pet: save.pet || '', nm: save.nm || '', cc: save.cc || '', fr: Array.isArray(save.fr) ? save.fr : [] });
-if (!save.uid) save.uid = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
+if (!save.uid) save.uid = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join(''), store(); // the player ID comes from this, so it is kept at once
 const has = k => save.own.includes(k), gain_ = k => { if (!has(k)) save.own.push(k); };
 // ---------- ranks: points for the score and for skill, minus the price of the tier you play in ----------
 const tierOf = p => TIERS_R.reduce((a, q, i) => p >= q[1] ? i : a, 0);

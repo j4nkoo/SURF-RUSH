@@ -136,7 +136,7 @@ function startRun(at = 0, scene) {
 }
 
 // ---------- spawning ----------
-function obj(key, lane, d, x) { const m = take(key), f = DEF[key]; const o = { key, m, f, d, x: x !== undefined ? x : (lane - 1) * LANE, mv: f.mv || 0, r: rnd(6.28) }; if (['rock', 'iceberg', 'lavarock', 'barrel', 'column'].includes(key)) m.rotation.y = o.r; G.objs.push(o); return o; }
+function obj(key, lane, d, x) { const m = take(key), f = DEF[key]; const o = { key, m, f, d, x: x !== undefined ? x : (lane - 1) * LANE, mv: key == 'shark' ? Math.min(.3, 6.3 / Math.max(21, G.sp)) : f.mv || 0, r: rnd(6.28) }; if (['rock', 'iceberg', 'lavarock', 'barrel', 'column'].includes(key)) m.rotation.y = o.r; G.objs.push(o); return o; }
 function line(l, d, n, y = .8, gap = 1.9) { for (let i = 0; i < n; i++) G.coins.push({ x: (l - 1) * LANE, y, d: d + i * gap }); }
 function arc(l, d, vy, y0 = 0) { const T = 2 * vy / 30, n = 7; for (let i = 0; i < n; i++) { const t = (i + .5) / n * T; G.coins.push({ x: (l - 1) * LANE, y: .9 + y0 + vy * t - 15 * t * t, d: d + (t - T / 2) * G.sp }); } }
 function power(l, d, y = 1) { const k = Math.random() < .05 ? 'chest' : pick(['magnet', 'x2', 'rocket', 'shield', 'star', 'boxy', 'boxy', 'gem', 'gem']); pickup(k, l, d, y); }
@@ -189,7 +189,7 @@ function ability() {
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   addEventListener('keydown', e => { const k = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ' ': 'tap' }[e.key]; if (G.s == 'run' && k) { e.preventDefault(); if (!e.repeat) move(k); } if ((e.key == 'p' || e.key == 'Escape') && (G.s == 'run' || G.s == 'pause')) UI.pause(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.s == 'run' && !P.dead) UI.pause(true); if (Snd.c) Snd.c.suspend(); } else if (Snd.c) Snd.c.resume(); });
+  setInterval(() => { if (!document.hidden && (G.s == 'menu' || G.s == 'over')) texCheck(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(texCheck, 400); if (document.hidden) { if (G.s == 'run' && !P.dead) UI.pause(true); if (Snd.c) Snd.c.suspend(); } else if (Snd.c) Snd.c.resume(); });
 }
 
 // ---------- events ----------
@@ -228,14 +228,14 @@ function stepEvent(dt) {
   if (e.phase == 'run') {
     if (e.k == 'meg' || e.k == 'pirates') {
       e.n -= dt; if (G.coins.length < 25) { line(pick([0, 1, 2]), G.D + 70, 9); }
-      if (e.n <= 0 && e.t < 11.5) { e.n = Math.max(.85, 1.7 - G.D / 5000); const l = Math.random() < .65 ? P.lane : pick([0, 1, 2]), ls = [l]; if (G.D > 900 && Math.random() < Math.min(.8, .3 + G.D / 6000)) ls.push((l + 1 + (Math.random() * 2 | 0)) % 3); Snd.play('warn'); ls.forEach(x => e.st.push({ l: x, t: 0 })); }
+      if (e.n <= 0 && e.t < 11.5) { e.n = e.k == 'meg' ? 1.75 : Math.max(.85, 1.7 - G.D / 5000); const l = Math.random() < .65 ? P.lane : pick([0, 1, 2]), ls = [l]; if (G.D > 900 && Math.random() < (e.k == 'meg' ? .35 : Math.min(.8, .3 + G.D / 6000))) ls.push((l + 1 + (Math.random() * 2 | 0)) % 3); Snd.play('warn'); ls.forEach(x => e.st.push({ l: x, t: 0 })); }
     }
     if (e.t > 13 && !e.st.length) { e.phase = 'out'; e.t = 0; const c = 100 + Math.round(G.D / 100) * 5; G.got += c; G.gemsGot += 3; G.score += 1000; count('event'); if (e.k == 'barrel') { count('wave'); const q = Math.round(400 * G.wm); G.score += q; } G.evn++; if (petOn('nibble')) G.gemsGot += 3; count('coins', c); Snd.play('win'); buzz(80); UI.banner([L('Mbijetove!', 'You survived!'), '+' + c + ' ' + L('monedha', 'coins') + ', +3 ' + L('gurë', 'gems')], 'good'); burst(P.x, 2, -2, 50, [0xffd23f, 0xff5a4e, 0x2fd8ff, 0xffffff], 9, .4, 1.4, 8); Snd.hot = 0; }
   }
   // strikes
-  marks.forEach((m, i) => { const s = e.st[i]; m.visible = !!s && s.t < 1.05; if (m.visible) { m.position.set((s.l - 1) * LANE, .5, -13); m.material.opacity = .28 + .28 * Math.sin(s.t * 22); } });
+  marks.forEach((m, i) => { const s = e.st[i]; m.visible = !!s && s.t < (e.k == 'meg' ? 1.25 : 1.05); if (m.visible) { m.position.set((s.l - 1) * LANE, .5, -13); m.material.opacity = .28 + .28 * Math.sin(s.t * 22); } });
   for (let i = e.st.length - 1; i >= 0; i--) {
-    const s = e.st[i]; s.t += dt; const x = (s.l - 1) * LANE, q = (s.t - .75) / .75;
+    const s = e.st[i]; s.t += dt; const x = (s.l - 1) * LANE, q = e.k == 'meg' ? (s.t - .9) / .95 : (s.t - .75) / .75;
     if (q > 0 && !s.m) { if (e.k == 'meg') splash(x, 6, 2.6, 1.3); s.m = take(e.k == 'meg' ? 'shark' : 'ball'); if (e.k == 'meg') Snd.play('land'); }
     if (s.m) {
       if (e.k == 'meg') { s.m.scale.setScalar(1.75); s.m.position.set(x, -1.6 + Math.sin(Math.min(1, q) * Math.PI) * 3.1, 13 - q * 34); s.m.rotation.set((q - .4) * 1.7, Math.PI + Math.sin(s.t * 21) * .08, Math.sin(s.t * 17) * .16); }
@@ -428,7 +428,7 @@ function update(rdt) {
     if (o.burn && z > -G.sp * 2.2 && z < 0 && G.fx.fire > 0) { smash(o); continue; }
     if (run && !P.dead && (o.key == 'jetski' || o.key == 'shark') && o.cut === undefined && z > -G.sp * 1.9 && G.D > 700) {
       o.cut = null; if (Math.random() < Math.min(.75, .25 + G.D / 5000)) { const l = Math.round(o.x / LANE) + 1, t = [l - 1, l + 1].filter(q => q >= 0 && q < 3 && !G.objs.some(p => p !== o && !p.dead && Math.abs(p.d - o.d) < p.f.hl + 5 && Math.abs(p.x - (q - 1) * LANE) < p.f.hw + .7)); if (t.length) { o.cut = (pick(t) - 1) * LANE; if (z < -20) Snd.play('move'); } } }
-    if (o.cut != null && z < -G.sp * .36) { const h2 = Math.min(3, G.D / 1500), k = o.cut - o.x; o.x += Math.sign(k) * Math.min(Math.abs(k), dt * (3 + h2)); m.rotation.y = Math.sign(k) * Math.min(.5, Math.abs(k)); if (Math.abs(k) > .05 && Math.random() < dt * 40) puff(o.x - Math.sign(k) * .5, .4, z, -Math.sign(k) * rnd(2, 4), rnd(2, 4), 0, 0xffffff, .5, .5); } else if (o.cut != null) m.rotation.y *= .85;
+    if (o.cut != null && z < -G.sp * .36) { const h2 = o.key == 'shark' ? .6 : Math.min(3, G.D / 1500), k = o.cut - o.x; o.x += Math.sign(k) * Math.min(Math.abs(k), dt * (3 + h2)); m.rotation.y = Math.sign(k) * Math.min(.5, Math.abs(k)); if (Math.abs(k) > .05 && Math.random() < dt * 40) puff(o.x - Math.sign(k) * .5, .4, z, -Math.sign(k) * rnd(2, 4), rnd(2, 4), 0, 0xffffff, .5, .5); } else if (o.cut != null) m.rotation.y *= .85;
     const w = waveH(o.x, z, G.D, G.t), fr = z < -60 || o.key == 'shark'; if (o.far !== fr) lod(m, o.far = fr);
     m.position.set(o.x, w, z);
     if (o.key == 'tentacle') m.position.y = -7 + 7 * Math.min(1, Math.max(0, (z + 85) / 38));
@@ -499,7 +499,7 @@ function storm(dt) { boltK *= Math.exp(-dt * 5); if (cur.st > .6 && worldI != DE
 const cp = new THREE.Vector3(1.9, 1.7, -4.4), cl = new THREE.Vector3(0, 1, 0), tp = new THREE.Vector3(), tl = new THREE.Vector3();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function cam(dt) {
-  let k = 1 - Math.exp(-dt * 7); { const mn = G.s == 'menu' || G.s == 'intro', tz = mn ? 0 : -15; sunL.target.position.set(0, 0, tz); sunL.position.set(26, 44, tz + (mn ? -32 : 15)); }
+  let k = 1 - Math.exp(-dt * 7); { const mn = G.s == 'menu' || G.s == 'intro', tz = mn ? 0 : -15; if (sunL.mn !== mn) { sunL.mn = mn; const s = sunL.shadow, c = s.camera; [c.left, c.right, c.top, c.bottom] = mn ? [-5, 5, 6, -5] : [-19, 19, 34, -30]; c.updateProjectionMatrix(); s.normalBias = mn ? .022 : .055; s.bias = mn ? -.0012 : -.0011; } sunL.target.position.set(0, 0, tz); sunL.position.set(26, 44, tz + (mn ? -32 : 15)); }
   const cine = G.ev && G.ev.phase == 'cine' && G.s == 'run';
   boardPivot.scale.setScalar(1); rider.g.visible = true;
   if (G.s == 'intro') return introCam(dt);
