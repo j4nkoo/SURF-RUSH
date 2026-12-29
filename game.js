@@ -477,7 +477,7 @@ function update(rdt) {
   const w0 = waveH(P.x, 0, G.D, G.t), wF = waveH(P.x, -1.2, G.D, G.t), wB = waveH(P.x, 1.2, G.D, G.t), low = P.y < .3;
   pose(rdt); hero.position.set(P.x, P.y + spr(po.s, 'hv', w0, 15, .55, rdt) + .12, 0);
   const hov = boardD.id == 'halo' ? .14 : 0; boardPivot.position.y = hov * .5;
-  if (P.dead) stepFall(rdt); else { if (boardPivot.parent === scene) fallEnd(); boardPivot.rotation.set(0, 0, 0); boardPivot.position.x = boardPivot.position.z = 0; }
+  if (P.dead) stepFall(rdt); else { if (boardPivot.parent === scene) fallEnd(); boardPivot.rotation.set(0, G.s == 'menu' ? (po.stg || 0) * 1.5708 : 0, 0); boardPivot.position.x = boardPivot.position.z = 0; }
   hero.visible = !(G.grace > 0 && run && !G.shield && Math.sin(G.t * 40) > .3);
   boardM.tick(G.t); const ph = G.fx.phase > 0 && run; if (ph && Math.random() < rdt * 40) puff(P.x + rnd(-.7, .7), P.y + rnd(0, 2), rnd(-.3, 1), rnd(-1, 1), rnd(1, 3), 6, pick([0xd8f4ff, 0x8fd0f2, 0xffffff]), .3, .7, -2);
   const aura = G.shield || G.second || ph || G.fx.star > 0 || G.fx.divine > 0; shieldM.visible = !!aura && run; if (aura) { shieldM.material.opacity = ph ? .42 : .25; shieldM.material.color.set(ph ? 0xbff0ff : G.fx.star > 0 || G.fx.divine > 0 ? 0xffe14d : G.second && !G.shield ? 0x7dff9b : 0x7fd8ff).convertSRGBToLinear(); shieldM.scale.setScalar(1 + Math.sin(G.t * 7) * .04); }
