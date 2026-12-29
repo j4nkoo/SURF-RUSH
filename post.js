@@ -23,7 +23,7 @@ const postU = {
 const postM = new THREE.ShaderMaterial({
   uniforms: postU, depthTest: false, depthWrite: false, defines: { N: 9 },
   vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `varying vec2 vU; uniform sampler2D tC,tD; uniform vec3 uSh,uHi,uG; uniform float uMb,uMv,uHd,uFl,uLn,uTm; uniform vec2 uNF; uniform vec4 uHero; uniform mat4 uInv,uCam,uVP,uPVP;
+  fragmentShader: `varying vec2 vU; uniform sampler2D tC,tD,tB; uniform float uBl; uniform vec3 uSh,uHi,uG; uniform float uMb,uMv,uHd,uFl,uLn,uTm; uniform vec2 uNF; uniform vec4 uHero; uniform mat4 uInv,uCam,uVP,uPVP;
   float dist(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
   // the surfer stays sharp: inside the ellipse around them and at their distance
   float hero(vec2 u,float z){ vec2 e=(u-uHero.xy)/uHero.zw; return step(dot(e,e),1.)*step(abs(z-uHd),1.9); }
@@ -42,6 +42,7 @@ const postM = new THREE.ShaderMaterial({
         }
       }
     }
+    if(uBl>.01) c+=texture2D(tB,vU).rgb*uBl*(1.-c*.55);
     // grade: split tone, soft S-curve, saturation, vignette
     float L=dot(c,vec3(.2126,.7152,.0722));
     c+=(uSh-.5)*.42*(1.-smoothstep(0.,.62,L))+(uHi-.5)*.34*smoothstep(.38,1.,L);
@@ -62,6 +63,15 @@ function stepGrade(dt, now) {
   gT.set(g.con + (ev ? .07 : 0), g.sat * (P.dead ? (G.s == 'over' ? .8 : 1.06) : slow ? .6 : 1), g.vig + (ev ? .1 : 0) + (slow ? .15 : 0)); gr.v.lerp(gT, now ? 1 : 1 - Math.exp(-dt * 3));
 }
 let needZ = false; pts.onAfterRender = () => { if (!needZ) mainRT.depthBuffer = false; }; // the depth picture is only copied when the blur needs it
+// bloom: the brightest parts, made small, blurred twice and laid over the picture
+const blA = new THREE.WebGLRenderTarget(8, 8, { depthBuffer: false }), blB = blA.clone(), blU = { tI: { value: null }, uD: { value: new THREE.Vector2() }, uTh: { value: .80 } }, blV = 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }';
+const blPick = new THREE.ShaderMaterial({ uniforms: blU, depthTest: false, depthWrite: false, vertexShader: blV, fragmentShader: 'varying vec2 vU; uniform sampler2D tI; uniform vec2 uD; uniform float uTh; void main(){ vec3 s=vec3(0.); for(int x=0;x<2;x++) for(int y=0;y<2;y++){ vec3 c=min(texture2D(tI,vU+(vec2(float(x),float(y))*2.-1.)*uD).rgb,vec3(1.)); float m=max(c.r,max(c.g,c.b)), n=min(c.r,min(c.g,c.b)); s+=c*smoothstep(uTh,1.,m)*(.35+.65*(m-n)); } gl_FragColor=vec4(s*.25,1.); }' }), blBlur = new THREE.ShaderMaterial({ uniforms: blU, depthTest: false, depthWrite: false, vertexShader: blV, fragmentShader: 'varying vec2 vU; uniform sampler2D tI; uniform vec2 uD; void main(){ vec3 c=texture2D(tI,vU).rgb*.227; c+=(texture2D(tI,vU+uD*1.385).rgb+texture2D(tI,vU-uD*1.385).rgb)*.316; c+=(texture2D(tI,vU+uD*3.23).rgb+texture2D(tI,vU-uD*3.23).rgb)*.0703; gl_FragColor=vec4(c,1.); }' });
+postU.tB = { value: blA.texture }; postU.uBl = { value: 0 }; const blQ = new THREE.Mesh(postQ.geometry, blPick), blS = new THREE.Scene(); blQ.frustumCulled = false; blS.add(blQ);
+function bloom() {
+  const on = TI > 1 && gl2 && !cutRef; postU.uBl.value = on ? (G.pv || cer.on ? .46 : .36) : 0; if (!on) return; const w = Math.max(8, mainRT.width >> 2), h = Math.max(8, mainRT.height >> 2); if (blA.width != w || blA.height != h) { blA.setSize(w, h); blB.setSize(w, h); }
+  blQ.material = blPick; blU.tI.value = mainRT.texture; blU.uD.value.set(1 / mainRT.width, 1 / mainRT.height); renderer.setRenderTarget(blA); renderer.render(blS, postC); blQ.material = blBlur;
+  for (const k of [1, 2.2]) { blU.tI.value = blA.texture; blU.uD.value.set(k / w, 0); renderer.setRenderTarget(blB); renderer.render(blS, postC); blU.tI.value = blB.texture; blU.uD.value.set(0, k / h); renderer.setRenderTarget(blA); renderer.render(blS, postC); }
+}
 function renderFinal() {
   camera.updateMatrixWorld(); const U = postU;
   U.uVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -75,6 +85,6 @@ function renderFinal() {
     U.uHero.value.set(hv.x * .5 + .5, hv.y * .5 + .5, .75 / (d * t * camera.aspect), .85 / (d * t));
   }
   prevVP.copy(U.uVP.value); hadVP = true;
-  needZ = on; renderer.setRenderTarget(mainRT); renderer.render(scene, camera); mainRT.depthBuffer = true; renderer.setRenderTarget(null);
-  renderer.shadowMap.autoUpdate = false; renderer.render(postS, postC);
+  needZ = on; renderer.setRenderTarget(mainRT); renderer.render(scene, camera); mainRT.depthBuffer = true;
+  renderer.shadowMap.autoUpdate = false; bloom(); renderer.setRenderTarget(null); if (typeof RIM != 'undefined') RIM.value.copy(cur.hor).lerp(cur.sun, .35).multiplyScalar(1.15); renderer.render(postS, postC);
 }

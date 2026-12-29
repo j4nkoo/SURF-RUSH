@@ -22,13 +22,14 @@ function rankEnd() { const r = G.rk; if (!r) return ''; return `<div class="row 
 const PETS = [
   { id: 'pip', n: 'Pip', k: 'Puffin', r: 1, cost: 1500, fly: 1, e: '10% more coins' }, { id: 'shelly', n: 'Shelly', k: 'Sea turtle', r: 2, cost: 2800, e: 'Every run starts with a shield' }, { id: 'coco', n: 'Coco', k: 'Parrot', r: 2, cost: 3600, fly: 1, e: 'Pulls in coins near you' },
   { id: 'finn', n: 'Finn', k: 'Baby dolphin', r: 3, cost: 6500, e: 'Your ability charges 20% faster' }, { id: 'gizmo', n: 'Gizmo', k: 'Drone', r: 3, cost: 8000, fly: 1, e: 'Power-ups last 30% longer' }, { id: 'luma', n: 'Luma', k: 'Glow jelly', r: 4, gems: 45, fly: 1, e: '15% more score' },
-  { id: 'ember', n: 'Ember', k: 'Baby dragon', r: 5, gems: 80, fly: 1, e: 'Burns an obstacle ahead every 18 seconds' }, { id: 'nibble', n: 'Nibble', k: 'Baby megalodon', r: 6, only: 'Weekly chest only', e: '+3 gems for every event you survive' }, { id: 'solar', n: 'Solar', k: 'Phoenix', r: 7, only: 'Reach Grandmaster', fly: 1, e: 'One second life in every run' }];
+  { id: 'ember', n: 'Ember', k: 'Baby dragon', r: 5, gems: 80, fly: 1, e: 'Burns an obstacle ahead every 18 seconds' }, { id: 'nibble', n: 'Nibble', k: 'Baby megalodon', r: 6, only: 'Weekly chest only', e: '+3 gems for every event you survive' }, { id: 'solar', n: 'Solar', k: 'Phoenix', r: 7, only: 'Reach Grandmaster', fly: 1, e: 'One second life in every run' },
+  { id: 'kraken', n: 'Inky', k: 'Baby kraken', r: 5, bp: 30, only: 'Battle Pass tier 30', fly: 1, e: 'Just for show: waves its arms at everyone' }, { id: 'dragon', n: 'Seraphine', k: 'Celestial sea dragon', r: 7, bp: 85, only: 'Battle Pass tier 85', fly: 1, e: 'Just for show: a dragon of light at your side' }];
 const petOn = id => !G.on && save.pet == id && has('p:' + id);
 const pet = { m: null, id: '', x: 1.4, y: 1.5, z: 0, side: 1, t: 0, fire: 9 };
 function stepPet(dt, run) {
-  const v = G.view, show = G.s == 'menu' && (v == 'pets' || cer.on && cer.kind == 'pet') ? (v == 'pets' ? PETS[UI.idx] : cer.d).id : has('p:' + save.pet) ? save.pet : '';
+  const v = G.pv ? G.pv.k == 'pet' ? 'pets' : 'bp' : G.view, PD = () => G.pv ? PETS.find(p => p.id == G.pv.o) : PETS[UI.idx], show = G.s == 'menu' && (v == 'pets' || cer.on && cer.kind == 'pet') ? (v == 'pets' ? PD() : cer.d).id : has('p:' + save.pet) ? save.pet : '';
   if (pet.id != show && (!show || petReady(show))) { if (pet.m) scene.remove(pet.m); pet.id = show; pet.m = show ? petModel(show) : null; if (pet.m) { scene.add(pet.m); pet.x = P.x + 1.4; } } const m = pet.m; if (!m) return; const d = PETS.find(p => p.id == show), t = G.t; m.tick(t); { const f = G.s != 'menu'; if (m.userData.far !== f) lod(m, m.userData.far = f); }
-  if (G.s == 'menu' && v != 'home') { const big = v == 'pets' || cer.on && cer.kind == 'pet'; m.visible = big; if (big) { const q = Math.min(1, (t - (G.selT ?? -9)) / .7), e = 1 - Math.pow(1 - q, 3); m.position.set(0, .95 + Math.sin(t * 1.8) * .07 + (1 - e) * -1, 0); m.rotation.set(0, Math.sin(t * .7) * .50 + (1 - e) * 6.28, Math.sin(t * 1.3) * .05); m.scale.setScalar(({ gizmo: 1.22, shelly: 1.32 }[d.id] || 1.55) * (.2 + .8 * e)); } return; }
+  if (G.s == 'menu' && v != 'home') { const big = v == 'pets' || cer.on && cer.kind == 'pet'; m.visible = big; if (big) { const q = Math.min(1, (t - (G.selT ?? -9)) / .7), e = 1 - Math.pow(1 - q, 3); m.position.set(0, .95 + Math.sin(t * 1.8) * .07 + (1 - e) * -1, 0); m.rotation.set(0, (G.pv ? G.pv.ry : Math.sin(t * .7) * .50) + (1 - e) * 6.28, Math.sin(t * 1.3) * .05); m.scale.setScalar(({ gizmo: 1.22, shelly: 1.32 }[d.id] || 1.55) * (.2 + .8 * e)); } return; }
   m.visible = !(G.cin >= 0) && G.s != 'intro' && !(cer.on); const menu = G.s == 'menu', un = worldI == DEEP, w = waveH(pet.x, pet.z, G.D, t); if (P.x > .9) pet.side = -1; else if (P.x < -.9) pet.side = 1;
   const fly = d.fly && !un, tx = menu ? (fly ? .80 : .86) : P.x + pet.side * (fly ? 1.15 : 1.30), ty = P.dead ? w + 1.9 : menu ? w + (fly ? .62 + Math.sin(t * 1.9) * .06 : .32 + Math.sin(t * 2.2) * .06) : fly ? Math.max(P.y, 0) * .8 + 1.75 + Math.sin(t * 2.3) * .12 : un ? P.y * .6 + 1.0 + Math.sin(t * 2) * .15 : w + .08 + Math.max(0, Math.sin(t * 2.6)) * .55 + P.y * .5, tz = menu ? -.35 : P.dead ? 1.2 : fly ? .15 : .35;
   const k = 1 - Math.exp(-dt * 5); pet.x += (tx - pet.x) * k; pet.y += (ty - pet.y) * (1 - Math.exp(-dt * 8)); pet.z += (tz - pet.z) * k; m.position.set(pet.x, pet.y, pet.z); m.scale.setScalar((menu ? .66 : .78) * (d.id == 'gizmo' ? .86 : 1)); m.rotation.set(fly || un || menu ? 0 : Math.cos(t * 2.6) * -.35, menu ? .18 + Math.sin(t * .6) * .18 : (pet.x - tx) * .25, (tx - pet.x) * -.3);
@@ -54,7 +55,7 @@ function czFit(d, o, mat, anim) { // colour of the parts, finish of the deck, li
     anim.push(t => { if (z.n == 'prism') mm.color.setHSL(t * .22 % 1, 1, .58); else mm.color.set(NEON[z.n]).convertSRGBToLinear(); gm.uniforms.c.value.copy(mm.color).multiplyScalar(.75 + .25 * Math.sin(t * 5)); }); }
 }
 function czRefresh(id) { const m = boardCache[id]; delete boardCache[id]; if (boardD && boardD.id == id) { if (boardM) boardM.parent && boardM.parent.remove(boardM); boardM = boardModel(boardD); boardPivot.add(boardM); trailCol(); } if (m) m.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material && q.material.map) { q.material.map.dispose(); q.material.dispose(); } }); }
-const trailId = () => czOf(boardD.id).t || '';
+const trailId = () => save.eq && BPT[save.eq.trail] ? '' : czOf(boardD.id).t || '';
 function trailFx(dt, w0) { // the trail chosen in the workshop; false: the board keeps its own
   const id = trailId(); if (!id) return false; const k = dt * (TI < 2 ? 26 : TI < 4 ? 42 : 60), y = P.y + w0, t = G.t; if (P.dead) return true;
   const tail = (c, sz, l, gr, sp = 1.2, kind = 3) => puff(P.x + rnd(-.28, .28), y + .16, rnd(.7, 1.3), rnd(-1, 1) * sp, rnd(.3, 1.8) * sp, G.sp * .3 + rnd(2), pick(c), sz, l, gr, kind);
@@ -135,7 +136,7 @@ function stepScenes(dt, run) {
   if (rec.t >= 0 && (rec.t += dt) > 1.5) rec.t = -1;
 }
 const recCam = (tp, tl) => { if (rec.t < 0 || calm) return; const k = Math.sin(Math.min(1, rec.t / 1.5) * 3.14); tp.x += k * 2.6; tp.y -= k * 1.5; tp.z -= k * 1.9; tl.x += (P.x - tl.x) * k; tl.z += k * 7; tl.y -= k * .2; };
-const plusStep = (dt, run) => { stepCer(dt); stepChest(dt); stepPet(dt, run); stepScenes(dt, run); };
+let plusStep = (dt, run) => { stepCer(dt); stepChest(dt); stepPet(dt, run); stepScenes(dt, run); };
 
 // ---------- friends, country, world ----------
 const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : '', CC = 'AL XK MK ME RS BA HR SI GR TR IT DE CH AT FR BE NL LU GB IE ES PT SE NO DK FI PL CZ SK HU RO BG UA US CA MX BR AR AU NZ JP KR IN SA AE EG MA NG ZA'.split(' ');

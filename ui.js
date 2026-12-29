@@ -112,7 +112,7 @@ const UI = {
     if (a == 'fshare') return shareScore(); if (a == 'fadd') return askFriend(); if (a == 'fok') { const f = addFriend($('fc').value); if (!f) { $('fcm').textContent = 'That link does not work'; return Snd.play('warn'); } $('box').hidden = true; this.toast(f.n + ' added', fmt(f.s) + ' points'); }
     if (a == 'nav') { this.idx = (this.idx + +v + A.length) % A.length; G.selT = G.t; this.sub = ''; const c = this.tab == 'boards' ? A[this.idx].tr : 0xffd23f; for (let i = 0; i < 26; i++) { const q = i / 26 * 6.283; puff(Math.cos(q) * .9, .3, Math.sin(q) * .9, Math.cos(q) * 3, rnd(2, 6), Math.sin(q) * 3, i % 3 ? c : 0xffffff, .22, .9, 7, 3); } splash(0, 0, 1.1, 1.4); }
     if (a == 'use' || a == 'buy') { G.selT = G.t; G.cheer = G.t; } if (a == 'use') save[this.tab == 'riders' ? 'rider' : 'board'] = d.id;
-    if (a == 'buy' && this.can(d)) { if (d.gems) save.gems -= d.gems; else save.coins -= d.cost; save.own.push(d.id); save[this.tab == 'riders' ? 'rider' : 'board'] = d.id; if (d.gems || d.cost >= 4500) return ceremony({ kind: this.tab == 'riders' ? 'rider' : 'board', d }, this.tab == 'riders' ? 'New surfer' : 'New board'); this.yay(); }
+    if (a == 'buy' && !d.bp && this.can(d)) { if (d.gems) save.gems -= d.gems; else save.coins -= d.cost; save.own.push(d.id); save[this.tab == 'riders' ? 'rider' : 'board'] = d.id; if (d.gems || d.cost >= 4500) return ceremony({ kind: this.tab == 'riders' ? 'rider' : 'board', d }, this.tab == 'riders' ? 'New surfer' : 'New board'); this.yay(); }
     if (a == 'bup') { const l = save.bl[d.id] || 0; save.coins -= 400 * (l + 1); save.bl[d.id] = l + 1; this.yay(); }
     if (a == 'pup') { const l = save.pw[v]; save.coins -= 300 * (l + 1) * (l + 1); save.pw[v]++; this.yay(); }
     if (a == 'bst') { save.coins -= BOOST[v]; save.bst[v]++; this.yay(); }
@@ -165,7 +165,7 @@ const UI = {
   }
 };
 Snd.on.music = save.music; Snd.on.sfx = save.sfx;
-const ownAll = () => { for (const r of [...RIDERS, ...BOARDS]) if (!save.own.includes(r.id)) save.own.push(r.id); for (const w of WORLDS) if (!hasMap(w.id)) save.maps.push(w.id); for (const k of [...PETS.map(p => 'p:' + p.id), ...HUES.slice(1).map(h => 'h:' + h), ...Object.keys(MATS).map(m => 'm:' + m), ...Object.keys(NEON).map(n => 'n:' + n), ...Object.keys(TRAILS).map(t => 't:' + t)]) gain_(k); };
+const ownAll = () => { for (const r of [...RIDERS, ...BOARDS]) if (!save.own.includes(r.id)) save.own.push(r.id); for (const w of WORLDS) if (!hasMap(w.id)) save.maps.push(w.id); for (const k of [...PETS.map(p => 'p:' + p.id), ...HUES.slice(1).map(h => 'h:' + h), ...Object.keys(MATS).map(m => 'm:' + m), ...Object.keys(NEON).map(n => 'n:' + n), ...Object.keys(TRAILS).map(t => 't:' + t)]) gain_(k); if (typeof bpOwnAll != 'undefined') bpOwnAll(); };
 async function boot() {
   if (save.vip) ownAll(); // new surfers and boards too
   setTier(); setWorld(0, true);

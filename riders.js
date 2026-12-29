@@ -3,7 +3,7 @@
 let FOX_BASE = null; const OUTFIT_DATA = {}, RIDER_DATA = OUTFIT_DATA, riderWait = {}, riderCache = {};
 const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete riderWait[src]; no(new Error(src)); }; document.head.append(s); });
 const once = src => riderWait[src] || (riderWait[src] = addScript(src));
-const loadRider = id => Promise.all([once('fox-base.js'), once(BPR.includes(id) ? 'bp/' + id + '.js' : 'fox-' + id + '.js')]);
+const loadRider = id => Promise.all([once('fox-base.js'), once(BPR.includes(id) ? 'bp-' + id + '.js' : 'fox-' + id + '.js')]);
 
 // detail map: R skin pores and fine lines, G woven cloth, B hair strands, A blotches
 const detailMap = (() => {
@@ -211,7 +211,7 @@ function limb(par, pq, pp, up, lo, l1, l2, target, pole, arm) {
 }
 const T3 = () => new THREE.Vector3(), ft = [T3(), T3()], hd = [T3(), T3()], pol = T3(), hp = T3(), hq = new THREE.Quaternion(), cp3 = T3(), cq = new THREE.Quaternion(), wq = new THREE.Quaternion();
 function animate(r, dt) {
-  const t = G.t, B = r.J, s = r.sp, Q = r.Q, menu = G.s == 'menu', fly = G.fx.rocket > 0 || G.fx.hover > 0, dead = P.dead > 0, X = (k, v, f = 11, z = .72) => spr(s, k, v, f, z, dt);
+  const t = G.t, B = r.J, s = r.sp, Q = r.Q, menu = G.s == 'menu' && !(G.pvs && r === rider), fly = G.fx.rocket > 0 || G.fx.hover > 0, dead = P.dead > 0, X = (k, v, f = 11, z = .72) => spr(s, k, v, f, z, dt);
   const side = Math.max(-1, Math.min(1, ((P.lane - 1) * LANE - P.x) / 1.4)), ln = X('ln', side, 14, .8), vy = P.air && !dead ? Math.max(-1, Math.min(1, P.vy / 11)) : 0;
   // pose targets, as a performer would hit them: hips height, crouch pitch, arm targets
   let h = .70, pitch = .36, tw = 0, st = .3, sh = 0, aL = [-.5, .02, -.22], aR = [.5, .08, -.16], yaw = -1.12, chin = 0, smile = .35, gasp = 0, brow = .1, gz = 0, back = 0, dk = 0, fz = 0; const fp = dead ? fallPose(t) : null;
@@ -232,6 +232,8 @@ function animate(r, dt) {
     if (G.got > (r.lg || 0) && !menu) r.joy = .7; r.lg = G.got; r.joy = Math.max(0, (r.joy || 0) - dt); const cruise = !menu && !dead && !(G.cin >= 0) && !P.air && !(P.duck > 0);
     if (cruise && G.sp > 42) { sq = .16; brow -= .35; } if (cruise && r.joy > 0) { smile = 1; sq = .26; brow = .5; } if (!menu && !dead && hk > .3) { smile = 0; gasp = .35 + .3 * Math.sin(t * 11); brow = 1; sq = 0; aL[1] += .16; aR[1] += .16; } if (P.air && P.spin > 0) { smile = 1; gasp = .45; }
     if (menu) { const c = t % 17; if (c > 9.4 && c < 11.6) { sq = .34; smile = 1; brow = .7; } else if (c > 13 && c < 14.4) { brow = 1; gasp = .3; smile = .4; } const ch = t - (G.cheer ?? -9); if (ch < 1.7) { aL = [-.40, .62 + Math.sin(t * 14) * .08, -.12]; aR = [.40, .62 + Math.sin(t * 14 + 1) * .08, -.12]; smile = 1; gasp = .6; sq = .2; h = .76 + Math.abs(Math.sin(t * 8)) * .08; } } }
+  if (r.pro) { const q = (menu ? PIDLE : cruiseOf(r, dead, fly) ? PSTANCE : 0)[r.pro]; if (q && !(menu && t - (G.cheer ?? -9) < 1.7)) { const c = q(t, ln); if (c.h !== undefined) h = c.h; if (c.pitch !== undefined) pitch = c.pitch; if (c.yaw !== undefined) yaw = c.yaw; if (c.tw !== undefined) tw = c.tw; if (c.st !== undefined) st = c.st; if (c.aL) aL = c.aL; if (c.aR) aR = c.aR; if (c.smile !== undefined && !(r.joy > 0)) smile = c.smile; if (c.brow !== undefined) brow = c.brow; } }
+  let AQ = null; if (r.act) { AQ = actPose(r, t, dt); if (AQ) { h = AQ.h ?? h; pitch = AQ.pitch ?? pitch; yaw = AQ.yaw ?? yaw; tw = AQ.tw ?? tw; st = AQ.st ?? st; aL = AQ.aL || aL; aR = AQ.aR || aR; smile = AQ.smile ?? smile; gasp = AQ.gasp ?? gasp; brow = AQ.brow ?? brow; sq = AQ.sq ?? sq; chin = AQ.chin ?? chin; } }
   { // fur layers: many in the menu, few in play
     const nF = 0, st2 = nF ? FN / nF : 1; r.fur.forEach((m, i) => { m.visible = false; }); if (r.fur.length) for (let i = 0; i < nF; i++) r.fur[Math.min(FN - 1, Math.floor((i + .999) * st2) - 1 < 0 ? 0 : Math.floor((i + 1) * st2) - 1)].visible = true; r.furF.forEach((m, i) => { m.visible = r.fur[i].visible && (menu || G.cin >= 0); }); }
   // weight shift: lean into the turn, chest leads, hips follow, arms trail behind
@@ -241,6 +243,7 @@ function animate(r, dt) {
   r.wasAir = P.air; if (P.air) r.lvy = P.vy; const bmp = menu || P.air ? 0 : (waveH(P.x, -1, G.D, t) - waveH(P.x, 1, G.D, t)) * .35;
   const fs = dk || G.cin > 1.5 ? 1.75 : 1, hh = X('h', h + bmp * .3 + nz(t * 1.3, 1) * .012 * bal - Math.abs(ln) * .045 - P.squash * .32, 13 * fs, dk ? .85 : .62), pt = X('pt', pitch + Math.abs(ln) * .06 + ln * (menu ? 0 : .30), 9 * fs, dk ? .9 : .75), yw = X('yw', yaw + ln * .16, 9, .8), hx = X('hx', nz(t, 2) * .022 * bal + (menu ? Math.sin(t * .57) * .028 : 0), 7, .8), hz = X('hz', -ln * .105 + nz(t * .9, 3) * .015 * bal, 8, .7);
   r.g.rotation.set(0, yw, 0); r.inner.position.y = r.ghost ? .15 + Math.sin(t * 2.2) * .05 : 0;
+  if (AQ) { const a = AQ.rx || 0; r.g.rotation.set(a, yw + (AQ.ry || 0), AQ.rz || 0); r.inner.position.y += AQ.y || 0; r.g.position.set(0, 1.15 - 1.15 * Math.cos(a), -1.15 * Math.sin(a) + (AQ.z || 0)); r.wasQ = 1; } else if (r.wasQ) { r.wasQ = 0; r.g.position.set(0, 0, 0); }
   hp.set(hx, hh * .86 + .015, hz + .1 * pt); _e.set(-pt * .38, X('hy', tw + ln * .1, 8) + nz(t, 4) * .03, hx * -.9 + X('hr', ln * .1, 9), 'YXZ'); hq.setFromEuler(_e); B.hips.position.copy(hp); B.hips.quaternion.copy(hq);
   const sr = X('sr', -ln * .16 + nz(t * .8, 5) * .03 * bal, 7, .6), sy = X('sy', ln * .22 + nz(t * .7, 6) * .05 * bal, 6.5, .6), sp2 = X('sp', pt, 7.5 * fs * (dk ? 1.5 : 1), dk ? .9 : .62);
   B.spine.rotation.set(-sp2 * .32, sy * .4, hx * .7 + sr * .5, 'YXZ'); B.chest.rotation.set(-sp2 * .28 - br * .022, sy * .6, hx * .5 + sr * .5, 'YXZ'); B.chest.scale.set(1 + br * .010, 1 + br * .004, 1 + br * .018);

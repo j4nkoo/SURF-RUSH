@@ -82,7 +82,7 @@ const trail = new THREE.Mesh(trG, new THREE.ShaderMaterial({ uniforms: trU, tran
     vec3 col=mix(uFoam,vC,clamp(.10+uGl*.45,0.,.6)); float a=clamp(core*.9+rail,0.,1.); col=mix(vC*1.15,col,clamp(a*1.4,0.,1.)); gl_FragColor=vec4(col,clamp(a*.92+glow*.55,0.,.95)*smoothstep(0.,.05,t)); }` })); trail.frustumCulled = false; scene.add(trail);
 const trX = new Array(400).fill(0); // lateral history per 0.25 m
 let trD = 0;
-function trailCol() { const q = TRAILS[trailId()], a = new THREE.Color(q ? q[1] : hueHex(boardD.tr, czOf(boardD.id).h)); for (let i = 0; i < TR * 2; i++) { trC[i * 3] = a.r; trC[i * 3 + 1] = a.g; trC[i * 3 + 2] = a.b; } trU.uGl.value = q ? .8 : Math.max(0, (boardD.r - 1) / 6); trG.attributes.color.needsUpdate = true; }
+function trailCol() { const q = BPT[G.pv && G.pv.k == 'trail' ? G.pv.id : save.eq.trail] || TRAILS[trailId()], a = new THREE.Color(q ? q[1] : hueHex(boardD.tr, czOf(boardD.id).h)); for (let i = 0; i < TR * 2; i++) { trC[i * 3] = a.r; trC[i * 3 + 1] = a.g; trC[i * 3 + 2] = a.b; } trU.uGl.value = q ? .8 : Math.max(0, (boardD.r - 1) / 6); trG.attributes.color.needsUpdate = true; }
 const shieldM = new THREE.Mesh(sph(1.25, 24, 16), new THREE.MeshBasicMaterial({ color: lin(0x7fd8ff), transparent: true, opacity: .25, depthWrite: false })); shieldM.position.y = 1; hero.add(shieldM);
 const flame = new Build().glow(cone(.24, 1.5, 10), 0xffa51f, [0, 0, 2], [1.571, 0, 0]).glow(cone(.13, 1, 8), 0xfff3a0, [0, 0, 1.85], [1.571, 0, 0]).done(); hero.add(flame);
 const blob = new THREE.Mesh(new THREE.CircleGeometry(.8, 20), new THREE.MeshBasicMaterial({ color: lin(0x04304f), transparent: true, opacity: .35, depthWrite: false })); blob.rotation.x = -Math.PI / 2; scene.add(blob);
@@ -369,7 +369,7 @@ function pose(dt) {
   for (const n in T) po[n] = P.dead ? T[n] : spr(po.s || (po.s = {}), n, T[n], 11, .7, dt);
   const ln = (P.lane - 1) * LANE - P.x; P.roll = spr(po.s || (po.s = {}), 'lean', -ln * .27, 14, .62, dt);
   P.spinA = (s => s * s * (3 - 2 * s))(P.spin || 0) * 6.283 * (P.turns || 1); if (!(P.spin > 0)) P.turns = 0;
-  P.squash += (0 - P.squash) * (1 - Math.exp(-dt * 12)); animate(rider, dt);
+  P.squash += (0 - P.squash) * (1 - Math.exp(-dt * 12)); FXU.uT.value = G.t; { const q = G.s == 'run' && !P.dead && !(G.on && (G.on.fin || G.on.ph == 'count')) ? 1 : 0; FXU.uRn.value += (q - FXU.uRn.value) * (1 - Math.exp(-dt * 3)); FXU.uFd.value = 1 - .50 * FXU.uRn.value; } FXU.uPw.value = G.s == 'run' && !G.on ? 1 + Math.min(2.2, Math.max(0, G.D) / 2600) : G.on ? 1.3 : 1; animate(rider, dt); gearTick(rider, dt);
   // the board rides the water: nose and rails follow the slope under it, late and a little too far, like foam and fibreglass do
   const low = P.y < .3 && !P.dead, D = G.D, wx = (waveH(P.x + .7, 0, D, t) - waveH(P.x - .7, 0, D, t)) / 1.4, wz = (waveH(P.x, -1.3, D, t) - waveH(P.x, 1.3, D, t)) / 2.6, S = po.s, wp = spr(S, 'wp', low ? wz * 2.3 : 0, 9, .42, dt), wr = spr(S, 'wr', low ? wx * 1.7 : 0, 8, .4, dt), yw = spr(S, 'yaw', G.s == 'run' && !P.dead ? -ln * .20 : 0, 10, .55, dt), wb = low && !P.dead ? Math.sin(t * 7.3) * .012 * Math.min(1, G.sp / 40) : 0;
   hero.rotation.set(po.pit * (P.dead ? 1 : .8) + wp + wb, yw + P.spinA, P.roll + po.roll + wr + Math.sin((P.spin || 0) * Math.PI) * -.28);
@@ -494,7 +494,8 @@ function update(rdt) {
 }
 
 let boltT = 6, boltK = 0;
-function storm(dt) { boltK *= Math.exp(-dt * 5); if (cur.st > .6 && worldI != DEEP && (boltT -= dt) < 0) { boltT = rnd(5, 11); boltK = calm ? .3 : 1; setTimeout(() => G.s == 'run' && Snd.play('boom'), rnd(250, 900)); if (!calm && G.s == 'run') skyBolt(); } postU.uFl.value = boltK * .16; sunL.intensity = cur.li * 1.25 * (1 + boltK * 1.6) * (G.cave ? .8 : 1); }
+function storm(dt) { storm_(dt); G.fl = (G.fl || 0) * Math.exp(-dt * 6); if (G.fl > .01) postU.uFl.value += G.fl; else if (G.s == 'menu') postU.uFl.value = 0; }
+function storm_(dt) { boltK *= Math.exp(-dt * 5); if (cur.st > .6 && worldI != DEEP && (boltT -= dt) < 0) { boltT = rnd(5, 11); boltK = calm ? .3 : 1; setTimeout(() => G.s == 'run' && Snd.play('boom'), rnd(250, 900)); if (!calm && G.s == 'run') skyBolt(); } postU.uFl.value = boltK * .16; sunL.intensity = cur.li * 1.25 * (1 + boltK * 1.6) * (G.cave ? .8 : 1); }
 // ---------- camera ----------
 const cp = new THREE.Vector3(1.9, 1.7, -4.4), cl = new THREE.Vector3(0, 1, 0), tp = new THREE.Vector3(), tl = new THREE.Vector3();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -508,7 +509,7 @@ function cam(dt) {
     if (plusCam(dt, tp, tl)) { }
     else if (G.view == 'maps') { tp.set(0, 3.5, 8.6); tl.set(0, -1.9, -12); hero.rotation.y = 0; }
     else if (G.view == 'boards') { rider.g.visible = false; trail.visible = false; boardPivot.rotation.set(1.34, Math.PI + Math.sin(G.t * .8) * .62, 0, 'YXZ'); boardPivot.position.set(0, 1.62, 0); { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .8), e = 1 - Math.pow(1 - q, 3), k = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); boardPivot.rotation.y += (1 - e) * 9.4; boardPivot.scale.setScalar(Math.max(.05, k)); boardPivot.position.y += (1 - e) * -1.6; } if (UI.sub) { tp.set(0, 2.2, -6.6); tl.set(0, -.5, 0); } else { tp.set(0, 1.9, -4.7); tl.set(0, .72, 0); } hero.rotation.set(0, 0, 0); }
-    else { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .75), e = 1 - Math.pow(1 - q, 3); hero.rotation.y = G.view == 'riders' ? Math.sin(G.t * .5) * .5 + (1 - e) * -6.283 : 0; if (G.view == 'riders') hero.position.y += Math.sin(q * Math.PI) * .75; if (pan) { tp.set(1.3, 1.9, -4); tl.set(0, .62, 0); } else { const h = innerHeight, tn = Math.tan(camera.fov * Math.PI / 360), top = 172, bot = h > 700 ? 282 : 236, d = Math.max(4.1, Math.min(8, 2.02 * h / (2 * tn * Math.max(120, h - top - bot)))), nd = 1 - (top + h - bot) / h; tp.set(d * .24, 1.95, -d * .97); tl.set(0, 1.3 - nd * tn * d, 0); const q = waveH(0, 0, G.D, G.t) * .75; tp.y += q; tl.y += q; } }
+    else { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .75), e = 1 - Math.pow(1 - q, 3); hero.rotation.y = G.view == 'riders' ? Math.sin(G.t * .5) * .5 + (1 - e) * -6.283 : 0; if (G.view == 'riders') hero.position.y += Math.sin(q * Math.PI) * .75; if (pan) { tp.set(1.3, 1.9, -4); tl.set(0, .62, 0); } else { const h = innerHeight, tn = Math.tan(camera.fov * Math.PI / 360), top = 172, bot = h > 700 ? 350 : 300, d = Math.max(4.1, Math.min(8, 2.02 * h / (2 * tn * Math.max(120, h - top - bot)))), nd = 1 - (top + h - bot) / h; tp.set(d * .24, 1.95, -d * .97); tl.set(0, 1.3 - nd * tn * d, 0); const q = waveH(0, 0, G.D, G.t) * .75; tp.y += q; tl.y += q; } }
   } else if (G.cin >= 0 && G.s == 'run') {
     const c = G.cin; if (c < 1.55) { tp.set(3.2 - c * .9, 1.1 + c * .1, -6.2 + c * .5); tl.set(0, 1.5, 4); k = 1 - Math.exp(-dt * 5); }
     else if (c < 3.15) { tp.set(-3.4, .95, -6.4); tl.set(0, 2.5, 3.5); k = 1 - Math.exp(-dt * 8); }

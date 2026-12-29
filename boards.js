@@ -21,7 +21,9 @@ const BOARDS = [
   { id: 'nebula', n: 'Nebula', r: 6, a: 'slow', gems: 120, sh: 'short', c: [0x1c1147, 0xff5fd2, 0x6fe9ff], tr: 0xff8fe6 },
   { id: 'titan', n: 'Titan', r: 6, a: 'cannon', gems: 130, sh: 'tech', c: [0xe9eef2, 0xff7a1a, 0x26d9ff], tr: 0x6fe9ff },
   { id: 'void', n: 'Void', r: 6, a: 'vortex', gems: 150, sh: 'tech', c: [0x07060d, 0xff8a1f, 0x7a3df0], tr: 0xb06bff },
-  { id: 'aurora', n: 'Seraph', r: 7, a: 'divine', gems: 220, sh: 'gun', c: [0xffffff, 0xffe28a, 0xbff6ff], tr: 0xfff6c8 }
+  { id: 'aurora', n: 'Seraph', r: 7, a: 'divine', gems: 220, sh: 'gun', c: [0xffffff, 0xffe28a, 0xbff6ff], tr: 0xfff6c8 },
+  { id: 'leviathan', n: 'Leviathan', r: 5, a: 'jump', bp: 40, sh: 'gun', c: [0x0c3440, 0x20f0dc, 0xf4ead0], tr: 0x2affe6 },
+  { id: 'atlantis', n: 'Atlantis Royal', r: 7, a: 'magnet', bp: 70, sh: 'round', c: [0xf6f8ff, 0xffc84a, 0x28a8ff], tr: 0xffe08a }
 ];
 // outline half-width along the board, 0 nose .. 1 tail, and tail notch
 const SHAPES = {
@@ -85,8 +87,11 @@ function deckTexture(d) {
   hueCanvas(c, hue); return c; }, t = czOf(d.id).h ? canvasTex(paint) : picTex('d-' + d.id, paint); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
 const boardCache = {};
+function bpBoard(d) { // sculpted boards arrive with their own file; until then an empty stand-in that fills itself
+  const o = new THREE.Group(), anim = []; o.userData = {}; o.tick = t => { for (const f of anim) f(t); }; whenItems(() => { BPBOARD[d.id](o, anim); czFit(d, o, { }, anim); o.tick(G.t); }); return boardCache[d.id] = o;
+}
 function boardModel(d) {
-  if (boardCache[d.id]) return boardCache[d.id];
+  if (boardCache[d.id]) return boardCache[d.id]; if (d.bp) return bpBoard(d);
   const o = new THREE.Group(), b = new Build(), [c1, c2, c3] = d.c, X = [-1, 1], ghosty = d.id == 'phantom', anim = [], spin = (m, f) => { o.add(m); anim.push(t => f(m, t)); return m; };
   const mat = new THREE.MeshPhysicalMaterial({ map: deckTexture(d), roughness: d.id == 'midas' ? .34 : .55, metalness: d.id == 'midas' ? .55 : d.id == 'halo' || d.id == 'void' ? .3 : 0, clearcoat: .55, clearcoatRoughness: .22, color: new THREE.Color(['glacier', 'phantom', 'aurora'].includes(d.id) ? 0xc4c9d2 : 0xffffff), side: THREE.DoubleSide, transparent: ghosty, opacity: ghosty ? .78 : 1 });
   if (['halo', 'volt', 'void', 'nebula', 'rip', 'phantom', 'magma', 'acid', 'cyber', 'titan'].includes(d.id)) { mat.emissive = new THREE.Color(0xffffff); mat.emissiveMap = mat.map; mat.emissiveIntensity = { halo: .55, volt: .6, void: .5, nebula: .5, rip: .18, phantom: .12, magma: .55, acid: .30, cyber: .35, titan: .22 }[d.id]; }

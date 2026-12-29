@@ -1,6 +1,6 @@
 // The pets: sculpted in advance (geo-p.js), with living eyes, soft skin and their own way of moving
 const PGEO = {}, petCache = {}; let petLoad = null;
-const petReady = id => { if (PGEO[id]) return true; if (!petLoad) petLoad = addScript('geo-p.js').catch(() => { petLoad = null; }); return false; };
+const petReady = id => { if (BPPET[id]) return BPG.ready(); if (PGEO[id]) return true; if (!petLoad) petLoad = addScript('geo-p.js').catch(() => { petLoad = null; }); return false; };
 // skin that lets a little light through and catches the sky along its edge
 function petSkin(o, jelly) {
   const m = new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, side: THREE.DoubleSide, roughness: .50, clearcoat: .22, clearcoatRoughness: .38 }, o));
@@ -47,7 +47,9 @@ const PSET = {
   gizmo: { mats: { body: 'shell', visor: 'glass', ant: 'metal', ball: 'glow' } }
 };
 function petModel(id) {
-  if (petCache[id]) return petCache[id]; const S = PSET[id], G = PGEO[id], o = new THREE.Group(), body = new THREE.Group(), an = []; o.add(body);
+  if (petCache[id]) return petCache[id];
+  if (BPPET[id]) { const o = new THREE.Group(), body = new THREE.Group(), an = []; o.add(body); BPPET[id](o, body, an); let lt = 0; o.tick = t => { const dt = Math.max(0, Math.min(.05, t - lt)); lt = t; for (const f of an) f(t, dt); }; return petCache[id] = o; }
+  const S = PSET[id], G = PGEO[id], o = new THREE.Group(), body = new THREE.Group(), an = []; o.add(body);
   const part = (n, par = body) => { const g = typeof G[n] == 'string' ? G[n] = geoIn(G[n]) : G[n], m = new THREE.Mesh(g, petMat((S.mats || {})[n] || 'skin')); m.castShadow = true; par.add(m); return m; }, piv = (x, y, z, par = body) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
   const both = (n, x, y, z, f) => { for (const s of [1, -1]) { const g = piv(s * x, y, z); g.scale.x = s; part(n, g); an.push(t => f(g, t, s)); } };
   if (id != 'luma') part('body');
