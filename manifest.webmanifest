@@ -1,6 +1,6 @@
 {
- "name": "Surf Rush",
- "short_name": "Surf Rush",
+ "name": "Fuxzora",
+ "short_name": "Fuxzora",
  "description": "3D surfing game",
  "lang": "en",
  "start_url": "./",
@@ -21,7 +21,7 @@
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-mask.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
