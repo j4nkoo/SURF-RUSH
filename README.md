@@ -1,4 +1,4 @@
-# Fuxzora
+# FoxZora
 
 A 3D surfing game, created by j4nkoo.
 

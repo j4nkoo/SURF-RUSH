@@ -34,7 +34,7 @@ const SOC = {
     if (!el.hidden && el.dataset.c == v.c) return; el.dataset.c = v.c; el.hidden = false; el.innerHTML = `<div>${face(v.f.r)}<span><b>${esc(v.f.n)}</b>invites you to a race</span></div><div class="two"><button class="b" data-j="1">Join</button><button class="b w" data-j="0">Not now</button></div>`; Snd.play('horn'); buzz([60, 60, 60]); if (!this.rt) this.rt = setInterval(() => { if (!this.inv.length) { clearInterval(this.rt); this.rt = 0; } this.ring(); }, 1500);
   },
   answer(y) { const v = this.inv.shift(); $('ivt').hidden = true; if (!y || !v) return; $('box').hidden = true; if (G.s == 'over') toMenu(); $('sheet').hidden = true; UI.menu(); $('menu').hidden = true; ON.need(() => ON.join(v.c)); },
-  dot() { const b = document.querySelector('#sides [data-k=fr]'); if (!b) return; let i = b.querySelector('i'); if (save.rq.length && !i) { i = document.createElement('i'); b.append(i); } if (!save.rq.length && i) i.remove(); },
+  dot() { const b = document.querySelector('#menu [data-k=fr]'); if (!b) return; let i = b.querySelector('i'); if (save.rq.length && !i) { i = document.createElement('i'); b.append(i); } if (!save.rq.length && i) i.remove(); },
   draw() { if (ON.scr == 'friends' || ON.scr == 'invite') { const a = document.activeElement; if (a && a.id == 'fi') return; clearTimeout(this.dt); this.dt = setTimeout(() => { if (ON.scr == 'friends' || ON.scr == 'invite') { const f = $('fi'), v = f ? f.value : ''; if (f && document.activeElement == f) return; ON.draw(); if ($('fi')) $('fi').value = v; } }, 120); } },
   async add(raw) {
     const say = m => { this.msg = m; const p = $('fim'); if (p) p.textContent = m; }, id = idRead(raw); if (!id) return say('A player ID has 9 numbers.'); if (id == MYID) return say('That is your own ID.'); if (friendBy(id)) return say('You are already friends.'); if (this.busy) return; this.busy = id; say('Looking for the player');
@@ -64,7 +64,7 @@ Object.assign(ON, {
     if (a == 'nameok') setTimeout(() => SOC.hello(), 50); if (a == 'hub') this.fromHub = true; if (a == 'close') this.fromHub = false; return act.call(this, a, v);
   };
   const draw = ON.draw; ON.draw = function (f) { draw.call(this, f); const n = $('fi'); if (n) n.onkeydown = e => { if (e.key == 'Enter') this.act('fiadd'); }; };
-  UI.menu = function () { menu.call(this); ON.fromHub = false; const r = $('sides').lastElementChild, b = document.createElement('button'); b.dataset.k = 'fr'; b.innerHTML = `<span>${OI.lobby.replace('#fff', '#0fb5cf').replace(/#7dffd6/g, '#ff6a4d')}</span>Friends`; r.append(b); SOC.dot(); setTimeout(() => SOC.ring(), 300); };
+  UI.menu = function () { menu.call(this); ON.fromHub = false; setTimeout(() => SOC.ring(), 300); };
   const open = UI.open; UI.open = function (k) { if (k == 'fr') { $('menu').hidden = true; return ON.act('friends'); } return open.call(this, k); };
   const ua = UI.act; UI.act = function (a, v) { if (a == 'fdel') { save.fr = save.fr.filter(f => f.u != v); store(); $('box').hidden = true; return ON.draw(); } return ua.call(this, a, v); };
   setTimeout(() => { if (save.nm) SOC.start(); }, 2500); addEventListener('online', () => { SOC.wait = 1; clearTimeout(SOC.tm); if (!SOC.mq && save.nm) SOC.start(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && save.nm && !SOC.mq) { SOC.wait = 1; clearTimeout(SOC.tm); SOC.start(); } }); setInterval(() => { if (SOC.up && SOC.mq && performance.now() - SOC.mq.heard > 30000 && SOC.mq.s) SOC.mq.s.close(); }, 7000);
