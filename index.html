@@ -29,7 +29,7 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>if (navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) document.documentElement.classList.add('app');</script>
-<script>window.GV=29</script>
+<script>window.GV=30</script>
 </head>
 <body>
 <canvas id="sea" aria-label="Surf Rush"></canvas>
@@ -57,6 +57,11 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 #box .load{grid-template-columns:minmax(0,1fr)}#box .load h3{max-width:none;text-align:center}
 #home{gap:11px}#play{min-height:66px;font-size:38px}#nav button{height:62px}
 @media(max-height:700px){#nav button{height:54px;gap:2px}#nav svg{width:23px;height:23px}#sides>div{gap:9px}#sides button{gap:4px}}
+</style>
+<style>
+#ivt{position:fixed;left:12px;right:12px;top:calc(var(--st) + 8px);max-width:440px;margin:auto;z-index:7;background:var(--card);color:var(--ink);border-radius:24px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 34px #0b2f4e88,0 0 0 3px #ffd23f;animation:ivd .35s cubic-bezier(.2,.9,.3,1.2)}#ivt[hidden]{display:none}@keyframes ivd{from{transform:translateY(-130%)}}#ivt>div:first-child{display:flex;align-items:center;gap:12px}#ivt .fc{border-radius:16px;background-color:#3fb8dc}#ivt span b{display:block;font:400 21px/1.15 var(--d)}
+#on .ad span{display:flex;gap:9px}#on .ad input{flex:1;min-width:0;letter-spacing:.06em}#on .ad .b{padding:6px 18px}#on h3{font:400 20px/1.2 var(--d);align-self:stretch;text-align:left}#on h3:empty{display:none}.fr{padding:7px 10px}.fr .fc{width:44px;height:49px;border-radius:13px;background-color:#3fb8dc}.fr .onl{color:#8dffb8}#on .fr .b.sm{align-self:center;flex:none;min-height:44px;font-size:17px;padding:4px 13px}.fr .no{flex:none;width:40px;height:40px;border-radius:13px;font:900 16px/1 Nunito,sans-serif;box-shadow:none;background:#ffffff2e;color:#fff}.fr .no svg path{stroke:#fff}.cd.id b{letter-spacing:.05em;font-size:27px}
+.pay{color:#3a5d78;display:inline-flex;align-items:center;justify-content:center;gap:7px}.soon{display:flex;align-items:center;justify-content:center;gap:7px;background:#fff0b8;border-radius:14px;padding:9px 12px;font-weight:900;font-size:15px}.gp{position:relative;width:58px;height:52px;flex:none}.gp i{position:absolute;left:15px;top:13px;transform:translate(var(--x),var(--y))}.gp i:first-child{z-index:1}.row .fc{border-radius:14px;background-color:#8edcf0}.pl1{font:400 19px/19px var(--d);width:20px;height:20px;border-radius:50%;background:#3fe08a;color:#0b2f4e;text-align:center;margin-left:5px}
 </style>
 <div id="menu" class="lay">
   <div id="top"></div>
@@ -176,6 +181,8 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 <script src="net.js"></script>
 <script src="ui.js"></script>
 <script src="online.js"></script>
+<script src="social.js"></script>
+<script src="store.js"></script>
 <script src="install.js"></script>
 </body>
 </html>

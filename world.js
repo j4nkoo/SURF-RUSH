@@ -18,6 +18,23 @@ function canvasTex(paint) {
   let c, d = null; for (let k = 0; !d && k < 4; k++) { c = paint(); const q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < q.length; i += 388) if (q[i] | q[i + 1] | q[i + 2] | q[i + 3]) { d = q; break; } }
   const t = new THREE.CanvasTexture(c); if (d) { t.isDataTexture = true; t.image = { data: new Uint8Array(d.buffer), width: c.width, height: c.height }; c.width = c.height = 0; } CV.push(new WeakRef(t)); return t;
 }
+// Boards and eyes come as finished pictures. Where a picture is missing (other colours from the workshop) it is painted on the phone instead
+const PXW = new Set(); let texBad = 0;
+function picTex(name, paint) {
+  const t = new THREE.Texture(new ImageData(new Uint8ClampedArray([150, 150, 150, 255]), 1, 1)), im = new Image(); t.needsUpdate = true; t.userData_ = { paint }; CV.push(new WeakRef(t));
+  const p = new Promise(ok => { im.onload = () => { t.image = im; t.needsUpdate = true; ok(); }; im.onerror = () => { const q = canvasTex(paint); t.isDataTexture = q.isDataTexture; t.image = q.image; t.needsUpdate = true; ok(); }; }); PXW.add(p); p.then(() => PXW.delete(p)); im.decoding = 'async'; im.src = 'px-' + name + '.webp'; return t;
+}
+// Some phones lose a picture on the graphics chip itself: the board turns grey and the eyes black. So look at what the chip really holds, and send it again when it is empty
+let chkFB = null; const _px = new Uint8Array(4);
+function texEmpty(t) {
+  const gl = renderer.getContext(), h = renderer.properties.get(t).__webglTexture, im = t.image; if (!h || !im || im.width < 8 || gl.isContextLost()) return false; chkFB = chkFB && gl.isFramebuffer(chkFB) ? chkFB : gl.createFramebuffer(); renderer.state.bindFramebuffer(gl.FRAMEBUFFER, chkFB); let lit = false, seen = false;
+  const lv = renderer.capabilities.isWebGL2 && t.minFilter == THREE.LinearMipmapLinearFilter ? [0, 3] : [0]; let bad = false; for (const l of lv) { lit = seen = false; gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, h, l); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) != gl.FRAMEBUFFER_COMPLETE) continue; const W = Math.max(1, im.width >> l), H = Math.max(1, im.height >> l); for (let i = 0; i < 12 && !lit; i++) { gl.readPixels(W * ((i * .37 + .13) % 1) | 0, H * ((i * .61 + .22) % 1) | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, _px); seen = true; lit = _px[0] + _px[1] + _px[2] > 6; } if (seen && !lit) bad = true; }
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0); renderer.state.bindFramebuffer(gl.FRAMEBUFFER, null); return bad;
+}
+function texHeal(t) { // first simply again, then without the small copies, then painted fresh and half as large
+  const n = t.heal_ = (t.heal_ || 0) + 1; texBad++; if (n > 6) return; t.dispose(); if (n > 1) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } if (n > 2 && t.image) { const im = t.image, W = Math.max(64, im.width >> 1), H = Math.max(64, im.height >> 1), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', PAINTCTX); if (im.data) { const f = document.createElement('canvas'); f.width = im.width; f.height = im.height; f.getContext('2d', PAINTCTX).putImageData(new ImageData(new Uint8ClampedArray(im.data.buffer), im.width, im.height), 0, 0); g.drawImage(f, 0, 0, W, H); } else g.drawImage(im, 0, 0, W, H); t.isDataTexture = false; t.image = c; } t.needsUpdate = true;
+}
+function texCheck() { if (typeof hero == 'undefined') return; const S = new Set(); hero.traverse(m => { for (const q of [].concat(m.material || [])) if (q.map && q.map.isTexture) S.add(q.map); }); for (const t of S) if (texEmpty(t)) texHeal(t); }
 const PAINTCTX = { willReadFrequently: true }; // painted by the processor, not by the graphics chip
 const VIEW = 175;
 // six levels, from a simple Android phone to a desktop. pr: pixels, ref: mirror size, sh: shadow map, mb: blur samples, lod: from where on the light models are used, env: sky light in every material

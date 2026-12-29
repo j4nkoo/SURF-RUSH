@@ -12,7 +12,7 @@ const PM = {}, petMat = k => PM[k] || (PM[k] = { skin: () => petSkin({}), wet: (
 // a big clear iris with depth: dark rim, bright lower half, wide pupil, window light
 const petIris = {};
 function irisTex(hex) {
-  if (petIris[hex]) return petIris[hex]; const t = canvasTex(() => {
+  if (petIris[hex]) return petIris[hex]; const t = picTex('i-' + hex.toString(16).padStart(6, '0'), () => {
     const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', PAINTCTX), k = new THREE.Color(hex), H = {}; k.getHSL(H); const q = (l, a = 1, s = 1, dh = 0) => { const w = new THREE.Color().setHSL((H.h + dh + 1) % 1, Math.min(1, H.s * s), l); return `rgba(${w.r * 255 | 0},${w.g * 255 | 0},${w.b * 255 | 0},${a})`; }, C = 256, I = 172;
     let r = g.createRadialGradient(C, C, 90, C, C, 256); r.addColorStop(0, '#ffffff'); r.addColorStop(.70, '#fbfaf8'); r.addColorStop(1, '#d9c9cc'); g.fillStyle = r; g.fillRect(0, 0, N, N);
     r = g.createRadialGradient(C, C, I - 12, C, C, I + 14); r.addColorStop(0, q(.10, .55)); r.addColorStop(1, q(.10, 0)); g.fillStyle = r; g.beginPath(); g.arc(C, C, I + 14, 0, 7); g.fill(); g.save(); g.beginPath(); g.arc(C, C, I, 0, 7); g.clip();

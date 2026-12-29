@@ -75,7 +75,7 @@ function furMat(i, morph) {
   m.customProgramCacheKey = () => 'fur' + !!morph; return furMats[id] = m;
 }
 const eyeTex = (hex = 0xc8791c) => {
-  const t = canvasTex(() => {
+  const t = picTex('e-' + hex.toString(16).padStart(6, '0'), () => {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', PAINTCTX), k = new THREE.Color(hex), css = (m, a = 1) => `rgba(${[k.r, k.g, k.b].map(v => Math.min(255, v * 255 * m) | 0)},${a})`; let r = g.createRadialGradient(128, 128, 40, 128, 128, 128); r.addColorStop(0, '#fbf7f1'); r.addColorStop(.62, '#efe3da'); r.addColorStop(1, '#c98f86'); g.fillStyle = r; g.fillRect(0, 0, 256, 256);
   g.strokeStyle = 'rgba(190,60,50,.22)'; for (let i = 0; i < 22; i++) { const a = i * 2.4; g.lineWidth = 1; g.beginPath(); g.moveTo(128 + Math.cos(a) * 126, 128 + Math.sin(a) * 126); g.quadraticCurveTo(128 + Math.cos(a + .15) * 104, 128 + Math.sin(a + .15) * 104, 128 + Math.cos(a - .05) * 86, 128 + Math.sin(a - .05) * 86); g.stroke(); }
   const I = 82; r = g.createRadialGradient(128, 128, 30, 128, 128, I); r.addColorStop(0, css(.55)); r.addColorStop(.45, css(1.15)); r.addColorStop(.8, css(.85)); r.addColorStop(.93, css(.35)); r.addColorStop(1, 'rgba(20,20,30,.0)'); g.fillStyle = r; g.beginPath(); g.arc(128, 128, I, 0, 7); g.fill();
