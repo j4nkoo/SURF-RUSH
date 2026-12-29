@@ -16,19 +16,6 @@ function proMat(name, o = {}) {
 }
 const proMesh = (o, name, opt) => { const m = new THREE.Mesh(proGeo(o), proMat(name, opt)); m.castShadow = true; return m; };
 const BPR = ['captain', 'abyssal', 'coral', 'storm', 'aether'];
-// eyes with lids for the new faces
-function proEyes(head, E) {
-  const [x, y, z, r, hex, yaw, lid, gl = 0, tall = 1, roll = .10, open = .72] = E, im = new THREE.MeshPhysicalMaterial({ map: irisTex(hex), roughness: .2, clearcoat: 1, clearcoatRoughness: .03, emissive: 0xffffff, emissiveMap: irisTex(hex), emissiveIntensity: .18 + gl }), lm = new THREE.MeshStandardMaterial({ color: lin(lid), roughness: .7 }), out = [];
-  for (const s of [-1, 1]) { const g = new THREE.Group(), b = new THREE.Mesh(ballG, im), up = new THREE.Mesh(lidG, lm), lo = new THREE.Mesh(lidG, lm); g.position.set(s * x, y, z).sub(head.userData.rest); g.rotation.y = -s * yaw; g.scale.set(r, r * tall, r); g.add(b, up, lo); head.add(g); out.push({ s, g, b, up, lo, roll, open }); } return out;
-}
-function proRider(d) {
-  const D = OUTFIT_DATA[d.id], Q = Object.assign({}, FOX_BASE.joints, D.joints), { S, E, W, H, K, A } = Q, g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(D.scale || 1.2); const B = {}, all = [];
-  const bone = (n, par, x, y, z, rz = 0) => { const b = new THREE.Bone(); b.name = n; const wp = new THREE.Vector3(x, y, z); b.userData.rest = wp; b.userData.wq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rz)); if (par) { const iq = par.userData.wq.clone().invert(); b.position.copy(wp).sub(par.userData.rest).applyQuaternion(iq); b.quaternion.copy(iq).multiply(b.userData.wq); par.add(b); } else b.position.copy(wp); b.userData.lp = b.position.clone(); B[n] = b; all.push(b); return b; };
-  bone('hips', null, 0, .82, 0); bone('spine', B.hips, 0, .95, .005); bone('chest', B.spine, 0, 1.09, .005); bone('neck', B.chest, 0, 1.36, .01); bone('head', B.neck, 0, 1.47, .0); bone('hair1', B.head, 0, Q.hy - .17, .02); for (const [s, k] of [['L', -1], ['R', 1]]) bone('ear' + s, B.head, k * Q.ear[0][0], Q.hy + Q.ear[0][1], Q.ear[0][2]); for (let i = 0; i < 5; i++) bone('tail' + i, i ? B['tail' + (i - 1)] : B.hips, ...Q.tail[i]);
-  for (const [s, k] of [['L', -1], ['R', 1]]) { bone('ar' + s, B.chest, k * S[0], S[1], S[2], k * Q.at); bone('el' + s, B['ar' + s], k * E[0], E[1], E[2], k * Q.at); bone('ha' + s, B['el' + s], k * W[0], W[1], W[2], k * Q.at); } for (const [s, k] of [['L', -1], ['R', 1]]) { bone('th' + s, B.hips, k * H[0], H[1], H[2], k * Q.lt); bone('kn' + s, B['th' + s], k * K[0], K[1], K[2], k * Q.lt); bone('ft' + s, B['kn' + s], k * A[0], A[1], A[2], 0); }
-  const m = new THREE.SkinnedMesh(proGeo(D.m), proMat('sk-' + d.id, { skinning: true })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; inner.add(m, B.hips); g.updateMatrixWorld(true); m.bind(new THREE.Skeleton(all.sort((a, b) => BN.indexOf(a.name) - BN.indexOf(b.name)))); if (D.headScale) B.head.scale.setScalar(D.headScale);
-  const r = { g, J: B, inner, eyes: [], face: { morphTargetInfluences: [0, 0, 0, 0] }, fur: [], furF: [], Q, ghost: false, sp: {}, blink: 2, look: new THREE.Vector2(), sac: 0, pro: d.id, mesh: m, mat: m.material, fx: [] }; r.lids = D.eye ? proEyes(B.head, D.eye) : []; r.eyes = r.lids.map(e => e.b); if (PFX[d.id]) PFX[d.id](r, D); return r;
-}
 // after the shared body motion: lids, tails, cloth, light
 function proTick(r, dt, own) {
   const I = r.face.morphTargetInfluences, t = G.t; for (const e of r.lids) { const c = Math.min(1, I[0] * 1.05); e.up.rotation.set(mixn(e.open + I[3] * .32, -.10, c), 0, e.s * e.roll * (1 - I[3])); e.lo.rotation.set(Math.PI - mixn(e.open + .12 - I[1] * .30, .12, c), 0, 0); } for (const f of r.fx) f(t, dt, own);
