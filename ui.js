@@ -31,7 +31,7 @@ const UI = {
   boot() {
     $('px').innerHTML = IC.x; $('pz').innerHTML = IC.pause; 
     $('px').onclick = () => { Snd.play('click'); this.close(); }; $('pz').onclick = () => this.pause(); $('ab').onpointerdown = e => { e.preventDefault(); ability(); };
-    $('play').onclick = () => { Snd.init(); Snd.play('click'); this.go(true); };
+    $('play').onclick = () => { Snd.init(); Snd.play('warp'); ON.show('modes'); }; ON.boot();
     $('ld').onclick = e => this.tapLoad(e); $('sides').onclick = $('nav').onclick = e => { const b = e.target.closest('button'); if (b) { Snd.init(); Snd.play('click'); this.open(b.dataset.k); } };
     $('body').onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) this.act(b.dataset.a, b.dataset.v); };
     $('box').onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) this.act(b.dataset.a, b.dataset.v); };
@@ -96,7 +96,7 @@ const UI = {
   },
   act(a, v) {
     if (a == 'me') { this.box(`<h2>Enter code</h2><input id="cd" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code" style="font:900 19px Nunito,sans-serif;text-align:center;letter-spacing:1px;padding:14px 8px;border:3px solid #b9dfe9;border-radius:16px;background:#fff;color:#0b2f4e;width:100%;-webkit-user-select:text;user-select:text"><p class="sub" id="cdm" role="status"></p><button class="b" data-a="code">OK</button><button class="b w" data-a="cx">Close</button>`); $('cd').addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') this.code(); }); return $('cd').focus(); }
-    if (a == 'code') return this.code(); if (a == 'cx') { $('box').hidden = true; return; }
+    if (a == 'code') return this.code(); if (a == 'cx') { $('box').hidden = true; return; } if (a == 'rq') { $('box').hidden = true; ON.drop(); return ON.show('hub'); }
     const A = this.tab == 'riders' ? RIDERS : BOARDS, d = A[this.idx]; Snd.play('click');
     if (a == 'mnav' || a == 'mgo') { this.idx = a == 'mgo' ? +v : (this.idx + +v + WORLDS.length) % WORLDS.length; return this.draw(); }
     if (a == 'map') { save.map = WORLDS[this.idx].id; Snd.play('power'); splash(0, 0, 1.4, 1.5); }
@@ -135,7 +135,7 @@ const UI = {
   hud(on) { $('hud').hidden = !on; $('menu').hidden = true; $('hs').textContent = L('Rekordi', 'Best') + ' ' + fmt(save.best); $('ab').firstElementChild.innerHTML = pic(boardD.a, 44); $('ab').setAttribute('aria-label', ABIL[boardD.a][save.lang][0]); $('pz').setAttribute('aria-label', L('Pauzë', 'Pause')); this.c = {}; },
   put(id, v) { if (this.c[id] !== v) { this.c[id] = v; $(id).innerHTML = v; } },
   tick() {
-    if (G.cin >= 0) return;
+    if (G.cin >= 0) return; if (G.on) return raceHud();
     this.put('sc', fmt(G.score)); this.put('cn', IC.coin() + fmt(G.got) + (G.gemsGot ? ' ' + IC.gem(20) + G.gemsGot : '')); this.put('ds', fmt(Math.max(0, G.D)) + ' m'); $('ab').style.setProperty('--v', G.abil.toFixed(2)); $('ab').classList.toggle('ok', G.abil >= 1);
     const RC = { magnet: '#ff6470', x2: '#a070ff', rocket: '#ff8a1f', star: '#ffd23f', shield: '#6cb6ff' }, ab = boardD.a, act = ['magnet', 'x2', 'rocket', 'star'].filter(k => G.fx[k] > 0 && k != ab); if (G.fx[ab] > 0) act.push(ab);
     this.put('fx', (G.second ? `<div style="--c:#7dff9b" role="img" aria-label="${L('Jetë e dytë', 'Second life')}"><span>${pic('second', 34)}</span></div>` : '') + (G.shield ? `<div style="--c:${RC.shield}" role="img" aria-label="${L('Mburojë', 'Shield')}"><span>${pic('shield', 34)}</span></div>` : '') + act.map(k => `<div data-k="${k}" style="--c:${RC[k] || '#4fd2ff'}"><span>${pic(k, 34)}</span><em></em></div>`).join(''));
@@ -148,11 +148,13 @@ const UI = {
   pop(t) { $('pop').innerHTML = `<span>${t}</span>`; },
   toast(a, b) { const d = document.createElement('div'); d.innerHTML = `<b>${a}</b>${b}`; $('toast').replaceChildren(d); setTimeout(() => d.remove(), 2800); },
   pause(force) {
+    if (G.on) { if (!force && !G.on.fin) this.box(`<h2>Leave the race?</h2><p class="sub">${G.on.k == 'r' ? 'You lose rating if you leave.' : 'The others keep racing.'}</p><button class="b c" data-a="cx">Keep racing</button><button class="b w" data-a="rq">Leave</button>`); return; }
     if (G.s == 'pause' && !force) { $('box').hidden = true; G.s = 'run'; Snd.playing = true; last = performance.now(); return; } if (G.s != 'run' || P.dead) return; G.s = 'pause'; Snd.playing = false;
     this.box(`<h2>${L('Pauzë', 'Paused')}</h2><button class="b c" data-a="resume">${L('Vazhdo', 'Resume')}</button><button class="b w" data-a="again">${L('Nga fillimi', 'Restart')}</button><button class="b w" data-a="home">${L('Menyja', 'Menu')}</button>`);
   },
   box(h) { $('box').innerHTML = `<section>${h}</section>`; $('box').hidden = false; },
   over() {
+    if (G.on) return raceOut();
     $('tip').hidden = true; const c = reviveCost(); if (save.gems < c || G.rev > 2) return this.end(); let n = 5; clearInterval(this.iv);
     this.box(`<h2>${L('Të vazhdojmë?', 'Keep going?')}</h2><div class="big" id="cd">5</div><button class="b" data-a="rev">${L('Vazhdo', 'Continue')} ${IC.gem(22)}${c}</button><p class="sub">${L('Ke', 'You have')} ${save.gems} ${L('gurë', 'gems')}</p><button class="b w" data-a="no">${L('Jo, mbaro', 'No, finish')}</button>`);
     this.iv = setInterval(() => { if (--n <= 0) { clearInterval(this.iv); this.end(); } else $('cd').textContent = n; }, 1000);
@@ -169,8 +171,8 @@ async function boot() {
   setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';
   try { await loadRider(save.rider).catch(() => loadRider(save.rider = 'kai')); } catch (e) { $('lm').textContent = L('Loja nuk u ngarkua. Kontrollo internetin dhe hape përsëri.', 'The game did not load. Check your connection and open it again.'); return; }
-  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); if (mapI()) while (GP.length) await addScript(GP.shift()).catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); gateModel(); deepModel(); waveModel(); warm([...first, ...[fall.star, fall.pow, gate.g, deep.g, tube_.m].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); linkFriend(); update(.016); if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
-  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
+  await msReady; makeTextures(TQ.tex); await addScript('geo-0.js').catch(() => { }); if (mapI()) while (GP.length) await addScript(GP.shift()).catch(() => { }); const first = prewarm(); resize(); toMenu(); fallProps(); gateModel(); deepModel(); waveModel(); warm([...first, ...[fall.star, fall.pow, gate.g, deep.g, tube_.m].map(o => { const c = o.clone(); c.visible = true; return c; })]); UI.boot(); linkFriend(); update(.016); if (/[?&]room=/.test(location.search) || ON.wantRoom) window.noIntro = true; if (!window.noIntro) { startIntro(); update(.016); } draw(); window.ready = true;
+  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500); requestAnimationFrame(t => { last = t; frame(t); }); setTimeout(buildLater, 900); ON.invited(); while (G.s == 'intro') await new Promise(r => setTimeout(r, 400));
   for (const r of RIDERS) if (save.own.includes(r.id)) try { await loadRider(r.id); } catch (e) { } // the ones you own arrive first, the rest when you look at them
 }
 boot();

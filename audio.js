@@ -38,6 +38,12 @@ const Snd = {
     if (k == 'power') [0, 5, 9, 12].forEach((s, i) => T(523 * Math.pow(2, s / 12), .16, { w: 'square', v: .07, at: n + i * .06 }));
     if (k == 'smash') { N(.4, 900, .5, { to: 120, t: 'lowpass' }); T(160, .25, { to: 50, w: 'square', v: .16 }); }
     if (k == 'crash') { N(.8, 1800, .7, { to: 90, t: 'lowpass' }); T(220, .6, { to: 40, w: 'sawtooth', v: .2 }); [7, 4, 0, -5].forEach((s, i) => T(330 * Math.pow(2, s / 12), .28, { w: 'triangle', v: .14, at: n + .35 + i * .16 })); }
+    if (k == 'join') [0, 7, 12].forEach((s, i) => T(587 * Math.pow(2, s / 12), .26, { w: 'triangle', v: .13, at: n + i * .07, rv: .5 }));
+    if (k == 'leave') [7, 0].forEach((s, i) => T(440 * Math.pow(2, s / 12), .24, { w: 'triangle', v: .11, at: n + i * .09, rv: .4 }));
+    if (k == 'beep') { T(523, .22, { v: .30, rv: .5 }); T(1046, .10, { v: .07 }); }
+    if (k == 'go') { for (const s of [0, 4, 7, 12]) T(523 * Math.pow(2, s / 12), .7, { w: 'triangle', v: .13, rv: .6 }); N(.7, 500, .35, { to: 4200, a: .05, rv: .4 }); T(90, .5, { to: 40, v: .4 }); }
+    if (k == 'pass') { T(660, .10, { to: 990, w: 'triangle', v: .15 }); T(990, .16, { w: 'triangle', v: .12, at: n + .08, rv: .3 }); }
+    if (k == 'lose') T(494, .20, { to: 330, w: 'triangle', v: .11 });
     if (k == 'warp') { N(.55, 300, .40, { to: 5200, a: .30, rv: .6 }); N(1.3, 6000, .22, { to: 500, a: .04, at: n + .30, rv: .7 }); T(70, .8, { to: 34, v: .45, at: n + .28 }); T(220, .5, { to: 1320, w: 'triangle', v: .10, a: .2, rv: .6 }); [0, 7, 12, 16, 19, 24].forEach((s, i) => T(392 * Math.pow(2, s / 12), .9, { v: .075, at: n + .34 + i * .055, rv: .8 })); }
     // the fall, one sound for each moment of it
     if (k == 'bonk') { T(190, .26, { to: 46, v: .55 }); T(560, .09, { to: 410, w: 'triangle', v: .30, rv: .4 }); T(842, .06, { to: 640, w: 'triangle', v: .16, at: n + .012, rv: .4 }); N(.07, 2600, .34, { to: 700 }); N(.35, 6500, .07, { t: 'highpass', at: n + .02, rv: .5 }); }

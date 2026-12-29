@@ -336,7 +336,7 @@ function warm(list) {
 // build each model once, then clone it: clones share geometry
 function copyOf(P, k, S, n) { const l = P[k] || (P[k] = []); if (l.length < n) { const E = GEO[(S === SCENERY ? 's_' : 'm_') + k], q = E ? geoTree(E.t[l.length % E.t.length], E.g) : S[k](); if (!E) addLod(q, S === SCENERY ? 38 : k == 'tentacle' ? 60 : 44); l.push(q); } const o = pick(l).clone(); o.traverse(m => { if (m.material === TENT) m.customDepthMaterial = tentDepth; if (k == 'tsunami') m.castShadow = false; }); return o; }
 // the first world is built before the game opens; the rest is built piece by piece while a menu is showing
-const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js', 'geo-e.js'];
+const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js', 'geo-e.js', 'geo-p.js'];
 function prewarm() {
   const first = [], M = [], add = (P, k, S, i, now) => { const j = () => copyOf(P, k, S, i); if (now) first.push(j()); else { j.k = k; later.push(j); } };
   for (const k in MODELS) if (typeof MODELS[k] == 'function' && k != 'coin' && k != '_c' && k != 'sharkM') for (let i = 0; i < (k == 'container' ? 4 : 1); i++) add(protoM, k, MODELS, i + 1, !(['cave', 'dolphin', 'whale'].includes(k) || WORLDS.slice(1).some(w => [...w.full, ...w.low, ...w.high, ...w.big].includes(k)) && !['full', 'low', 'high', 'big'].some(q => WORLDS[0][q].includes(k))));
@@ -349,7 +349,8 @@ function buildLater() {
   if (GP.length) { const f = GP.shift(); return addScript(f).catch(() => { }).then(() => setTimeout(buildLater, 60)); } // a missing file only means the model is built on the phone
   if (later.length) { const o = later.shift()(); if (o && o.isObject3D) warm([o]); setTimeout(buildLater, G.s == 'run' ? 500 : 60); }
 }
-function take(key) { const p = pool[key] || (pool[key] = []); let m = p.pop(); if (!m) { m = copyOf(protoM, key, MODELS, key == 'container' ? 4 : 1); m.userData.key = key; } if (key == 'shark') lod(m, false); m.visible = true; m.rotation.set(0, 0, 0); m.scale.setScalar(1); scene.add(m); return m; }
+function take(key) { const R = Math.random; if (G.on) Math.random = rnd0; try { return take_(key); } finally { Math.random = R; } } // looks may differ from phone to phone, the track may not
+function take_(key) { const p = pool[key] || (pool[key] = []); let m = p.pop(); if (!m) { m = copyOf(protoM, key, MODELS, key == 'container' ? 4 : 1); m.userData.key = key; } if (key == 'shark') lod(m, false); m.visible = true; m.rotation.set(0, 0, 0); m.scale.setScalar(1); scene.add(m); return m; }
 function give(m) { m.visible = false; if (m.userData.iced) { m.userData.iced = 0; m.traverse(q => { if (q.userData.mt) { q.material = q.userData.mt == 2 ? TENT : q.userData.mt == 3 ? MODELS.sharkM : MAT; q.userData.mt = 0; } }); } scene.remove(m); pool[m.userData.key].push(m); }
 const scen = [], scPool = {}, SRAD = { island: 8, hut: 7.8, lighthouse: 4.4, darkisle: 8.8, skull: 5, wreck: 3, icemount: 7, icevillage: 8.8, volcano: 13.5, ashisle: 7.8, temple: 9, ruins: 7.7, neontower: 5, neonpalm: 6.5, arch: 6, stack: 4, superyacht: 3, sailboat: 1.5, galleon: 3 }, SHORE = new Set(['island', 'hut', 'lighthouse', 'darkisle', 'icevillage', 'ruins', 'arch', 'stack', 'temple']);
 let lastSc = '';

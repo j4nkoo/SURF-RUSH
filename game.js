@@ -168,14 +168,14 @@ function row() {
 
 // ---------- controls ----------
 function move(k) {
-  if (G.s != 'run' || P.dead) return; if (G.cin >= 0) return endCin(true);
+  if (G.s != 'run' || P.dead || G.on && (G.on.ph == 'count' || G.on.fin)) return; if (G.cin >= 0) return endCin(true);
   if (k == 'left' || k == 'right') { const l = P.lane + (k == 'left' ? -1 : 1); if (l < 0 || l > 2) return; P.from = P.lane; P.lane = l; Snd.play('move'); if (G.tut == 0) G.tut = 1; }
   if (k == 'up' && P.air && G.tut !== 1) return trick(); if (k == 'up' && !P.air && !(G.fx.rocket || G.fx.hover)) { P.trk = 0; P.vy = 11.4; P.air = true; P.duck = 0; P.squash = -.25; count('jump'); Snd.play('jump'); burst(P.x, .3, .8, 9, cur.foam.getHex(), 4, .28); if (G.tut == 1) G.tut = 2; }
   if (k == 'down') { if (P.air) { P.vy = Math.min(P.vy, -19); P.wantDuck = true; } else P.duck = .85; count('duck'); Snd.play('duck'); if (G.tut == 2) G.tut = 3; }
   if (k == 'tap') ability();
 }
 function ability() {
-  if (G.s != 'run' || P.dead || G.abil < 1) return; const a = boardD.a, A = ABIL[a]; G.abil = 0; G.fx[a] = A.d; count('abil'); Snd.play('power'); buzz(30); burst(P.x, 1, 0, 24, [boardD.tr, 0xffffff], 7, .32, .8, 4); if (G.tut == 3) G.tut = 4;
+  if (G.s != 'run' || P.dead || G.abil < 1 || G.on && (G.on.ph == 'count' || G.on.fin)) return; const a = boardD.a, A = ABIL[a]; G.abil = 0; G.fx[a] = A.d; count('abil'); Snd.play('power'); buzz(30); burst(P.x, 1, 0, 24, [boardD.tr, 0xffffff], 7, .32, .8, 4); if (G.tut == 3) G.tut = 4;
   if (a == 'jump') { P.vy = 17; P.air = true; P.trk = 0; trick(); splash(P.x, .3, 1.8); } if (a == 'shield') G.shield = true; if (a == 'second') G.second = true; if (a == 'cannon' || a == 'bolt') G.shotT = 0; if (a == 'freeze') Snd.play('gem');
   if (a == 'fire') for (const o of G.objs) if (!o.f.ramp) o.burn = 1;
   UI.pop(A[save.lang][0]);
@@ -259,6 +259,7 @@ function hurt(o) {
   if (G.grace > 0 || G.fx.jump > 0 || G.fx.phase > 0 || G.fx.rocket > 0 || G.fx.hover > 0) return;
   if (G.shield) { G.shield = false; G.grace = 1.4; G.near = 4.5; if (o) smash(o); burst(P.x, 1, 0, 26, [0x7fd8ff, 0xffffff], 7, .35); buzz(60); return; }
   if (G.second) { G.second = false; G.grace = 2.6; for (const q of G.objs) if (!q.dead && q.d < G.D + 48 && !q.f.ramp) smash(q); burst(P.x, 1, 0, 50, [0x7dff9b, 0xf3ead2, 0xffffff], 10, .45, 1.2, 5); Snd.play('win'); Snd.play('boom'); buzz([60, 40, 60]); G.shake = .5; UI.pop(L('Jetë e dytë!', 'Second life!')); return; }
+  if (G.on && raceHit(o)) return;
   P.dead = .001; fallStart();
 }
 function stumble() { if (G.ev && G.ev.k == 'barrel') G.ev.t = Math.min(G.ev.t, G.ev.t), G.ev.bonus = (G.ev.bonus || 0) - .6; P.lane = P.from; if (G.stum > 0) return hurt(null); G.stum = 5; G.shake = .35; Snd.play('smash'); buzz(50); UI.pop(L('Kujdes!', 'Careful!')); burst(P.x, 1, 0, 10, 0xffffff, 5); }
@@ -271,13 +272,14 @@ function finish() {
   rankRun(); G.lvUp = level() > lv ? level() : 0; if (G.lvUp) { save.coins += G.lvUp * 50; save.gems += 2; } save.tut = true; store();
 }
 function collect(k, p) {
+  if (G.on && (k == 'chest' || k == 'gem' || k == 'boxy')) { G.abil = 1; Snd.play('power'); buzz(25); burst(p.x, 1.2, 0, 18, [0xffd23f, 0xffffff], 6, .3); UI.pop('Turbo ready'); return; }
   if (k == 'gem') { G.gemsGot++; Snd.play('gem'); burst(p.x, 1.3, 0, 12, [0x2fd8ff, 0xffffff], 5, .28); return; }
   if (k == 'chest') { save.ch.w++; Snd.play('win'); buzz([30, 30, 60]); burst(p.x, 1.2, 0, 34, [0xffd23f, 0xffffff, 0xff8a1f], 8, .34, 1); UI.pop('+1 Wooden chest'); return; }
   Snd.play('power'); buzz(25); count('power'); burst(P.x, 1.2, 0, 16, [0xffffff, 0xffe14d], 6, .3);
   if (k == 'shield') { G.shield = true; UI.pop(L('Mburojë', 'Shield')); }
   else if (k == 'boxy' && Math.random() < .2) { const b = pick(Object.keys(BOOST)); save.bst[b]++; UI.pop('+1 ' + L(...BNAME[b])); }
   else if (k == 'boxy') { const g = Math.random() < .25, n = g ? 2 + (rnd(3) | 0) : 25 * (1 + (rnd(4) | 0)); if (g) G.gemsGot += n; else { G.got += n; count('coins', n); } UI.pop('+' + n + ' ' + (g ? L('gurë', 'gems') : L('monedha', 'coins'))); }
-  else { G.fx[k] = (POWERS[k] + save.pw[k] * 1.2) * (petOn('gizmo') ? 1.3 : 1); UI.pop({ magnet: 'Magnet', x2: L('Pikë x2', 'Score x2'), rocket: L('Raketë', 'Rocket'), star: L('I pathyeshëm', 'Invincible') }[k]); if (k == 'rocket') { for (let i = 0; i < 4; i++) line(pick([0, 1, 2]), G.D + 25 + i * 26, 11, 6.3, 2.1); G.next = Math.max(G.next, G.D + G.sp * 2); } }
+  else { G.fx[k] = (POWERS[k] + (G.on ? 0 : save.pw[k] * 1.2)) * (petOn('gizmo') ? 1.3 : 1); UI.pop({ magnet: 'Magnet', x2: L('Pikë x2', 'Score x2'), rocket: L('Raketë', 'Rocket'), star: L('I pathyeshëm', 'Invincible') }[k]); if (k == 'rocket' && !G.on) { for (let i = 0; i < 4; i++) line(pick([0, 1, 2]), G.D + 25 + i * 26, 11, 6.3, 2.1); G.next = Math.max(G.next, G.D + G.sp * 2); } }
 }
 
 // ---------- board superpowers ----------
@@ -379,7 +381,7 @@ function update(rdt) {
   if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (run && P.sp1 && P.air && !P.dead && Math.abs(P.vy) < 5) dt *= .42; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
   if (run) {
     if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > FALL) { G.s = 'over'; paceEnd(); UI.over(); } }
-    else { const dd = Math.max(0, G.D), tgt = G.cin >= 0 ? (G.cin > 2.9 ? 32 : 17) : (21 + 42 * (1 - Math.exp(-dd / 2300)) + dd * .003) * (G.fx.rocket > 0 ? 1.55 : 1) * (G.ev && G.ev.k == 'tsunami' && G.ev.phase == 'run' ? 1.15 : 1); G.sp += (tgt - G.sp) * Math.min(1, dt * 1.5); }
+    else { const dd = Math.max(0, G.D), tgt = G.on ? raceSpeed() : G.cin >= 0 ? (G.cin > 2.9 ? 32 : 17) : (21 + 42 * (1 - Math.exp(-dd / 2300)) + dd * .003) * (G.fx.rocket > 0 ? 1.55 : 1) * (G.ev && G.ev.k == 'tsunami' && G.ev.phase == 'run' ? 1.15 : 1); G.sp += (tgt - G.sp) * Math.min(1, dt * 1.5); }
   } else if (G.s == 'over') { G.sp *= Math.exp(-rdt * 2); if (P.dead) P.dead += rdt; }
   const ds = G.sp * dt; G.D += ds;
   stepGrade(rdt); if (blend < 1) { blend += rdt / 3.5; mixWorld(1 - Math.exp(-rdt * 1.5)); if (blend >= 1) mixWorld(1); envT -= rdt; if (envT <= 0 || blend >= 1) { envT = .8; bakeEnv(); } }
@@ -387,8 +389,8 @@ function update(rdt) {
 
   if (run && G.cin >= 0) stepCin(dt);
   if (run && !P.dead) {
-    if (G.cin < 0) G.score += ds * (petOn('luma') ? 1.15 : 1) * (G.wm || 1) * (G.fx.x2 > 0 ? 2 : 1) * (1 + level() * .05); const rk = rankOf(G.D); if (rk > G.rank && G.cin < 0 && !G.ev) { G.rank = rk; const c = rk * 50; G.got += c; Snd.play('win'); buzz(40); UI.show('rank', fmt(RANKS[rk][0]) + ' m', L('Më shpejt!', 'Faster!') + ' +' + c + ' ' + L('monedha', 'coins'), 1700); } G.dAcc = (G.dAcc || 0) + (G.cin < 0 ? ds : 0); if (G.dAcc > 25) { count('dist', Math.round(G.dAcc)); G.dAcc = 0; }
-    G.abil = Math.min(1, G.abil + dt * (petOn('finn') ? 1.2 : 1) / (ABIL[boardD.a].cd * (1 - (save.bl[boardD.id] || 0) * .1)));
+    if (G.cin < 0) G.score += ds * (petOn('luma') ? 1.15 : 1) * (G.wm || 1) * (G.fx.x2 > 0 ? 2 : 1) * (1 + level() * .05); const rk = rankOf(G.D); if (!G.on && rk > G.rank && G.cin < 0 && !G.ev) { G.rank = rk; const c = rk * 50; G.got += c; Snd.play('win'); buzz(40); UI.show('rank', fmt(RANKS[rk][0]) + ' m', L('Më shpejt!', 'Faster!') + ' +' + c + ' ' + L('monedha', 'coins'), 1700); } G.dAcc = (G.dAcc || 0) + (G.cin < 0 ? ds : 0); if (G.dAcc > 25) { count('dist', Math.round(G.dAcc)); G.dAcc = 0; }
+    G.abil = Math.min(1, G.abil + dt * (petOn('finn') ? 1.2 : 1) / (ABIL[boardD.a].cd * (1 - (G.on ? 0 : save.bl[boardD.id] || 0) * .1)));
     for (const k in G.fx) if (G.fx[k] > 0) { G.fx[k] -= rdt; if (G.fx[k] <= 0) { G.fx[k] = 0; if (k == 'phase') G.grace = Math.max(G.grace, .9); if (k == 'rocket' || k == 'hover') { G.grace = 1.6; P.air = true; P.vy = 0; } } }
     G.grace = Math.max(0, G.grace - dt); G.stum = Math.max(0, G.stum - dt); G.intro = Math.max(0, G.intro - rdt);
     // lane
@@ -409,11 +411,11 @@ function update(rdt) {
     // spawn
     if (!G.ev && G.D > G.evAt - 120 && G.wAt - G.D > 260 && worldI != DEEP) startEvent(pick(Object.keys(EVENTS).filter(k => k != G.lastEv)));
     const hold = G.ev && (G.ev.phase != 'run' || G.ev.k == 'meg' || G.ev.k == 'pirates' || G.ev.t + (G.next - G.D) / G.sp > 12); // nothing is placed that you would meet after the event is over
-    if (!hold && G.cin < 0) while (G.next < G.D + 165 && !(G.ev && G.ev.t + (G.next - G.D) / G.sp > 12)) row();
+    if (!hold && G.cin < 0) while (G.next < G.D + 165 && !(G.ev && G.ev.t + (G.next - G.D) / G.sp > 12)) if (G.on) raceRow(row); else row();
   } else if (P.dead) P.vy = 0;
   else if (G.s == 'menu') { P.x = 0; P.y = 0; }
   if (G.ev && G.s == 'run') stepEvent(dt);
-  stepMaps(rdt, run); stepModes(rdt, run);
+  stepMaps(rdt, run); stepModes(rdt, run); if (G.on) stepRace(rdt);
 
   plusStep(rdt, run); superpowers(dt, run); stepHunt(dt, run); stepLife(dt, run); G.cave = G.objs.some(o => o.key == 'cave' && Math.abs(G.D - o.d) < o.f.hl + 5);
   // obstacles
@@ -453,7 +455,7 @@ function update(rdt) {
     const c = G.coins[i], z = G.D - c.d; if (z > 8) { G.coins.splice(i, 1); continue; }
     if (run && !P.dead) {
       if (z > -14 && z < 4 && (mag || z > -6 && Math.abs(c.x - P.x) < 2.7 && petOn('coco'))) { const k = 1 - Math.exp(-dt * 11); c.x += (P.x - c.x) * k; c.y += (P.y + 1 - c.y) * k; c.d += (G.D - c.d) * k * .5; }
-      if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { const v = (G.fx.gold > 0 ? 3 : 1) + (petOn('pip') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
+      if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { const v = (G.fx.gold > 0 ? 3 : G.on && G.fx.x2 > 0 ? 2 : 1) + (petOn('pip') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
     }
     if (n < 190) { v1.set(c.x, c.y + waveH(c.x, z, G.D, G.t), z); mtx.compose(v1, qt, v2); coinMesh.setMatrixAt(n++, mtx); }
   }
@@ -472,7 +474,7 @@ function update(rdt) {
   hero.visible = !(G.grace > 0 && run && !G.shield && Math.sin(G.t * 40) > .3);
   boardM.tick(G.t); const ph = G.fx.phase > 0 && run; if (ph && Math.random() < rdt * 40) puff(P.x + rnd(-.7, .7), P.y + rnd(0, 2), rnd(-.3, 1), rnd(-1, 1), rnd(1, 3), 6, pick([0xd8f4ff, 0x8fd0f2, 0xffffff]), .3, .7, -2);
   const aura = G.shield || G.second || ph || G.fx.star > 0 || G.fx.divine > 0; shieldM.visible = !!aura && run; if (aura) { shieldM.material.opacity = ph ? .42 : .25; shieldM.material.color.set(ph ? 0xbff0ff : G.fx.star > 0 || G.fx.divine > 0 ? 0xffe14d : G.second && !G.shield ? 0x7dff9b : 0x7fd8ff).convertSRGBToLinear(); shieldM.scale.setScalar(1 + Math.sin(G.t * 7) * .04); }
-  flame.visible = run && G.fx.rocket > 0; flame.scale.set(.6, .6, .7 + Math.random() * .35); flame.position.set(0, .05, .55);
+  flame.visible = run && (G.fx.rocket > 0 || G.fx.turbo > 0); flame.scale.set(.6, .6, .7 + Math.random() * .35); flame.position.set(0, .05, .55);
   blob.position.set(P.x, w0 + .1, .1); blob.scale.setScalar(Math.max(.3, 1 - P.y * .12)); blob.visible = P.y > .25 && !P.dead && !sunL.castShadow;
   if (low && !P.dead && G.sp > 3) {
     const cv = Math.max(-1, Math.min(1, ((P.lane - 1) * LANE - P.x) / 1.2)), n = rdt * (26 + Math.min(40, G.sp) * .9), f = cur.foam.getHex(); // rails cut the water: thin fans while cruising, a wall of spray on the inside of a turn
@@ -506,7 +508,7 @@ function cam(dt) {
     if (plusCam(dt, tp, tl)) { }
     else if (G.view == 'maps') { tp.set(0, 3.5, 8.6); tl.set(0, -1.9, -12); hero.rotation.y = 0; }
     else if (G.view == 'boards') { rider.g.visible = false; trail.visible = false; boardPivot.rotation.set(1.34, Math.PI + Math.sin(G.t * .8) * .62, 0, 'YXZ'); boardPivot.position.set(0, 1.62, 0); { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .8), e = 1 - Math.pow(1 - q, 3), k = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); boardPivot.rotation.y += (1 - e) * 9.4; boardPivot.scale.setScalar(Math.max(.05, k)); boardPivot.position.y += (1 - e) * -1.6; } if (UI.sub) { tp.set(0, 2.2, -6.6); tl.set(0, -.5, 0); } else { tp.set(0, 1.9, -4.7); tl.set(0, .72, 0); } hero.rotation.set(0, 0, 0); }
-    else { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .75), e = 1 - Math.pow(1 - q, 3); hero.rotation.y = G.view == 'riders' ? Math.sin(G.t * .5) * .5 + (1 - e) * -6.283 : 0; if (G.view == 'riders') hero.position.y += Math.sin(q * Math.PI) * .75; if (pan) { tp.set(1.3, 1.9, -4); tl.set(0, .62, 0); } else { const h = innerHeight, tn = Math.tan(camera.fov * Math.PI / 360), top = 172, bot = h > 700 ? 282 : 236, d = Math.max(4.1, Math.min(8, 2.02 * h / (2 * tn * Math.max(120, h - top - bot)))), nd = 1 - (top + h - bot) / h; tp.set(d * .24, 1.95, -d * .97); tl.set(0, 1.3 - nd * tn * d, 0); } }
+    else { const q = Math.min(1, (G.t - (G.selT ?? -9)) / .75), e = 1 - Math.pow(1 - q, 3); hero.rotation.y = G.view == 'riders' ? Math.sin(G.t * .5) * .5 + (1 - e) * -6.283 : 0; if (G.view == 'riders') hero.position.y += Math.sin(q * Math.PI) * .75; if (pan) { tp.set(1.3, 1.9, -4); tl.set(0, .62, 0); } else { const h = innerHeight, tn = Math.tan(camera.fov * Math.PI / 360), top = 172, bot = h > 700 ? 282 : 236, d = Math.max(4.1, Math.min(8, 2.02 * h / (2 * tn * Math.max(120, h - top - bot)))), nd = 1 - (top + h - bot) / h; tp.set(d * .24, 1.95, -d * .97); tl.set(0, 1.3 - nd * tn * d, 0); const q = waveH(0, 0, G.D, G.t) * .75; tp.y += q; tl.y += q; } }
   } else if (G.cin >= 0 && G.s == 'run') {
     const c = G.cin; if (c < 1.55) { tp.set(3.2 - c * .9, 1.1 + c * .1, -6.2 + c * .5); tl.set(0, 1.5, 4); k = 1 - Math.exp(-dt * 5); }
     else if (c < 3.15) { tp.set(-3.4, .95, -6.4); tl.set(0, 2.5, 3.5); k = 1 - Math.exp(-dt * 8); }
@@ -514,7 +516,7 @@ function cam(dt) {
   } else if (cine) { const e = G.ev; k = 1 - Math.exp(-dt * 5); if (e.k == 'barrel') { if (e.t < 1.7) { tp.set(P.x + 3.0, 1.0, -7.4); tl.set(P.x - 1.2, 3.4, 4); } else { tp.set(P.x * .7, 2.9, 7.2); tl.set(P.x * .7, 2.0, -9); k = 1 - Math.exp(-dt * 8); if (!e.cut) { e.cut = 1; cp.set(P.x * .7 + 1.5, 1.6, 9.5); cl.copy(tl); hadVP = false; } } } else if (e.k == 'tsunami' || e.k == 'meg') { if (e.t < 1.75) { tp.set(P.x + 2.6, 1.5, -6.5); tl.set(P.x * .5, e.k == 'tsunami' ? 5.5 : 2.2, 8); } else { tp.set(P.x * .6, 5, 8.4); tl.set(P.x * .75, 1.4, -9); k = 1 - Math.exp(-dt * 9); } } else { tp.set(P.x + (e.k == 'pirates' ? 3 : 0), 3, 9.5); tl.set(0, e.k == 'kraken' ? 5 : 2.4, -24); } }
   else if (G.intro > 0 && G.s == 'run') { k = 1 - Math.exp(-dt * 6); tp.set(P.x * .6, 4.05, 7.0); tl.set(P.x, 1.5, -8); }
   else { const y = P.dead ? 0 : P.y; const fl = P.fly ? .95 : .62; tp.set(P.x * .82, 4.05 + y * fl + hunt.k * .75, 7.0 + (P.duck > 0 ? -.35 : 0) + hunt.k * 2.1 + (P.sp1 && P.air ? -.9 : 0)); tl.set(P.x * .90, 1.42 + y * (P.fly ? .9 : .55), -8); if (G.fx.rocket > 0) tp.z = 8.4; if (G.cave) tp.y = Math.min(tp.y, 5.6); if (tube_.k > .5 && !P.dead) { tp.set(P.x * .72 + Math.sin(G.t * .7) * .45, 3.0 + P.y * .5 + Math.sin(G.t * 1.1) * .25, 6.5 + Math.sin(G.t * .5) * .5); tl.set(P.x * .85 - .3, 1.9 + P.y * .45, -9); } else if (worldI == DEEP && !P.dead) { tp.y -= .55; tl.y += .25; } else if (cur.am > .2) { const q = waveH(P.x, 0, G.D, G.t) * .75; tp.y += q; tl.y += q * .8; } k = 1 - Math.exp(-dt * 11); }
-  if (G.s == 'run') recCam(tp, tl); if (P.dead) k = 1 - Math.exp(-dt * fallCam());
+  if (G.s == 'run') { recCam(tp, tl); const q = raceCam(tp, tl); if (q) k = 1 - Math.exp(-dt * q); } if (P.dead) k = 1 - Math.exp(-dt * fallCam());
   cp.lerp(tp, k); cl.lerp(tl, k); camera.position.copy(cp); if (P.dead) camera.position.y = Math.max(camera.position.y, waveH(cp.x, cp.z, G.D, G.t) + .45);
   if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 1.3); if (!calm) { camera.position.x += rnd(-1, 1) * G.shake * .3; camera.position.y += rnd(-1, 1) * G.shake * .3; } }
   camera.lookAt(cl); if (!cine && G.s == 'run') camera.rotateZ(P.roll * -.09 + (tube_.k > .5 && !calm ? .055 + Math.sin(G.t * .8) * .03 : 0));
