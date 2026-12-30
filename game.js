@@ -137,7 +137,8 @@ function startRun(at = 0, scene) {
 }
 
 // ---------- spawning ----------
-function obj(key, lane, d, x) { const m = take(key), f = DEF[key]; const o = { key, m, f, d, x: x !== undefined ? x : (lane - 1) * LANE, mv: key == 'shark' ? Math.min(.3, 6.3 / Math.max(21, G.sp)) : f.mv || 0, r: rnd(6.28) }; if (['rock', 'iceberg', 'lavarock', 'barrel', 'column'].includes(key)) m.rotation.y = o.r; G.objs.push(o); return o; }
+const COLR = 1.571; // the broken half lies behind the column, not in the next lane
+function obj(key, lane, d, x) { const m = take(key), f = DEF[key]; const o = { key, m, f, d, x: x !== undefined ? x : (lane - 1) * LANE, mv: key == 'shark' ? Math.min(.3, 6.3 / Math.max(21, G.sp)) : f.mv || 0, r: rnd(6.28) }; if (['rock', 'iceberg', 'lavarock', 'barrel'].includes(key)) m.rotation.y = o.r; if (key == 'column') m.rotation.y = COLR + Math.sin(o.r) * .22; G.objs.push(o); return o; }
 function line(l, d, n, y = .8, gap = 1.9) { for (let i = 0; i < n; i++) G.coins.push({ x: (l - 1) * LANE, y, d: d + i * gap }); }
 function arc(l, d, vy, y0 = 0) { const T = 2 * vy / 30, n = 7; for (let i = 0; i < n; i++) { const t = (i + .5) / n * T; G.coins.push({ x: (l - 1) * LANE, y: .9 + y0 + vy * t - 15 * t * t, d: d + (t - T / 2) * G.sp }); } }
 function power(l, d, y = 1) { const k = Math.random() < .05 ? 'chest' : pick(['magnet', 'x2', 'rocket', 'shield', 'star', 'boxy', 'boxy', 'gem', 'gem']); pickup(k, l, d, y); }
@@ -445,17 +446,20 @@ function update(rdt) {
     if (o.key == 'cave') { m.position.y = -.2; m.rotation.set(0, 0, 0); }
     if (P.dead) m.visible = z < .6 || z - f.hl > 10; // nothing stands between the camera and the surfer
     if (!run || P.dead || f.ramp || f.deco) continue;
-    const dz = Math.abs(z) < f.hl + .45 + (f.hl < .4 ? ds * .5 : 0), dx = Math.abs(P.x - o.x) < f.hw + .3;
+    // the whole way since the last picture counts, so nothing can be skipped on a slow phone or at high speed
+    const L = f.hl + .45, z0 = o.pz ?? z; o.pz = z; let dz = Math.abs(z) < L, hx = P.x, hy = P.y; if (!dz && z0 < 0 && z > 0) { const q = -z0 / (z - z0); dz = true; hx = mixn(P.px ?? P.x, P.x, q); hy = mixn(P.py ?? P.y, P.y, q); }
+    const dx = Math.abs(hx - o.x) < f.hw + .3;
     if (dz && !dx) o.side = 1;
     if (dz && dx) {
-      if (f.plat && P.y > f.plat - .5) continue;
-      if (P.y > f.top - .12) continue;
-      if (f.bot && P.y + ht < f.bot + .15) continue;
+      if (f.plat && hy > f.plat - .5) continue;
+      if (hy > f.top - .12) continue;
+      if (f.bot && hy + ht < f.bot + .15) continue;
       if (o.side && !safeNow() && !G.shield && G.grace <= 0 && z > -f.hl + .9 && P.from !== undefined) { stumble(); o.side = 0; o.bump = 1; continue; }
       if (o.bump && Math.abs((P.lane - 1) * LANE - o.x) > f.hw) continue;
       hurt(o);
     }
   }
+  P.px = P.x; P.py = P.y;
   // coins
   const mag = G.fx.magnet > 0 || G.fx.divine > 0 || G.fx.vortex > 0; let n = 0, nq = 0; eu.set(0, G.t * 4, 0); qt.setFromEuler(eu);
   for (let i = G.coins.length - 1; i >= 0; i--) {
@@ -525,12 +529,15 @@ function cam(dt) {
   else if (G.intro > 0 && G.s == 'run') { k = 1 - Math.exp(-dt * 6); tp.set(P.x * .6, 4.05, 7.0); tl.set(P.x, 1.5, -8); }
   else { const y = P.dead ? 0 : P.y; const fl = P.fly ? .95 : .62; tp.set(P.x * .82, 4.05 + y * fl + hunt.k * .75, 7.0 + (P.duck > 0 ? -.35 : 0) + hunt.k * 2.1 + (P.sp1 && P.air ? -.9 : 0)); tl.set(P.x * .90, 1.42 + y * (P.fly ? .9 : .55), -8); if (G.fx.rocket > 0) tp.z = 8.4; if (G.cave) tp.y = Math.min(tp.y, 5.6); if (tube_.k > .5 && !P.dead) { tp.set(P.x * .72 + Math.sin(G.t * .7) * .45, 3.0 + P.y * .5 + Math.sin(G.t * 1.1) * .25, 6.5 + Math.sin(G.t * .5) * .5); tl.set(P.x * .85 - .3, 1.9 + P.y * .45, -9); } else if (worldI == DEEP && !P.dead) { tp.y -= .55; tl.y += .25; } else if (cur.am > .2) { const q = waveH(P.x, 0, G.D, G.t) * .75; tp.y += q; tl.y += q * .8; } k = 1 - Math.exp(-dt * 11); }
   if (G.s == 'run') { recCam(tp, tl); const q = raceCam(tp, tl); if (q) k = 1 - Math.exp(-dt * q); } if (P.dead) k = 1 - Math.exp(-dt * fallCam());
-  cp.lerp(tp, k); cl.lerp(tl, k); camera.position.copy(cp); if (P.dead) camera.position.y = Math.max(camera.position.y, waveH(cp.x, cp.z, G.D, G.t) + .45);
+  cp.lerp(tp, k); cl.lerp(tl, k);
+  if (G.s == 'run' && !P.dead) for (const o of G.objs) { // the camera never flies through a ship, a rock wall or a column
+    const h = CAMH[o.key]; if (!h || o.dead || cp.y > h + .5) continue; const z = G.D - o.d, w = h > 8 ? o.f.hw + .75 : o.f.hw + .5; if (z - o.f.hl > cp.z + .6 || z + o.f.hl < cp.z - .8 - G.sp * .06) continue; const s = Math.sign(cp.x - o.x) || 1, q = w - Math.abs(cp.x - o.x); if (q > 0) { cp.x += s * q; cl.x += s * q * .5; } }
+  camera.position.copy(cp); if (P.dead) camera.position.y = Math.max(camera.position.y, waveH(cp.x, cp.z, G.D, G.t) + .45);
   if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 1.3); if (!calm) { camera.position.x += rnd(-1, 1) * G.shake * .3; camera.position.y += rnd(-1, 1) * G.shake * .3; } }
   camera.lookAt(cl); if (!cine && G.s == 'run') camera.rotateZ(P.roll * -.09 + (tube_.k > .5 && !calm ? .055 + Math.sin(G.t * .8) * .03 : 0));
   const f = baseFov + (P.dead ? -12 : G.s == 'run' ? Math.min(20, (G.sp - 20) * .52) : 0); camera.fov += (f - camera.fov) * k; camera.updateProjectionMatrix();
 }
-let baseFov = 64, beachK = 0;
+let baseFov = 64, beachK = 0; const CAMH = { yacht: 4.3, pylon: 3.7, column: 3.8, tentacle: 5.7, cargo: 8.6, pirate: 11.4, navsub: 5.8 };
 let seaGap = 0;
 if (document.documentElement.classList.contains('app')) { // the page may grow a moment after the start, without telling; if it never does, the picture alone is stretched over the missing strip
   let W = 0, H = 0, n = 0; const look = () => { const d = innerHeight > innerWidth && navigator.standalone && ++n > 4 ? screen.height - innerHeight : 0, gap = d > 8 && d < 110 ? d : 0; if (gap != seaGap || innerWidth != W || innerHeight != H) { W = innerWidth; H = innerHeight; seaGap = gap; document.documentElement.style.setProperty('--gap', gap + 'px'); if (window.ready) resize(); else W = 0; } }; setInterval(look, 400);
