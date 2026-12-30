@@ -356,7 +356,7 @@ function copyOf(P, k, S, n) { const l = P[k] || (P[k] = []); if (l.length < n) {
 const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js', 'geo-e.js', 'geo-p.js'];
 function prewarm() {
   const first = [], M = [], add = (P, k, S, i, now) => { const j = () => copyOf(P, k, S, i); if (now) first.push(j()); else { j.k = k; later.push(j); } };
-  for (const k of ['gem', 'boxy', 'ball', 'kraken', 'tentacle']) delete GEO['m_' + k]; // these are drawn in items.js now
+  for (const k of ['gem', 'boxy', 'ball', 'kraken', 'tentacle', 'shark']) delete GEO['m_' + k]; // these are drawn in items.js now
   for (const k in MODELS) if (typeof MODELS[k] == 'function' && k != 'coin' && k != '_c' && k != 'sharkM') for (let i = 0; i < (k == 'container' ? 4 : 1); i++) add(protoM, k, MODELS, i + 1, !(['cave', 'dolphin', 'whale'].includes(k) || WORLDS.slice(1).some(w => [...w.full, ...w.low, ...w.high, ...w.big].includes(k)) && !['full', 'low', 'high', 'big'].some(q => WORLDS[0][q].includes(k))));
   for (const w of WORLDS) for (const k of new Set(w.sc)) if (!M.includes(k)) { M.push(k); add(protoS, k, SCENERY, 1, w == WORLDS[0] || w == WORLDS[mapI()]); }
   const nx = WORLDS[mapI() + 1] || WORLDS[0], soon = new Set([...nx.sc, ...nx.full, ...nx.low, ...nx.high, ...nx.big]); later.sort((a, b) => soon.has(b.k) - soon.has(a.k)); // the map behind the first gate comes first

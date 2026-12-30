@@ -108,27 +108,18 @@ const P = { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, roll: 0, spin: 0, s
 
 let crMesh = { count: 0, instanceMatrix: {}, setMatrixAt() { } }, crateGot = () => { }, crateHud = () => "", crateEnd = () => "", crateRace = () => ""; // filled in by crate.js
 function clearAll() { for (const o of G.objs) give(o.m); for (const p of G.picks) give(p.m); G.objs = []; G.coins = []; G.picks = []; }
-function toMenu() { if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); } if (G.ev) endEvent(true); clearAll(); G.s = 'menu'; G.sp = 9; G.D = 0; resetScenery(); Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0 }); G.fx = {}; G.mv = -1; setWorld(mapI(), true); Snd.w = WORLDS[worldI]; Snd.hot = 0; dress(save.rider, save.board); }
+function toMenu() { if (G.cin >= 0) { G.cin = -1; UI.cin(false); } if (G.ev) endEvent(true); clearAll(); G.s = 'menu'; G.sp = 9; G.D = 0; resetScenery(); Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0 }); G.fx = {}; G.mv = -1; setWorld(mapI(), true); Snd.w = WORLDS[worldI]; Snd.hot = 0; dress(save.rider, save.board); }
 // the opening scene: a megalodon hunts the surfer, breaks the surface and just misses. Tap to skip.
 const CIN = 4.7;
-function startCin() { Object.assign(G, { cin: 0, D: -100, sp: 17, next: 1e9 }); resetScenery(); scNext = [-185, -172]; Snd.playing = false; Snd.play('horn'); G.meg = take('shark'); G.meg.scale.setScalar(4.6); G.meg.visible = false; cp.set(3.2, 1.1, -6.2); cl.set(0, 1.4, 3); UI.cin(true); }
+function startCin() { Object.assign(G, { cin: 0, D: -100, sp: 17, next: 1e9 }); resetScenery(); scNext = [-185, -172]; Snd.playing = false; Snd.play('horn'); cp.set(3.2, 1.1, -6.2); cl.set(0, 1.4, 3); UI.cin(true); }
 function endCin(skip) {
-  if (!(G.cin >= 0)) return; G.cin = -1; give(G.meg); G.meg = null; UI.cin(false); if (skip) { P.y = 0; P.vy = 0; P.air = false; P.spin = 0; }
+  if (!(G.cin >= 0)) return; G.cin = -1; UI.cin(false); if (skip) { P.y = 0; P.vy = 0; P.air = false; P.spin = 0; }
   const d = G.D; G.next = d + 150; if (!save.tut) line(1, d + 30, 6); G.sp = Math.max(G.sp, 25); useBoosts(); Snd.playing = true; UI.hud(true); if (!skip) UI.pop(L('Ik!', 'Go!')); hadVP = false;
 }
-function stepCin(dt) {
-  const c = G.cin += dt, m = G.meg, w = waveH(0, 12, G.D, G.t), E = (a, b) => sst(a, b, c); if (c > CIN) return endCin();
-  // fin cutting the water, then the lunge, then the fall back into the sea
-  const z = mixn(mixn(33, 15.5, E(.1, 1.6)), mixn(8.9, 26, E(3.05, 4.1)), E(1.6, 2.5)), y = w - 4.5 + 5.7 * Math.sin(Math.PI * Math.min(1, E(1.5, 2.6) * .5 + E(2.7, 3.7) * .5));
-  m.visible = true; m.position.set(Math.sin(c * 2.1) * .7 * (1 - E(1.4, 2)), y, z); m.rotation.set(.40 * E(1.55, 2.1) - 1.0 * E(2.85, 3.6), Math.PI + Math.sin(c * 5) * .05 + Math.sin(c * 19) * .07 * E(1.6, 1.9) * (1 - E(2.7, 3)), Math.sin(c * 2.6) * .06 + Math.sin(c * 15) * .13 * E(1.7, 2) * (1 - E(2.8, 3.1))); if (!G.cf && c > 3.55) { G.cf = 1; splash(0, 20, 7, 4); splash(2.5, 19, 5, 3); splash(-2.5, 19, 5, 3); ringWave(0, 20, 2.1); Snd.play('land'); G.shake = .55; }
-  if (c < 1.6) { if (Math.random() < dt * 70) for (const s of [-1, 1]) puff(m.position.x + s * .3, .3, z + 1, s * rnd(1, 4), rnd(1, 3), 3, 0xffffff, .45, .7); }
-  else if (c < 2.6) { if (Math.random() < dt * 60) burst(rnd(-3, 3), .2, z - 2, 4, [0xffffff, cur.shal.getHex()], 11, .75, 1.1); }
-  if (!G.cb && c > 1.6) { G.cb = 1; splash(0, 13, 5, 2.6); splash(1.5, 14, 4, 2); splash(-1.5, 14, 4, 2); ringWave(0, 14, 1.2); Snd.play('boom'); Snd.play('horn'); G.shake = .7; buzz([80, 40, 160]); }
-  if (G.cb == 1 && c > 2.95) { G.cb = 2; P.vy = 12.5; P.air = true; P.spin = 1; P.turns = 1; P.spr = 1.1; splash(0, 4, 4, 2.4); ringWave(0, 5, 1.1); Snd.play('smash'); Snd.play('jump'); G.shake = .6; burst(0, .4, 1.6, 40, [0xffffff, cur.shal.getHex()], 12, .7, 1.1); G.sp = 32; }
-}
+let stepCin = () => { }; // in mega.js
 function startRun(at = 0, scene) {
   if (wantTier() != TI) { G.s = 'menu'; resize(); } paceStart();
-  G.cvAt = 420 + rnd(160); G.cvE = 0; G.near = 0; P.trk = 0; P.sp1 = false; P.spin = 0; hadVP = false; if (G.cin >= 0) { G.cin = -1; give(G.meg); UI.cin(false); }
+  G.cvAt = 420 + rnd(160); G.cvE = 0; G.near = 0; P.trk = 0; P.sp1 = false; P.spin = 0; hadVP = false; if (G.cin >= 0) { G.cin = -1; UI.cin(false); }
   if (G.ev) endEvent(true); clearAll(); resetScenery(); dress(save.rider, save.board);
   Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, dd: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: MAP_FIRST, maps: 0, back: 0, wm: 1, wxT: 11, trk: 0, evn: 0, pc: 0, rk: null, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
   Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0, wantDuck: false }); if (petOn('shelly')) G.shield = true; if (petOn('solar')) G.second = true; pet.fire = 9;
@@ -215,7 +206,6 @@ function stepEvent(dt) {
     if (G.D < e.at - 12) return;
     e.phase = 'cine'; e.t = 0; Snd.play('horn'); Snd.hot = 1; buzz([60, 60, 120]); G.shake = .5; UI.banner(EVENTS[e.k][save.lang]);
     if (e.k == 'tsunami') { actor('tsunami', { back: 1 }).rotation.y = 0; for (const s of [-1, 1]) actor('tsunami', { side: s }); }
-    if (e.k == 'meg') actor('shark', { meg: 1 });
     if (e.k == 'pirates') for (const s of [-1, 1]) actor('pirate', { ship: s });
   }
   const c = e.phase == 'cine', k = c ? Math.min(1, e.t / 1.6) : e.phase == 'out' ? Math.max(0, 1 - e.t / 1.4) : 1, ez = 1 - Math.pow(1 - k, 3), t = G.t;
@@ -223,7 +213,6 @@ function stepEvent(dt) {
     const m = a.m;
     if (a.back) { m.rotation.y = Math.PI * 0; m.position.set(0, -24 + 23 * ez, 48 - 14 * ez); }
     if (a.side) { m.rotation.y = a.side * -Math.PI / 2; m.scale.set(1.2, .42, .42); m.position.set(a.side * 13, -11 + 10 * ez + Math.sin(t * 2) * .3, -30); m.visible = !c || e.t > 1.7; }
-    if (a.meg) { m.scale.setScalar(4.6); m.rotation.set(0, Math.PI, 0); m.position.set(Math.sin(t * 1.3) * 1.5, -5 + 5 * ez + (c ? Math.sin(Math.min(1, e.t / 2) * Math.PI) * 1.8 : 0), 17 - 3 * ez); m.rotation.x = c ? .25 * Math.sin(e.t * 2.2) : 0; m.visible = c || e.phase == 'out'; }
     if (a.ship) { m.rotation.set(0, 0, Math.sin(t * 1.4 + a.ship) * .05); m.position.set(a.ship * 9.5, waveH(9, -14, G.D, t), -13 - 70 * (1 - ez)); }
   }
   if (c && Math.random() < dt * 60) { const z = e.k == 'pirates' ? -rnd(8, 30) : rnd(9, 14); burst(rnd(-7, 7), 0, z, 3, [0xffffff, cur.shal.getHex()], 11, .8, 1); }
@@ -520,7 +509,7 @@ function cam(dt) {
     const c = G.cin; if (c < 1.55) { tp.set(3.2 - c * .9, 1.1 + c * .1, -6.2 + c * .5); tl.set(0, 1.5, 4); k = 1 - Math.exp(-dt * 5); }
     else if (c < 3.15) { tp.set(-3.4, .95, -6.4); tl.set(0, 2.5, 3.5); k = 1 - Math.exp(-dt * 8); }
     else { tp.set(P.x * .6, 4.9 + P.y * .5, 8.4); tl.set(P.x, 1.6 + P.y * .4, -8); k = 1 - Math.exp(-dt * 5.5); tl.z = mixn(-1, -8, sst(3.3, 4.4, c)); if (c < 3.9) { tp.x = -3.4 * (1 - sst(3.15, 3.9, c)); } }
-  } else if (cine) { const e = G.ev; k = 1 - Math.exp(-dt * 5); if (e.k == 'kraken') k = 1 - Math.exp(-dt * krCam(e, tp, tl)); else if (e.k == 'barrel') { if (e.t < 1.7) { tp.set(P.x + 3.0, 1.0, -7.4); tl.set(P.x - 1.2, 3.4, 4); } else { tp.set(P.x * .7, 2.9, 7.2); tl.set(P.x * .7, 2.0, -9); k = 1 - Math.exp(-dt * 8); if (!e.cut) { e.cut = 1; cp.set(P.x * .7 + 1.5, 1.6, 9.5); cl.copy(tl); hadVP = false; } } } else if (e.k == 'tsunami' || e.k == 'meg') { if (e.t < 1.75) { tp.set(P.x + 2.6, 1.5, -6.5); tl.set(P.x * .5, e.k == 'tsunami' ? 5.5 : 2.2, 8); } else { tp.set(P.x * .6, 5, 8.4); tl.set(P.x * .75, 1.4, -9); k = 1 - Math.exp(-dt * 9); } } else { tp.set(P.x + (e.k == 'pirates' ? 3 : 0), 3, 9.5); tl.set(0, 2.4, -24); } }
+  } else if (cine) { const e = G.ev; k = 1 - Math.exp(-dt * 5); if (e.k == 'kraken') k = 1 - Math.exp(-dt * krCam(e, tp, tl)); else if (e.k == 'meg') k = 1 - Math.exp(-dt * mgCam(e, tp, tl)); else if (e.k == 'barrel') { if (e.t < 1.7) { tp.set(P.x + 3.0, 1.0, -7.4); tl.set(P.x - 1.2, 3.4, 4); } else { tp.set(P.x * .7, 2.9, 7.2); tl.set(P.x * .7, 2.0, -9); k = 1 - Math.exp(-dt * 8); if (!e.cut) { e.cut = 1; cp.set(P.x * .7 + 1.5, 1.6, 9.5); cl.copy(tl); hadVP = false; } } } else if (e.k == 'tsunami' || e.k == 'meg') { if (e.t < 1.75) { tp.set(P.x + 2.6, 1.5, -6.5); tl.set(P.x * .5, e.k == 'tsunami' ? 5.5 : 2.2, 8); } else { tp.set(P.x * .6, 5, 8.4); tl.set(P.x * .75, 1.4, -9); k = 1 - Math.exp(-dt * 9); } } else { tp.set(P.x + (e.k == 'pirates' ? 3 : 0), 3, 9.5); tl.set(0, 2.4, -24); } }
   else if (G.intro > 0 && G.s == 'run') { k = 1 - Math.exp(-dt * 6); tp.set(P.x * .6, 4.05, 7.0); tl.set(P.x, 1.5, -8); }
   else { const y = P.dead ? 0 : P.y; const fl = P.fly ? .95 : .62; tp.set(P.x * .82, 4.05 + y * fl + hunt.k * .75, 7.0 + (P.duck > 0 ? -.35 : 0) + hunt.k * 2.1 + (P.sp1 && P.air ? -.9 : 0)); tl.set(P.x * .90, 1.42 + y * (P.fly ? .9 : .55), -8); if (G.fx.rocket > 0) tp.z = 8.4; if (G.cave) tp.y = Math.min(tp.y, 5.6); if (tube_.k > .5 && !P.dead) { tp.set(P.x * .72 + Math.sin(G.t * .7) * .45, 3.0 + P.y * .5 + Math.sin(G.t * 1.1) * .25, 6.5 + Math.sin(G.t * .5) * .5); tl.set(P.x * .85 - .3, 1.9 + P.y * .45, -9); } else if (worldI == DEEP && !P.dead) { tp.y -= .55; tl.y += .25; } else if (cur.am > .2) { const q = waveH(P.x, 0, G.D, G.t) * .75; tp.y += q; tl.y += q * .8; } k = 1 - Math.exp(-dt * 11); }
   if (G.s == 'run') { recCam(tp, tl); const q = raceCam(tp, tl); if (q) k = 1 - Math.exp(-dt * q); } if (P.dead) k = 1 - Math.exp(-dt * fallCam());
