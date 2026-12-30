@@ -9,8 +9,9 @@ KR.load = () => KR.p || (KR.p = addScript('kraken-geo.js').then(krMake).catch(()
 const krU = { uT: tentacleTime, uGo: { value: 1 }, uRg: { value: 0 }, uEy: { value: 0 }, uBr: { value: 0 }, uPu: { value: .3 }, uGz: { value: new THREE.Vector3(0, 0, 1) }, uLid: { value: 0 } };
 const KN = `float kh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float kn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(kh(i),kh(i+vec3(1,0,0)),f.x),mix(kh(i+vec3(0,1,0)),kh(i+vec3(1,1,0)),f.x),f.y),mix(mix(kh(i+vec3(0,0,1)),kh(i+vec3(1,0,1)),f.x),mix(kh(i+vec3(0,1,1)),kh(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
+const krFog = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor=min(fogFactor*.62,.13); gl_FragColor.rgb = mix(')); }; // it stays dark and near in the mist
 function krMat(arm) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .33, metalness: .10, envMapIntensity: .62, skinning: !!arm });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .40, metalness: .08, envMapIntensity: .40, skinning: !!arm });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, krU);
     s.vertexShader = 'attribute vec2 kg; varying vec3 vKp; varying vec2 vKg; uniform float uT,uBr;\n' + s.vertexShader.replace('#include <begin_vertex>', arm ? 'vec3 transformed=position; vKp=position; vKg=kg;' : `vec3 transformed=position; vKp=position; vKg=kg;
@@ -23,7 +24,7 @@ function krMat(arm) {
         vec3 kq=vKp*${arm ? '1.9' : '15.'}; kH=kn(kq)*.6+kn(kq*2.7)*.4; diffuseColor.rgb*=.62+.46*kH;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(kH-.5)*.34,.14,1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), kra1=cross(dy,normal), kra2=cross(normal,dx); float det=dot(dx,kra1), k=${arm ? '.055' : '.26'}*smoothstep(75.,25.,vViewPosition.z)+.02; vec3 g=sign(det)*(dFdx(kH)*kra1+dFdy(kH)*kra2); normal=normalize(abs(det)*normal-g*k*${arm ? '1.' : '1.'}); }`)
+        { vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), kra1=cross(dy,normal), kra2=cross(normal,dx); float det=dot(dx,kra1), k=${arm ? '.055' : '.26'}*smoothstep(170.,40.,vViewPosition.z)+.02; vec3 g=sign(det)*(dFdx(kH)*kra1+dFdy(kH)*kra2); normal=normalize(abs(det)*normal-g*k*${arm ? '1.' : '1.'}); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { float g=0., tr=0.; vec3 p=vKp;
         ${arm ? `float r=.98*pow(max(.02,1.-clamp(p.y/15.,0.,1.)*.93),.95), a=atan(abs(p.x),-p.z), i=floor((p.y-.54)/.72), s=r*(mod(i,2.)<.5?.23:.14), e=length(vec2((a-.95)*r,p.y-(.9+i*.72)));
@@ -34,7 +35,7 @@ function krMat(arm) {
             float v=abs(kn(p*3.4+3.)-.5)*2.; g=max(g,smoothstep(.055,.012,v)*smoothstep(.56,.8,p.y)*smoothstep(.10,.26,p.x)*.55); tr=p.y*5.; }`}
           float pu=.42+.58*pow(.5+.5*sin(tr*1.3-uT*(3.2+uRg*3.)),2.); vec3 gc=mix(vec3(.02,.95,.82),vec3(.55,.10,1.),uRg*(.35+.35*sin(uT*5.)*.5)); totalEmissiveRadiance+=gc*g*pu*uGo*1.55; diffuseColor.rgb*=1.-g*.5;
           float f=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.); totalEmissiveRadiance+=mix(vec3(.05,.20,.34),vec3(.30,.06,.42),uRg)*f*.75; }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor*=.62; gl_FragColor.rgb = mix(')); // it stays dark and near in the mist
+    krFog(s);
   };
   m.extensions = { derivatives: true }; return m;
 }
@@ -42,7 +43,7 @@ const krEyeM = () => { const m = new THREE.MeshStandardMaterial({ color: 0xfffff
   s.fragmentShader = 'varying vec3 vE; uniform vec3 uGz; uniform float uPu,uEy,uT,uRg;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     { vec3 g=normalize(uGz), rx=normalize(cross(vec3(0.,1.,0.),g)), ry=cross(g,rx); vec2 q=vec2(dot(vE,rx),dot(vE,ry)); float d=length(q), a=atan(q.y,q.x), iris=smoothstep(.80,.74,d)*step(0.,dot(vE,g));
       float st=.72+.28*sin(a*23.+sin(a*7.)*2.)*smoothstep(.1,.6,d); vec3 c=mix(vec3(1.,.86,.10),vec3(1.,.36,.0),smoothstep(.22,.74,d))*st; c=mix(c,vec3(1.,.16,.02),uRg*.45*smoothstep(.1,.7,d)); c*=1.-.65*smoothstep(.66,.79,d);
-      vec3 w=vec3(.42,.20,.04)*(1.-.4*smoothstep(.8,1.,d)); float pu=smoothstep(1.,.86,length(q/vec2(uPu*.42+.03,.56))); c=mix(w,c,iris); c=mix(c,vec3(.01,.0,.02),pu*iris); diffuseColor.rgb=c*.55; totalEmissiveRadiance+=c*(1.-pu*iris)*uEy; }`); }; return m; };
+      vec3 w=vec3(.42,.20,.04)*(1.-.4*smoothstep(.8,1.,d)); float pu=smoothstep(1.,.86,length(q/vec2(uPu*.42+.03,.56))); c=mix(w,c,iris); c=mix(c,vec3(.01,.0,.02),pu*iris); diffuseColor.rgb=c*.55; totalEmissiveRadiance+=c*(1.-pu*iris)*uEy; }`); krFog(s); }; return m; };
 
 // ---------- the model ----------
 const krBuf = (s, T) => { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return new T(u.buffer); };
@@ -56,7 +57,7 @@ function krGeo(D, skin) {
 const krR = u => .98 * Math.pow(1 - Math.min(1, u) * .93, .95); // how thick an arm is, from root to tip
 function krMake() {
   const B = KR.body = new THREE.Group(), bm = krMat(false), am = KR.am = krMat(true), G2 = krGeo(KR_DATA.b), GA = KR.ga = krGeo(KR_DATA.a, true); KR.gb = G2;
-  const b = KR.bm = new THREE.Mesh(G2[0], bm); b.castShadow = true; B.add(b); const horn = new THREE.MeshStandardMaterial({ color: lin(0x1c1016), roughness: .3, metalness: .25 }), lidM = new THREE.MeshStandardMaterial({ color: lin(0x3a1a72), roughness: .42 });
+  const b = KR.bm = new THREE.Mesh(G2[0], bm); b.castShadow = true; B.add(b); const horn = new THREE.MeshStandardMaterial({ color: lin(0x1c1016), roughness: .3, metalness: .25 }), lidM = new THREE.MeshStandardMaterial({ color: lin(0x3a1a72), roughness: .42 }); horn.onBeforeCompile = lidM.onBeforeCompile = krFog;
   KR.eyes = [-1, 1].map(s => { const e = new THREE.Group(), q = new THREE.Mesh(new THREE.SphereGeometry(.122, 28, 20), KR.em || (KR.em = krEyeM())), l = [0, 1].map(k => { const m = new THREE.Mesh(new THREE.SphereGeometry(.1275, 24, 10, 0, 6.2832, 0, Math.PI / 2), lidM); e.add(m); return m; }); e.add(q); e.position.set(s * .268, .272, .512); e.userData.l = l; e.userData.s = s; B.add(e);
     const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: KR.gt || (KR.gt = krGlowT()), color: lin(0xffb020), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); gl.position.set(0, 0, .16); gl.scale.setScalar(.9); e.add(gl); e.userData.g = gl; return e; });
   // the beak: two hooked halves deep in the mouth
@@ -222,7 +223,7 @@ function krStep(dt) {
   if (e.phase == 'wait') { if (G.D < Math.max(e.at, (G.cvE || 0) + 8) - 12) return; e.phase = 'cine'; e.t = 0; krStart(e); Snd.play('krumble'); Snd.playing = false; buzz([40, 80, 60, 80, 90]); }
   const c = e.phase == 'cine', E = (a, b) => krEase(a, b, e.t), ds = G.D - (KR.pD ?? G.D); KR.pD = G.D; if (ds < 0 || ds > 20) return;
   // how far away it swims: far enough that its arms can come up between it and the surfer at any speed
-  const Zw = c && e.t < 4 ? 40 : Math.min(150, Math.max(58, G.sp * 1.86 + 4)); KR.Z += (Zw - KR.Z) * Math.min(1, dt * 1.6); KR.S = Math.min(21, 10 * Math.pow(KR.Z / 40, .70));
+  const Zw = c && e.t < 4 ? 40 : Math.min(150, Math.max(58, G.sp * 1.86 + 4)); KR.Z += (Zw - KR.Z) * Math.min(1, dt * 1.6); KR.S = Math.min(24, 10 * Math.pow(KR.Z / 40, .78));
   let rise = 1; if (c) rise = E(1.75, 3.3); if (e.phase == 'out') rise = 1 - E(.5, 2.3);
   // islands keep clear of it
   for (const s of scen) { const need = KR.S * 1.35 + 3 + s.r * .92, z = G.D - s.d; if (Math.abs(s.x) < need && z < -20) s.x += Math.sign(s.x) * Math.min(need - Math.abs(s.x), z < -165 ? 99 : dt * 16); }
