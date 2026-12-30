@@ -142,18 +142,18 @@ function row() {
   const evk = G.ev && G.ev.phase == 'run' ? G.ev.k : '';
   if (!evk && G.cin < 0 && d > (G.cvAt ?? 420) && (d + 95 < G.wAt || d > G.wAt + 220)) { obj('cave', 1, d + 30, 0); G.cvE = d + 58; G.cvAt = d + 700 + rnd(500); }
   if (evk == 'barrel') { line(fr, d - 6, 9); if (r < .75) obj(low(), pick(rest), d + 2); if (r < .2 + h * .4) { obj('barrel', fr, d + G.sp * .55); arc(fr, d + G.sp * .55, 11.4); G.next += G.sp * .5; } G.next += gap(); return; }
-  if (evk == 'tsunami') { if (r < .4) { obj('ramp', fr, d); arc(fr, d + 2.4 + 14 / 30 * G.sp, 14, 1.6); line(rest[0], d, 6); G.next += gap() + G.sp * .7; } else { line(rest[0], d - 4, 8); obj(low(), fr, d); arc(fr, d, 11.4); if (r > .7) obj(low(), rest[1], d + 1); G.next += gap(); } return; }
+  if (evk == 'tsunami') { if (r < .4) { obj('wramp', fr, d); arc(fr, d + 3.1 + 14 / 30 * G.sp, 14, 1.6); line(rest[0], d, 6); G.next += gap() + G.sp * .7; } else { line(rest[0], d - 4, 8); obj(low(), fr, d); arc(fr, d, 11.4); if (r > .7) obj(low(), rest[1], d + 1); G.next += gap(); } return; }
   // jump, then duck straight after (or the other way round)
-  if (h > .3 && Math.random() < .10 + .12 * h) { const g2 = G.sp * (1.08 - .1 * h) + 3, w = Math.random() < .5; if (w) { if (dp) for (let l = 0; l < 3; l++) obj('coral', l, d); else obj('wave', 1, d, 0); arc(fr, d, 11.4); obj(pick(W.high), 1, d + g2, 0); } else { obj(pick(W.high), 1, d, 0); for (let l = 0; l < 3; l++) obj(low(), l, d + g2 + 1); arc(fr, d + g2 + 1, 11.4); } G.cnt++; G.next += g2 + 5 + gap(); return; }
+  if (h > .3 && Math.random() < .10 + .12 * h) { const g2 = G.sp * (1.08 - .1 * h) + 3, w = Math.random() < .5; if (w) { if (dp) for (let l = 0; l < 3; l++) obj('coral', l, d); else obj('surge', 1, d, 0); arc(fr, d, 11.4); obj(pick(W.high), 1, d + g2, 0); } else { obj(pick(W.high), 1, d, 0); for (let l = 0; l < 3; l++) obj(low(), l, d + g2 + 1); arc(fr, d + g2 + 1, 11.4); } G.cnt++; G.next += g2 + 5 + gap(); return; }
   if (r < .22) { obj(full(), pick(rest), d); line(fr, d - 6, 7); if (Math.random() < .5) obj(low(), pick(rest), d + 9), len = 12; }
   else if (r < .42 && h > .03) { for (const l of rest) obj(full(), l, d + (l == rest[1] ? 1.5 : 0)); line(fr, d - 6, 8); }
   else if (r < .54) { for (const l of rest) obj(Math.random() < .5 + h * .45 ? full() : low(), l, d); obj(low(), fr, d); arc(fr, d, 11.4); }
   else if (r < .66) { obj(pick(W.high), 1, d, 0); line(fr, d - 3, 5, .55); }
-  else if (r < .73) { if (dp) for (let l = 0; l < 3; l++) obj('coral', l, d); else obj('wave', 1, d, 0); arc(fr, d, 11.4); }
+  else if (r < .73) { if (dp) { for (let l = 0; l < 3; l++) obj('coral', l, d); arc(fr, d, 11.4); } else if (Math.random() < .3) { obj('surge', 1, d, 0); arc(fr, d, 11.4); } else { obj('wave', 1, d, 0); arc(fr, d + 4.2 + 14 / 30 * G.sp, 14, 1.6); len = G.sp * .75 + 4; } }
   else if (r < .84) { // container train with ramp
     const l = pick(rest), n = 1 + (Math.random() * (1 + h * 2) | 0); obj('ramp', l, d); for (let i = 0; i < n; i++) obj('container', l, d + 9.5 + i * 8.6); line(l, d + 7, n * 4, 2.4, 2.1); const o = rest.find(x => x != l); obj(full(), o, d + 12); if (h > .3) obj(low(), fr, d + 14); len = 12 + n * 8.6;
   } else if (r < .93 && h > .02 && !(d < (G.cvE || 0))) { const s = fr == 0 ? 1 : fr == 2 ? -1 : 0, k = pick(W.big); if (s) { obj(k, 1, d + DEF[k].hl, s * LANE / 2); line(fr, d - 2, k == 'cargo' ? 12 : 8); len = DEF[k].hl * 2 + 2; } else { obj(full(), 0, d); obj(full(), 2, d); line(1, d - 6, 8); } }
-  else { obj('ramp', fr, d); arc(fr, d + 2.4 + 14 / 30 * G.sp, 14, 1.6); for (const l of rest) obj(full(), l, d + 3); len = G.sp * .9; }
+  else { obj(dp ? 'ramp' : 'wramp', fr, d); arc(fr, d + (dp ? 2.4 : 3.1) + 14 / 30 * G.sp, 14, 1.6); for (const l of rest) obj(full(), l, d + 3); len = G.sp * .9; }
   if (++G.cnt % 6 == 0) power(fr, d + len + G.sp * .45, 1);
   G.next += len + gap();
 }
@@ -390,7 +390,7 @@ function update(rdt) {
     const tx = (P.lane - 1) * LANE; P.x += (tx - P.x) * (1 - Math.exp(-rdt * (13 + G.sp * .12)));
     // ground: containers and ramps
     let gr = 0, onR = false;
-    for (const o of G.objs) { if (o.dead || !(o.f.plat || o.f.ramp)) continue; const z = G.D - o.d; if (Math.abs(P.x - o.x) > 1.05 || Math.abs(z) > o.f.hl) continue; if (o.f.plat) { if (P.y > o.f.plat - .5) gr = Math.max(gr, o.f.plat); } else { gr = Math.max(gr, (z + o.f.hl) / (2 * o.f.hl) * 1.75); onR = true; } }
+    for (const o of G.objs) { if (o.dead || !(o.f.plat || o.f.ramp)) continue; const z = G.D - o.d; if (Math.abs(P.x - o.x) > (o.f.w == 3 ? 6 : 1.05) || Math.abs(z) > o.f.hl) continue; if (o.f.plat) { if (P.y > o.f.plat - .5) gr = Math.max(gr, o.f.plat); } else { gr = Math.max(gr, o.f.cv ? wvG(o, z) : (z + o.f.hl) / (2 * o.f.hl) * 1.75); onR = true; } }
     if (P.onR && !onR && !P.air && !(G.fx.rocket > 0)) { P.vy = 14; P.air = true; P.spin = 1; P.turns = P.tn = 1; P.spr = .98; P.trk = 0; P.sp1 = true; Snd.play('jump'); splash(P.x, 1.6, 1.3); if (!save.tk) { save.tk = 1; UI.pop(L('Rrëshqit lart: 720°!', 'Swipe up: 720°!')); } }
     P.onR = onR && !P.air;
     if (G.fx.rocket > 0 || G.fx.hover > 0) { const ty = G.fx.rocket > 0 ? 5.6 : 4; P.y += (ty - P.y) * (1 - Math.exp(-rdt * 5)); P.vy = 0; P.air = false; P.fly = true; }

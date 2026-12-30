@@ -102,7 +102,7 @@ function mgHit(ds) {
 // ---------- the attacks: q is the time left until it reaches the surfer ----------
 const mgT = { fin: [1.35, .55], bite: [1.85, .95], front: [.95, .62], breach: [.95, .85], leap: [2.0, -.18], over: [.95, .70] }; // busy from .. until
 const mgQ = a => (a.d - G.D) / Math.max(16, G.sp);
-function mgAdd(k, d, o) { const e = G.ev, a = Object.assign({ k, d, t: 0, n: e.n }, o); a.ls = k == 'bite' || k == 'front' || k == 'breach' ? (a.s < 0 ? [0, 1] : [1, 2]) : k == 'fin' ? [a.l] : []; a.x = a.ls.length == 2 ? a.s * LANE / 2 : a.ls.length ? (a.l - 1) * LANE : 0; a.strip = MG.strips.find(s => !s.userData.u); if (a.strip) a.strip.userData.u = a; e.att.push(a); if (k == 'leap') a.o = obj('wave', 1, d); return a; }
+function mgAdd(k, d, o) { const e = G.ev, a = Object.assign({ k, d, t: 0, n: e.n }, o); a.ls = k == 'bite' || k == 'front' || k == 'breach' ? (a.s < 0 ? [0, 1] : [1, 2]) : k == 'fin' ? [a.l] : []; a.x = a.ls.length == 2 ? a.s * LANE / 2 : a.ls.length ? (a.l - 1) * LANE : 0; a.strip = MG.strips.find(s => !s.userData.u); if (a.strip) a.strip.userData.u = a; e.att.push(a); if (k == 'leap') a.o = obj('surge', 1, d); return a; }
 function mgFree(a) { if (a.strip) { a.strip.visible = false; a.strip.userData.u = null; a.strip = null; } }
 function mgPlan(e) {
   const sp = Math.max(16, G.sp), rg = e.rs, L = [0, 1, 2], n = e.n++, near = f => Math.abs(f - e.fr) < 2; let k = ['bite', 'leap', 'front', 'over', 'fin', 'breach'][n] || pick(rg ? ['bite', 'bite', 'front', 'breach', 'over', 'leap', 'fin'] : ['bite', 'front', 'breach', 'over', 'leap', 'fin']); if (k == e.lk) k = k == 'bite' ? 'over' : 'bite'; e.lk = k;
