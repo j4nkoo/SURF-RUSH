@@ -96,7 +96,7 @@ const marks = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometr
 
 noRef.push(trail, blob, shieldM, ...marks);
 const DEF = {
-  yacht: { hw: .95, hl: 4.3, top: 9 }, speedboat: { hw: .85, hl: 2.5, top: 9, mv: .35 }, rock: { hw: .9, hl: 1, top: 9 }, iceberg: { hw: .9, hl: 1, top: 9 }, lavarock: { hw: .9, hl: 1, top: 9 }, pylon: { hw: .8, hl: .8, top: 9 }, column: { hw: .85, hl: .9, top: 9 }, tentacle: { hw: .75, hl: .7, top: 9 },
+  yacht: { hw: .95, hl: 4.3, top: 9 }, speedboat: { hw: .85, hl: 2.5, top: 9, mv: .35 }, rock: { hw: .9, hl: 1, top: 9 }, iceberg: { hw: .9, hl: 1, top: 9 }, lavarock: { hw: .9, hl: 1, top: 9 }, pylon: { hw: .8, hl: .8, top: 9 }, column: { hw: .85, hl: .9, top: 9 }, 
   cargo: { hw: 1.95, hl: 11.5, top: 12, w: 2 }, pirate: { hw: 1.85, hl: 6.3, top: 12, w: 2 },
   barrel: { hw: .75, hl: .6, top: .85 }, jetski: { hw: .45, hl: 1, top: 1.1, mv: .4 }, shark: { hw: .5, hl: 1.2, top: 1, mv: .3 }, wave: { hw: 5, hl: .6, top: 1.05, w: 3 },
   bridge: { hw: 5, hl: .8, top: 3.2, bot: 1.45, w: 3 }, net: { hw: 5, hl: .15, top: 3.1, bot: 1.3, w: 3 }, gate: { hw: 5, hl: .12, top: 3, bot: 1.35, w: 3 },
@@ -151,7 +151,6 @@ function row() {
   const evk = G.ev && G.ev.phase == 'run' ? G.ev.k : '';
   if (!evk && G.cin < 0 && d > (G.cvAt ?? 420) && (d + 95 < G.wAt || d > G.wAt + 220)) { obj('cave', 1, d + 30, 0); G.cvE = d + 58; G.cvAt = d + 700 + rnd(500); }
   if (evk == 'barrel') { line(fr, d - 6, 9); if (r < .75) obj(low(), pick(rest), d + 2); if (r < .2 + h * .4) { obj('barrel', fr, d + G.sp * .55); arc(fr, d + G.sp * .55, 11.4); G.next += G.sp * .5; } G.next += gap(); return; }
-  if (evk == 'kraken') { obj('tentacle', rest[0], d); if (Math.random() < .3 + h * .5) obj('tentacle', rest[1], d + 2); line(fr, d - 6, 7); G.next += gap() * .95; return; }
   if (evk == 'tsunami') { if (r < .4) { obj('ramp', fr, d); arc(fr, d + 2.4 + 14 / 30 * G.sp, 14, 1.6); line(rest[0], d, 6); G.next += gap() + G.sp * .7; } else { line(rest[0], d - 4, 8); obj(low(), fr, d); arc(fr, d, 11.4); if (r > .7) obj(low(), rest[1], d + 1); G.next += gap(); } return; }
   // jump, then duck straight after (or the other way round)
   if (h > .3 && Math.random() < .10 + .12 * h) { const g2 = G.sp * (1.08 - .1 * h) + 3, w = Math.random() < .5; if (w) { if (dp) for (let l = 0; l < 3; l++) obj('coral', l, d); else obj('wave', 1, d, 0); arc(fr, d, 11.4); obj(pick(W.high), 1, d + g2, 0); } else { obj(pick(W.high), 1, d, 0); for (let l = 0; l < 3; l++) obj(low(), l, d + g2 + 1); arc(fr, d + g2 + 1, 11.4); } G.cnt++; G.next += g2 + 5 + gap(); return; }
@@ -217,7 +216,6 @@ function stepEvent(dt) {
     e.phase = 'cine'; e.t = 0; Snd.play('horn'); Snd.hot = 1; buzz([60, 60, 120]); G.shake = .5; UI.banner(EVENTS[e.k][save.lang]);
     if (e.k == 'tsunami') { actor('tsunami', { back: 1 }).rotation.y = 0; for (const s of [-1, 1]) actor('tsunami', { side: s }); }
     if (e.k == 'meg') actor('shark', { meg: 1 });
-    if (e.k == 'kraken') { actor('kraken', { head: 1 }); for (let i = 0; i < 6; i++) actor('tentacle', { tent: i }); }
     if (e.k == 'pirates') for (const s of [-1, 1]) actor('pirate', { ship: s });
   }
   const c = e.phase == 'cine', k = c ? Math.min(1, e.t / 1.6) : e.phase == 'out' ? Math.max(0, 1 - e.t / 1.4) : 1, ez = 1 - Math.pow(1 - k, 3), t = G.t;
@@ -226,12 +224,10 @@ function stepEvent(dt) {
     if (a.back) { m.rotation.y = Math.PI * 0; m.position.set(0, -24 + 23 * ez, 48 - 14 * ez); }
     if (a.side) { m.rotation.y = a.side * -Math.PI / 2; m.scale.set(1.2, .42, .42); m.position.set(a.side * 13, -11 + 10 * ez + Math.sin(t * 2) * .3, -30); m.visible = !c || e.t > 1.7; }
     if (a.meg) { m.scale.setScalar(4.6); m.rotation.set(0, Math.PI, 0); m.position.set(Math.sin(t * 1.3) * 1.5, -5 + 5 * ez + (c ? Math.sin(Math.min(1, e.t / 2) * Math.PI) * 1.8 : 0), 17 - 3 * ez); m.rotation.x = c ? .25 * Math.sin(e.t * 2.2) : 0; m.visible = c || e.phase == 'out'; }
-    if (a.head) { m.scale.setScalar(1); m.position.set(0, -14 + 13 * ez + Math.sin(t * 1.5) * .4, -62); }
-    if (a.tent !== undefined) { const s = a.tent % 2 ? 1 : -1; m.scale.setScalar(1.7); m.position.set(s * (8.5 + a.tent * .5), -11 + 10.5 * ez, -8 - a.tent * 6); m.rotation.set(Math.sin(t * 1.3 + a.tent) * .16, s * .5, s * Math.sin(t * 1.6 + a.tent * 2) * .16); }
     if (a.ship) { m.rotation.set(0, 0, Math.sin(t * 1.4 + a.ship) * .05); m.position.set(a.ship * 9.5, waveH(9, -14, G.D, t), -13 - 70 * (1 - ez)); }
   }
-  if (c && Math.random() < dt * 60) { const z = e.k == 'kraken' || e.k == 'pirates' ? -rnd(8, 30) : rnd(9, 14); burst(rnd(-7, 7), 0, z, 3, [0xffffff, cur.shal.getHex()], 11, .8, 1); }
-  if (c && e.t > 2.5) { e.phase = 'run'; e.t = 0; G.next = breather(2.6); G.safe = P.lane; if (e.k == 'kraken' || e.k == 'tsunami') line(P.lane, G.D + 30, 8); }
+  if (c && Math.random() < dt * 60) { const z = e.k == 'pirates' ? -rnd(8, 30) : rnd(9, 14); burst(rnd(-7, 7), 0, z, 3, [0xffffff, cur.shal.getHex()], 11, .8, 1); }
+  if (c && e.t > 2.5) { e.phase = 'run'; e.t = 0; G.next = breather(2.6); G.safe = P.lane; if (e.k == 'tsunami') line(P.lane, G.D + 30, 8); }
   if (e.phase == 'run') {
     if (e.k == 'meg' || e.k == 'pirates') {
       e.n -= dt; if (G.coins.length < 25) { line(pick([0, 1, 2]), G.D + 70, 9); }
@@ -418,7 +414,7 @@ function update(rdt) {
     if (P.duck > 0 && P.duck < .12) for (const o of G.objs) if (o.f.bot && !o.dead) { const z = G.D - o.d; if (z < o.f.hl + .9 && z > -G.sp * .3 - o.f.hl) { P.duck = .12; break; } } // stay down until the bridge has passed
     // spawn
     if (!G.ev && G.D > G.evAt - 120 && G.wAt - G.D > 260 && worldI != DEEP) startEvent(pick(Object.keys(EVENTS).filter(k => k != G.lastEv)));
-    const hold = G.ev && (G.ev.phase != 'run' || G.ev.k == 'meg' || G.ev.k == 'pirates' || G.ev.t + (G.next - G.D) / G.sp > 12); // nothing is placed that you would meet after the event is over
+    const hold = G.ev && (G.ev.phase != 'run' || G.ev.k == 'meg' || G.ev.k == 'pirates' || G.ev.k == 'kraken' || G.ev.t + (G.next - G.D) / G.sp > 12); // nothing is placed that you would meet after the event is over
     if (!hold && G.cin < 0) while (G.next < G.D + 165 && !(G.ev && G.ev.t + (G.next - G.D) / G.sp > 12)) if (G.on) raceRow(row); else row();
   } else if (P.dead) P.vy = 0;
   else if (G.s == 'menu') { P.x = 0; P.y = 0; }
@@ -439,8 +435,7 @@ function update(rdt) {
     if (o.cut != null && z < -G.sp * .36) { const h2 = o.key == 'shark' ? .6 : Math.min(3, G.D / 1500), k = o.cut - o.x; o.x += Math.sign(k) * Math.min(Math.abs(k), dt * (3 + h2)); m.rotation.y = Math.sign(k) * Math.min(.5, Math.abs(k)); if (Math.abs(k) > .05 && Math.random() < dt * 40) puff(o.x - Math.sign(k) * .5, .4, z, -Math.sign(k) * rnd(2, 4), rnd(2, 4), 0, 0xffffff, .5, .5); } else if (o.cut != null) m.rotation.y *= .85;
     const w = waveH(o.x, z, G.D, G.t), fr = z < -60 || o.key == 'shark'; if (o.far !== fr) lod(m, o.far = fr);
     m.position.set(o.x, w, z);
-    if (o.key == 'tentacle') m.position.y = -7 + 7 * Math.min(1, Math.max(0, (z + 85) / 38));
-    else if (o.key == 'shark') { m.position.y = w - .15 + Math.sin(G.t * 4 + o.r) * .18; m.rotation.x = Math.cos(G.t * 4 + o.r) * .12; }
+    if (o.key == 'shark') { m.position.y = w - .15 + Math.sin(G.t * 4 + o.r) * .18; m.rotation.x = Math.cos(G.t * 4 + o.r) * .12; }
     else if (!f.ramp && !f.bot) { m.rotation.x = Math.sin(G.t * 1.3 + o.r) * .035; m.rotation.z = Math.sin(G.t * 1.1 + o.r) * .045; }
     if (f.mv && z > -70 && Math.random() < dt * 14) puff(o.x + rnd(-.5, .5), .3, z - f.hl, rnd(-1.5, 1.5), rnd(2, 4), -2, 0xffffff, .4, .5);
     if (o.key == 'cave') { m.position.y = -.2; m.rotation.set(0, 0, 0); }
@@ -525,7 +520,7 @@ function cam(dt) {
     const c = G.cin; if (c < 1.55) { tp.set(3.2 - c * .9, 1.1 + c * .1, -6.2 + c * .5); tl.set(0, 1.5, 4); k = 1 - Math.exp(-dt * 5); }
     else if (c < 3.15) { tp.set(-3.4, .95, -6.4); tl.set(0, 2.5, 3.5); k = 1 - Math.exp(-dt * 8); }
     else { tp.set(P.x * .6, 4.9 + P.y * .5, 8.4); tl.set(P.x, 1.6 + P.y * .4, -8); k = 1 - Math.exp(-dt * 5.5); tl.z = mixn(-1, -8, sst(3.3, 4.4, c)); if (c < 3.9) { tp.x = -3.4 * (1 - sst(3.15, 3.9, c)); } }
-  } else if (cine) { const e = G.ev; k = 1 - Math.exp(-dt * 5); if (e.k == 'barrel') { if (e.t < 1.7) { tp.set(P.x + 3.0, 1.0, -7.4); tl.set(P.x - 1.2, 3.4, 4); } else { tp.set(P.x * .7, 2.9, 7.2); tl.set(P.x * .7, 2.0, -9); k = 1 - Math.exp(-dt * 8); if (!e.cut) { e.cut = 1; cp.set(P.x * .7 + 1.5, 1.6, 9.5); cl.copy(tl); hadVP = false; } } } else if (e.k == 'tsunami' || e.k == 'meg') { if (e.t < 1.75) { tp.set(P.x + 2.6, 1.5, -6.5); tl.set(P.x * .5, e.k == 'tsunami' ? 5.5 : 2.2, 8); } else { tp.set(P.x * .6, 5, 8.4); tl.set(P.x * .75, 1.4, -9); k = 1 - Math.exp(-dt * 9); } } else { tp.set(P.x + (e.k == 'pirates' ? 3 : 0), 3, 9.5); tl.set(0, e.k == 'kraken' ? 5 : 2.4, -24); } }
+  } else if (cine) { const e = G.ev; k = 1 - Math.exp(-dt * 5); if (e.k == 'kraken') k = 1 - Math.exp(-dt * krCam(e, tp, tl)); else if (e.k == 'barrel') { if (e.t < 1.7) { tp.set(P.x + 3.0, 1.0, -7.4); tl.set(P.x - 1.2, 3.4, 4); } else { tp.set(P.x * .7, 2.9, 7.2); tl.set(P.x * .7, 2.0, -9); k = 1 - Math.exp(-dt * 8); if (!e.cut) { e.cut = 1; cp.set(P.x * .7 + 1.5, 1.6, 9.5); cl.copy(tl); hadVP = false; } } } else if (e.k == 'tsunami' || e.k == 'meg') { if (e.t < 1.75) { tp.set(P.x + 2.6, 1.5, -6.5); tl.set(P.x * .5, e.k == 'tsunami' ? 5.5 : 2.2, 8); } else { tp.set(P.x * .6, 5, 8.4); tl.set(P.x * .75, 1.4, -9); k = 1 - Math.exp(-dt * 9); } } else { tp.set(P.x + (e.k == 'pirates' ? 3 : 0), 3, 9.5); tl.set(0, 2.4, -24); } }
   else if (G.intro > 0 && G.s == 'run') { k = 1 - Math.exp(-dt * 6); tp.set(P.x * .6, 4.05, 7.0); tl.set(P.x, 1.5, -8); }
   else { const y = P.dead ? 0 : P.y; const fl = P.fly ? .95 : .62; tp.set(P.x * .82, 4.05 + y * fl + hunt.k * .75, 7.0 + (P.duck > 0 ? -.35 : 0) + hunt.k * 2.1 + (P.sp1 && P.air ? -.9 : 0)); tl.set(P.x * .90, 1.42 + y * (P.fly ? .9 : .55), -8); if (G.fx.rocket > 0) tp.z = 8.4; if (G.cave) tp.y = Math.min(tp.y, 5.6); if (tube_.k > .5 && !P.dead) { tp.set(P.x * .72 + Math.sin(G.t * .7) * .45, 3.0 + P.y * .5 + Math.sin(G.t * 1.1) * .25, 6.5 + Math.sin(G.t * .5) * .5); tl.set(P.x * .85 - .3, 1.9 + P.y * .45, -9); } else if (worldI == DEEP && !P.dead) { tp.y -= .55; tl.y += .25; } else if (cur.am > .2) { const q = waveH(P.x, 0, G.D, G.t) * .75; tp.y += q; tl.y += q * .8; } k = 1 - Math.exp(-dt * 11); }
   if (G.s == 'run') { recCam(tp, tl); const q = raceCam(tp, tl); if (q) k = 1 - Math.exp(-dt * q); } if (P.dead) k = 1 - Math.exp(-dt * fallCam());
@@ -537,7 +532,7 @@ function cam(dt) {
   camera.lookAt(cl); if (!cine && G.s == 'run') camera.rotateZ(P.roll * -.09 + (tube_.k > .5 && !calm ? .055 + Math.sin(G.t * .8) * .03 : 0));
   const f = baseFov + (P.dead ? -12 : G.s == 'run' ? Math.min(20, (G.sp - 20) * .52) : 0); camera.fov += (f - camera.fov) * k; camera.updateProjectionMatrix();
 }
-let baseFov = 64, beachK = 0; const CAMH = { yacht: 4.3, pylon: 3.7, column: 3.8, tentacle: 5.7, cargo: 8.6, pirate: 11.4, navsub: 5.8 };
+let baseFov = 64, beachK = 0; const CAMH = { yacht: 4.3, pylon: 3.7, column: 3.8, cargo: 8.6, pirate: 11.4, navsub: 5.8 };
 let seaGap = 0;
 if (document.documentElement.classList.contains('app')) { // the page may grow a moment after the start, without telling; if it never does, the picture alone is stretched over the missing strip
   let W = 0, H = 0, n = 0; const look = () => { const d = innerHeight > innerWidth && navigator.standalone && ++n > 4 ? screen.height - innerHeight : 0, gap = d > 8 && d < 110 ? d : 0; if (gap != seaGap || innerWidth != W || innerHeight != H) { W = innerWidth; H = innerHeight; seaGap = gap; document.documentElement.style.setProperty('--gap', gap + 'px'); if (window.ready) resize(); else W = 0; } }; setInterval(look, 400);
