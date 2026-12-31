@@ -370,7 +370,7 @@ function pose(dt) {
 
 // ---------- main update ----------
 function update(rdt) {
-  let dt = rdt; G.t += dt; const run = G.s == 'run'; if (G.s == 'intro') dt = stepIntro(rdt);
+  let dt = rdt; G.t += dt; const run = G.s == 'run';
   if (G.fx.slow > 0 && !P.dead) dt *= .55; if (run && G.cin > 1.95 && G.cin < 2.85) dt *= .5; if (P.spin > 0) P.spin = Math.max(0, P.spin - dt * (P.spr || 1.1)); seaU.dt = dt; { const M = MODELS.sharkM; if (M) M.userData.U.value += dt * (hunt.k > .3 || G.cin > 1.4 ? 15 : 8); }  // slow motion as the jaws open
   if (run) {
     if (P.dead) { P.dead += rdt; G.sp *= Math.exp(-rdt * 3); if (P.dead > FALL) { G.s = 'over'; paceEnd(); UI.over(); } }
@@ -499,7 +499,6 @@ function cam(dt) {
   let k = 1 - Math.exp(-dt * 7); { const mn = G.s == 'menu' || G.s == 'intro', tz = mn ? 0 : -15; if (sunL.mn !== mn) { sunL.mn = mn; const s = sunL.shadow, c = s.camera; [c.left, c.right, c.top, c.bottom] = mn ? [-5, 5, 6, -5] : [-19, 19, 34, -30]; c.updateProjectionMatrix(); s.normalBias = mn ? .022 : .055; s.bias = mn ? -.0012 : -.0011; } sunL.target.position.set(0, 0, tz); sunL.position.set(26, 44, tz + (mn ? -32 : 15)); }
   const cine = G.ev && (G.ev.phase == 'cine' || G.ev.phase == 'win') && G.s == 'run';
   boardPivot.scale.setScalar(1); rider.g.visible = true;
-  if (G.s == 'intro') return introCam(dt);
   if (G.s == 'menu') {
     k = 1 - Math.exp(-dt * 5); const pan = G.view != 'home';
     if (plusCam(dt, tp, tl)) { }
