@@ -26,8 +26,8 @@ function stepIntro(rdt) {
   if (c > 4.95 && ITR.cut < 1) { ITR.cut = 1; P.vy = 11; P.air = true; P.turns = P.tn = 1; P.spin = 1; P.spr = .92; P.trk = 0; splash(0, .3, 2.2); Snd.play('jump'); }
   if (P.air) { dt *= .62; P.vy -= 18 * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.air = false; P.squash = .24; splash(0, .3, 2.6, 1.4); } }
   if (c > 5.0) { // the hunter comes up behind
-    if (!ITR.sh) { ITR.sh = take('shark'); ITR.sh.scale.setScalar(3.4); splash(0, 11, 5, 2.6); splash(2, 11, 4, 2); splash(-2, 11, 4, 2); ringWave(0, 11, 1.4); G.shake = .5; Snd.play('boom'); }
-    const k = Math.min(1, (c - 5) / 1.9), e = sst(0, 1, k); ITR.sh.position.set(Math.sin(c * 3) * .2, -4.6 + 6.0 * Math.sin(Math.min(1, k * 1.15) * 1.571), mixn(13, 4.6, e)); ITR.sh.rotation.set(.46 * (1 - e) - .10, Math.PI + Math.sin(c * 17) * .05, Math.sin(c * 14) * .09); if (Math.random() < rdt * 40) splash(rnd(-2.4, 2.4), mixn(12, 4, e), 2, 1);
+    if (!ITR.sh) { ITR.sh = take('shark'); ITR.sh.scale.setScalar(4.3); splash(0, 11, 5, 2.6); splash(2, 11, 4, 2); splash(-2, 11, 4, 2); ringWave(0, 11, 1.4); G.shake = .5; Snd.play('boom'); }
+    const k = Math.min(1, (c - 5) / 1.9), e = sst(0, 1, k); ITR.sh.position.set(Math.sin(c * 3) * .2, -5.4 + 7.0 * Math.sin(Math.min(1, k * 1.15) * 1.571), mixn(15, 8.6, e)); ITR.sh.rotation.set(.46 * (1 - e) - .10, Math.PI + Math.sin(c * 17) * .05, Math.sin(c * 14) * .09); if (Math.random() < rdt * 40) splash(rnd(-2.4, 2.4), mixn(13, 7, e), 2, 1);
   }
   q('.fl').style.opacity = Math.max(0, (c - 6.72) / .38).toFixed(2); return dt;
 }

@@ -84,6 +84,7 @@ function ldBirds(dt, D) {
 // ---------- tunnels: a sculpted gateway, a long inside made of pieces, and daylight at the end ----------
 const TN = { list: [], SL: 16, N: 6, in: 0, was: false }; // s: where it begins, id: whose stone it is, n: pieces, gate: leads to the next map
 const tnK = id => LD.k['tn_' + id], tnGate = () => TN.list.find(t => t.gate), tnReady = () => !!tnK(nextMap().id) && !!LD.k[nextMap().id];
+const tnOver = (back, ahead) => TN.list.some(t => G.D + ahead > t.s - 1 && G.D - back < t.s + t.n * TN.SL + 3); // is there rock overhead, from so far behind to so far ahead
 const tnCap = () => G.s == 'run' && !G.ev && tnReady() && G.wAt - G.D < VIEW + 60 && !(tnGate() && tnGate().done) ? G.wAt - 5 : 1e9;
 function tnStep(D) {
   const run = G.s == 'run' || G.s == 'over'; if (!run) { TN.list.length = 0; TN.in = 0; tnSun.visible = false; return; }
