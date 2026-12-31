@@ -1,7 +1,5 @@
-# Wave Rascals
+# Wave Rascals has moved
 
-A 3D surfing game, created by j4nkoo.
+Play: https://j4nkoo.github.io/wave-rascals/
 
-**Play: https://j4nkoo.github.io/SURF-RUSH/**
-
-Install on iPhone: open the link in Safari, tap •••, then Share, then "Add to Home Screen".
+The game now lives in https://github.com/j4nkoo/wave-rascals. This page only forwards the old link.

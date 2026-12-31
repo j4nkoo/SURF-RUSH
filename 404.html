@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wave Rascals has moved</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#1f8fe8,#0a5f96);color:#fff;font:700 18px/1.5 system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}a{display:inline-block;margin-top:14px;padding:14px 26px;border-radius:18px;background:#ffd23f;color:#0b2f4e;text-decoration:none}</style>
+<script>
+// keep room and friend links working
+var to = '/wave-rascals/' + location.search + location.hash;
+(async function () { try { for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname == '/SURF-RUSH/') await r.unregister(); } catch (e) { } location.replace(to); })();
+</script></head><body><main><p>Wave Rascals has a new address.</p><a href="/wave-rascals/">Play</a></main></body></html>
