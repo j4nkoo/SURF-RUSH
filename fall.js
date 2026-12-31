@@ -19,7 +19,7 @@ function fallEnd() { if (boardPivot.parent === scene) { hero.add(boardPivot); bo
 const fallSkip = () => { if (G.s == 'run' && P.dead > .75) P.dead = Math.max(P.dead, FALL); };
 // how far through the air: quick off the board, slow at the top, quick again into the water
 const fallU = T => { const s = Math.max(0, Math.min(1, (T - F_FLY) / (F_IN - F_FLY))); return s + .62 * Math.sin(6.2832 * s) / 6.2832; };
-const _fc = new THREE.Vector3(0, .82, 0), _fv = new THREE.Vector3();
+let fallW = 0; const _fc = new THREE.Vector3(0, .82, 0), _fv = new THREE.Vector3();
 function stepFall(dt) {
   const T = P.dead, t = G.t, S = fall.side, foam = cur.foam.getHex(), shal = cur.shal.getHex(), u = fallU(T), w = waveH(P.x, 0, G.D, t);
   if (T < F_IN) { // through the air
@@ -48,7 +48,7 @@ function stepFall(dt) {
   if (T > F_UP + .28 && T < F_UP + .85 && Math.random() < dt * 90) { const a = rnd(6.28); puff(_fv.x + Math.cos(a) * .3, _fv.y + rnd(.1, .4), _fv.z + Math.sin(a) * .3, Math.cos(a) * rnd(2, 4.5), rnd(.5, 2.4), Math.sin(a) * 3, pick([0xffffff, foam]), rnd(.10, .22), .6, 9, 0); } // shakes the water off
   if (T > F_UP + .95 && T < F_UP + 1.32) { if (at(5, F_UP + .95)) Snd.play('spit'); for (let i = 0; i < 3; i++) if (Math.random() < dt * 70) puff(_fv.x - S * .16, _fv.y - .03, _fv.z + .34, -S * rnd(1.7, 2.0), rnd(1.7, 2.1), .7, i ? 0xffffff : 0xc9f6ff, rnd(.05, .10), .7, 8.5, 3); } // and spits a little fountain
   // props
-  const st = fall.star, on = T > F_UP + .32; st.visible = on; if (on) { const k = Math.min(1, (T - F_UP - .32) * 4), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); st.children.forEach((c, i) => { const a = t * 3.1 + i * 1.2566; c.position.set(_fv.x + Math.cos(a) * .47, _fv.y + .50 + Math.sin(a * 2 + i) * .035 + Math.sin(a) * .05, _fv.z + Math.sin(a) * .40); c.rotation.set(0, t * 2.6 + i, Math.sin(t * 4 + i) * .3); c.scale.setScalar(Math.max(.01, e)); }); if (Math.random() < dt * 9) { const c = pick(st.children).position; puff(c.x, c.y, c.z, 0, .25, 0, 0xffe680, .13, .5, 0, 3); } }
+  const st = fall.star, on = T > F_UP + .32; st.visible = on; if (on) { const k = Math.min(1, (T - F_UP - .32) * 4), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); const hy = (rider.Q.cm ? rider.Q.cm.top * rider.inner.scale.y : .4) + .13; st.children.forEach((c, i) => { const a = t * 3.1 + i * 1.2566; c.position.set(_fv.x + Math.cos(a) * .44, _fv.y + hy + Math.sin(a * 2 + i) * .035 + Math.sin(a) * .05, _fv.z + Math.sin(a) * .40); c.rotation.set(0, t * 2.6 + i, Math.sin(t * 4 + i) * .3); c.scale.setScalar(Math.max(.01, e)); }); if (Math.random() < dt * 9) { const c = pick(st.children).position; puff(c.x, c.y, c.z, 0, .25, 0, 0xffe680, .13, .5, 0, 3); } }
   const pw = fall.pow, pq = T / .24; pw.visible = pq < 1; if (pw.visible) { pw.position.set(fall.x, w + fall.y0 + .95, .7); pw.quaternion.copy(camera.quaternion); pw.rotateZ(S * .2 + pq * .25); pw.scale.setScalar(.30 + .55 * (1 - Math.pow(1 - Math.min(1, pq * 1.7), 3)) - (pq > .7 ? (pq - .7) * 2.5 : 0)); }
 }
 // water on the glass, sliding down
@@ -67,8 +67,8 @@ function fallPose(t) {
   return o;
 }
 function fallCam() { // low and close, so the face is seen
-  const T = P.dead, S = fall.side; if (T < F_FLY) return 9;
+  const T = P.dead, S = fall.side; if (T < F_FLY) return 9; fallW = waveH(P.x, 1, G.D, G.t); // the camera rides the same swell
   if (T < F_IN) { tp.set(fall.x - S * .9, 2.5 + P.y * .22, 6.3); tl.set(P.x, 1.0 + P.y * .72, .2); return 6.5; }
-  if (G.s == 'over') { tp.set(P.x - S * .35, 1.35, 4.9); tl.set(P.x, -.72, .5); return 3.2; }
-  tp.set(P.x - S * .55, 1.05, 4.15); tl.set(P.x - S * .16, .62, .9); return T < F_UP ? 5 : 4.2;
+  if (G.s == 'over') { tp.set(P.x - S * .35, 1.35 + fallW, 4.9); tl.set(P.x, -.72 + fallW, .5); return 3.2; }
+  tp.set(P.x - S * .55, 1.10 + fallW, 4.15); tl.set(P.x - S * .16, .58 + fallW, .9); return T < F_UP ? 5 : 4.2;
 }
