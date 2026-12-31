@@ -59,13 +59,15 @@ function ldAdd(D) {
   }
 }
 // in a run what is behind you is gone; in the intro, the menus and the opening shot the camera looks back, so it stays until it is far away
+// the land belongs to the ride: in the intro and the menus there is only sea and sky. The Maps page shows it, because there you choose the place
+const ldOn = () => G.s == 'run' || G.s == 'pause' || G.s == 'over' || G.s == 'menu' && G.view == 'maps';
 function ldDraw(D) { LD.D = D; const back = G.s == 'run' && !(G.cin >= 0) && !cutRef ? 0 : 75; for (const L of [LD.near, LD.big]) { let j = 0; for (let i = 0; i < L.length; i++) { const q = L[i]; if (D - q.d <= (q.a.big ? 30 : 20) + back) L[j++] = q; } L.length = j; } ldFree(); }
 const ldFr = new THREE.Frustum(), ldVP = new THREE.Matrix4(), ldSp = new THREE.Sphere();
 const ldSees = (x, y, z, r) => { ldSp.center.set(x, y, z); for (let i = 0; i < 4; i++) { const p = ldFr.planes[i]; if (Math.abs(p.normal.y) < .5 && p.distanceToPoint(ldSp.center) < -r) return false; } return true; }; // left and right only: the mirror in the water looks from below
 window.ldFill = mirror => { // right before the picture is drawn, with the camera where it really is: near pieces first, so they hide the far ones
   const D = LD.D; if (D === undefined) return; ldFr.setFromProjectionMatrix(ldVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const id in LD.k) for (const k in LD.k[id].all) for (const m of LD.k[id].all[k].L) m.n = 0;
   const lodZ = TQ.lod * .62; LD.u.uBp.value = TI < 2 ? 0 : 1;
-  for (const L of [LD.near, LD.big]) for (let i = 0; i < L.length; i++) { const q = L[i], z = D - q.d;
+  if (ldOn()) for (const L of [LD.near, LD.big]) for (let i = 0; i < L.length; i++) { const q = L[i], z = D - q.d;
     if (mirror && z < -118) continue; const m = q.a.L[Math.abs(z) > (q.a.big ? lodZ * 1.75 : lodZ) || TI < 1 || mirror ? 1 : 0], x = q.sd * (q.x + LD.open * (q.a.big ? 7 : 16)); if (m.n >= m.instanceMatrix.count && (LD.full = (LD.full || 0) + 1) || !ldSees(x, 0, z, q.a.R * q.sc + 5)) continue;
     ldQ.setFromAxisAngle(ldY, (q.sd > 0 ? 0 : Math.PI) + q.r); ldM4.compose(ldP.set(x, q.y - (q.a.big ? 0 : LD.open * 3) - Math.max(0, z - 74) * .55, z), ldQ, ldS.setScalar(q.sc)); m.setMatrixAt(m.n++, ldM4); }
   tnDraw(D, mirror);
@@ -122,9 +124,9 @@ function tnDraw(D, mirror) {
     const w = WORLDS[worldI], run = G.s == 'run', dt = Math.min(.1, Math.max(0, t - pT)); pT = t; if (!LD.load[w.id]) ldLoad(w.id).then(() => { if (WORLDS[worldI].id == w.id && LD.k[w.id] && !LD.near.length) { for (const s of scen) { scene.remove(s.o); scPool[s.k].push(s.o); } scen.length = 0; ldStart(G.D - 40); } });
     if (LD.id != w.id) { LD.id = w.id; const h = LDX[w.id].hz, U = ldHz.material.uniforms; U.uS.value = h[0]; U.uH.value = h[1]; U.uC.value.set(h[2]); }
     const ev = run && G.ev && (G.ev.phase != 'wait' || G.ev.at - D < 60); LD.open += ((ev || tube_.k > .05 ? 1 : 0) - LD.open) * Math.min(1, dt * 1.6); if (LD.open < .002) LD.open = 0;
-    tnStep(D); ss(D, t); ldDraw(D); ldBirds(dt, D); ldHz.visible = w.id != 'deep' && TI > 0 && !(tube_.k > .5); ldHz.position.set(camera.position.x * .9, 37 - 33, camera.position.z - 172); ldHz.material.uniforms.uP.value = D * .00022 + worldI * 3.1; ldHz.material.uniforms.uK.value = 1 - .8 * wxT.fog;
+    tnStep(D); ss(D, t); const see = ldOn(); for (const s of scen) if (s.o.visible != see) s.o.visible = see; ldDraw(D); ldBirds(dt, D); ldHz.visible = see && w.id != 'deep' && TI > 0 && !(tube_.k > .5); ldHz.position.set(camera.position.x * .9, 37 - 33, camera.position.z - 172); ldHz.material.uniforms.uP.value = D * .00022 + worldI * 3.1; ldHz.material.uniforms.uK.value = 1 - .8 * wxT.fog;
   };
-  seaU.uBk = { value: 0 }; stepShores = function (o, D) { sh(o, D); const k = ldHas() && WORLDS[worldI].id != 'deep' ? 1 - LD.open : 0; seaU.uBk.value += (k - seaU.uBk.value) * .04; };
+  seaU.uBk = { value: 0 }; stepShores = function (o, D) { sh(o, D); const on = ldOn(); if (!on) for (const v of seaU.uIsl.value) v.set(0, 999, 1, 0); const k = on && ldHas() && WORLDS[worldI].id != 'deep' ? 1 - LD.open : 0; seaU.uBk.value += (k - seaU.uBk.value) * .04; };
 }
 
 function tnTravel(g) { // in the dark of the tunnel the sea behind it becomes the next one: no flash, no jump
