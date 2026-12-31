@@ -61,9 +61,9 @@ const orbit = (par, mk, n, R, y, sp, tilt = 0) => { const g = new THREE.Group(),
 let pearlM = null; const pearl = s => { pearlM = pearlM || new THREE.MeshPhysicalMaterial({ color: 0xfff2f0, roughness: .12, clearcoat: 1, metalness: .15, emissive: 0xffc8d8, emissiveIntensity: .18 }); const m = new THREE.Mesh(sph(s, 18, 14), pearlM); m.castShadow = true; return m; };
 const bpMesh = (k, n, tx, o) => proMesh(n ? BPG.d[k][n] : BPG.d[k], tx, o);
 // ---------- what anyone can wear
-function gear(r, L) { // L: { c: flag, a: aura } - put on or taken off without touching the skin
+function gear(r, L) { // L: { a: aura } - put on or taken off without touching the skin
   const k = JSON.stringify([L.c, L.a]); if (r.gk === k) return; if (!BPG.ready()) return; r.fx = r.fx || []; r.gk = k; for (const g of r.gg || []) g.parent && g.parent.remove(g); r.gg = []; r.fxC = null;
-  if (L.c && FLAGS[L.c]) { const g = FLAGS[L.c](r), R = r.Q.cm; g.position.set(.04, .02, R ? h3At(R.ch.R[R.ch.N >> 1], 0, R.A) + .03 : .22); r.J.chest.add(g); r.gg.push(g); g.userData.y = g.position.y; r.gC = g; } else r.gC = null; if (L.a && AURA[L.a]) r.gg.push(aura(r.inner, L.a));
+  r.gC = null; if (L.a && AURA[L.a]) r.gg.push(aura(r.inner, L.a));
 }
 // the older surfers have no moving extras of their own, so theirs are stepped here
 function gearTick(r, dt) { const t = G.t; for (const f of r.fx || (r.fx = [])) f(t, dt, r === rider); if (r.fxC) r.fxC(t); if (r.gC) r.gC.position.y = r.gC.userData.y + Math.sin(t * 2.1) * .018; }
