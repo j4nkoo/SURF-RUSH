@@ -35,10 +35,10 @@ const BP = {
   },
   left() { const s = Math.max(0, seasonEnd() - Date.now()) / 1000 | 0; if (!s) return 'Season over'; const d = s / 86400 | 0, h = s / 3600 % 24 | 0, m = s / 60 % 60 | 0; return d ? `${d}d ${h}h ${m}m` : `${h}h ${m}m ${s % 60}s`; },
   open(mode = 'pass', c) { this.mode = mode; this.on = true; this.was = null; $('menu').hidden = true; $('sheet').hidden = true; this.el.hidden = false; G.view = 'bp'; whenItems(() => { }); mapShow(DEEP); while (GP.length && !this.gp) { this.gp = 1; (async () => { while (GP.length) await addScript(GP.shift()).catch(() => { }); })(); } this.pick(c || this.sel || bpGet('skin', 'ember'), true); this.draw(true); },
-  close() { this.on = false; this.el.hidden = true; G.pv = null; G.pvs = 0; if (rider) rider.act = null; throneO.k = 0; if (spirit.m) spirit.m.visible = false; dress(save.rider, save.board); trailCol(); mapShow(mapI()); G.view = 'home'; UI.menu(); },
+  close() { this.on = false; this.el.hidden = true; G.pv = null; G.pvs = 0; if (rider) rider.act = null; throneO.k = 0; dress(save.rider, save.board); trailCol(); mapShow(mapI()); G.view = 'home'; UI.menu(); },
   // what is on the stage
   pick(c, quiet) {
-    const o = this.sel; this.sel = c; if (!quiet) Snd.play('click'); const v = G.pv, keep = v && v.k == c.k && c.k == 'skin'; G.pv = { k: c.k, id: c.id, o: c.id, ry: c.k == 'trail' ? 2.6 : c.k == 'board' ? .4 : .25, rx: 0, vy: 0, zoom: 1, idle: 0, eq: Object.assign({}, bpLook()), an: 'idle', t: G.t }; const e = G.pv.eq; delete e.trail; G.selT = G.t; G.cheer = -9; G.pvs = 0; if (rider) { rider.act = null; rider.tip = 0; } throneO.k = 0; trail.visible = false;
+    const o = this.sel; this.sel = c; if (!quiet) Snd.play('click'); const v = G.pv, keep = v && v.k == c.k && c.k == 'skin'; G.pv = { k: c.k, id: c.id, o: c.id, ry: c.k == 'trail' ? 2.72 : c.k == 'board' ? .4 : .25, rx: 0, vy: 0, zoom: 1, idle: 0, eq: Object.assign({}, bpLook()), an: 'idle', t: G.t }; const e = G.pv.eq; delete e.trail; G.selT = G.t; G.cheer = -9; G.pvs = 0; if (rider) { rider.act = null; rider.tip = 0; } throneO.k = 0; trail.visible = false;
     if (c.k == 'aura') e[c.k] = c.id; if (c.k == 'trail' || c.k == 'aura') G.pvs = c.k == 'trail' ? 1 : 0; if (c.k == 'pet') petReady(c.id); dress(c.k == 'skin' ? c.id : save.rider, c.k == 'board' ? c.id : save.board); trailCol();
     if (c.k == 'emote' || c.k == 'vic') G.pv.act = c.id; if (!quiet) { ring_(20, [new THREE.Color(RC[c.r] || '#fff').getHex(), 0xffffff], .4, 4, 5); splash(0, 0, .9); }
   },
@@ -50,7 +50,7 @@ const BP = {
   cam(tp, tl) {
     const v = G.pv, [a, b] = this.box(), tn = Math.tan(camera.fov * Math.PI / 360), k = v.k; let H = 2.75, cy = 1.32; hero.rotation.set(0, 0, 0);
     if (k == 'board') { rider.g.visible = false; boardPivot.rotation.set(1.25, Math.PI + v.ry, 0, 'YXZ'); boardPivot.position.set(0, 1.35, 0); boardPivot.scale.setScalar(1); H = 3.1; cy = 1.3; } else if (k == 'pet') { rider.g.visible = false; boardPivot.scale.setScalar(.001); H = 1.9; cy = .98; } else hero.rotation.y = v.ry;
-    if (k == 'skin') { H = v.id == 'luna' ? 3.3 : 3.0; cy = v.id == 'luna' ? 1.55 : 1.4; } if (k == 'trail') { H = 3.0; cy = 1.0; } if (v.act == 'throne') { H = 4.4; cy = 1.6; } if (k == 'jump' || k == 'splash') { H = 3.8; cy = 1.5; } if (['ava', 'ban', 'brd', 'title', 'ent', 'fin'].includes(k)) { H = 3.2; cy = 1.25; }
+    if (k == 'skin') { H = v.id == 'luna' ? 3.3 : 3.0; cy = v.id == 'luna' ? 1.55 : 1.4; } if (k == 'aura') { H = 3.8; cy = 1.66; } if (v.act == 'throne') { H = 4.4; cy = 1.6; } if (k == 'jump' || k == 'splash') { H = 3.8; cy = 1.5; } if (['ava', 'ban', 'brd', 'title', 'ent', 'fin'].includes(k)) { H = 3.2; cy = 1.25; }
     H /= v.zoom; const f = Math.max(.12, b - a), W = innerWidth / (innerHeight + seaGap), d = Math.max(H / (2 * tn * f * .98), H * .62 / (2 * tn * W)), nd = 1 - (a + b), off = nd * tn * d, cz = cy + (v.zoom > 1.2 && k == 'skin' ? (v.zoom - 1.2) * .45 : 0); tp.set(0, cz - off + Math.sin(v.rx) * d * .6 + .15, -d * Math.cos(v.rx * .6)); tl.set(0, cz - off, 0); return true;
   },
   // ----- screens

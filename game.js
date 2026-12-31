@@ -482,7 +482,7 @@ function update(rdt) {
   // trail
   trD += ds; while (trD > .25) { trD -= .25; trX.unshift(low ? P.x : 99); trX.pop(); }
   for (let i = 0; i < TR; i++) { const z = .7 + i * .36, x = trX[Math.min(399, Math.round(z / .25))], ok = x < 50 && G.s != 'over', wd = ok ? (.34 + i * .062) * Math.min(1, (TR - i) / 12) : 0, xx = ok ? x : P.x, y = waveH(xx, z, G.D, G.t) + .07; trP.set([xx - wd, y, z, xx + wd, y, z], i * 6); }
-  trG.attributes.position.needsUpdate = true; trail.visible = !P.dead && worldI != DEEP;
+  trG.attributes.position.needsUpdate = true; trail.visible = !P.dead && worldI != DEEP && !(typeof FXW != 'undefined' && FXW.on());
 
   stepPts(dt); stepWeather(dt, G.sp, G.t); stepScenery(G.D, G.t); stepShores(G.objs, G.D); cam(rdt); storm(rdt, run);
   postU.uLn.value = run && !P.dead && !calm && G.cin < 0 ? Math.max(sst(30, 62, G.sp) * .8, G.fx.rocket > 0 ? 1 : 0) * (G.cave ? .5 : 1) : 0; postU.uTm.value = G.t;
