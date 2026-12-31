@@ -23,9 +23,20 @@ const AC = {
       this.ask(co, c.n);
     } catch (e) { this.err = 'net'; } finally { this.busy = false; }
   },
-  async push(n) { const d = this.pack(); this.dirty = false; try { await this.fb.put(n + 1, d); this.last = Date.now(); this.setMeta({ uid: this.u.uid, n: n + 1, d: this.dirty ? 1 : 0, s: this.sig(JSON.parse(d)) }); } catch (e) { this.dirty = true; const m = this.meta(); if (m.uid == this.u.uid) this.setMeta(Object.assign(m, { d: 1 })); throw e; } },
+  async push(n) { const d = this.pack(); this.dirty = false; try { await this.fb.put(n + 1, d); this.last = Date.now(); this.setMeta({ uid: this.u.uid, n: n + 1, d: this.dirty ? 1 : 0, s: this.sig(JSON.parse(d)) }); } catch (e) { this.dirty = true; const m = this.meta(); if (m.uid == this.u.uid) this.setMeta(Object.assign(m, { d: 1 })); throw e; } this.board().catch(() => { }); },
   async up() { if (!this.u || !this.dirty || this.busy || this.hold) return; this.busy = true; let bad = null; try { await this.push(this.meta().n || 0); this.err = ''; } catch (e) { bad = e; } this.busy = false; if (bad) { if (/permission/.test(bad.code || '')) return this.sync(); this.err = 'net'; } }, // a newer progress from another phone is noticed here
   mark() { if (this.hold) return; if (this.on() && this.meta().uid && !this.dirty) { this.dirty = true; const m = this.meta(); if (!m.d) this.setMeta(Object.assign(m, { d: 1 })); } if (this.u && !this.tm) this.tm = setTimeout(() => { this.tm = 0; this.up(); }, Math.max(4000, this.last + 120000 - Date.now())); },
+  // ---------- world rankings: one row per account, and only its owner can write it ----------
+  LB: 'wr-lb', lbm() { try { return JSON.parse(localStorage.getItem(this.LB)) || {}; } catch (e) { return {}; } }, lbs(o) { try { localStorage.setItem(this.LB, JSON.stringify(o)); } catch (e) { } },
+  row() { const o = save.on || {}, d = Math.min(300000, Math.round(bestD())) || 0, g = num(o.g, 1e5); return { n: cleanN(save.nm), c: /^[A-Z]{2}$/.test(save.cc) ? save.cc : '', s: num(save.best, 20000 + d * 30), d, p: num(save.rp, 1e5), r: g ? Math.max(100, num(o.r, Math.min(4000, 1000 + 36 * g))) : 0, w: Math.min(g, num(o.w, 1e5)), g }; },
+  async board() { if (!this.u || this.hold || this.meta().uid != this.u.uid) return; const o = this.row(); if (!o.n || !o.s && !o.g) return; const k = JSON.stringify(o), m = this.lbm(); if (m.b == k && m.u == this.u.uid || Date.now() - (this.bt || 0) < 25000) return; this.bt = Date.now(); await this.fb.show(o); this.lbs(Object.assign(this.lbm(), { b: k, u: this.u.uid })); },
+  // the best 50, asked for at most every 15 minutes; the own row is always fresh
+  async ranks(k) {
+    await this.load(); this.board().catch(() => { }); const m = this.lbm(), c = save.lbc && save.lbc.v == 2 ? save.lbc : { v: 2 }, now = Math.floor(Date.now() / 1000); let L = c[k];
+    if (!Array.isArray(L) || !(Math.abs(now - (m['t' + k] || 0)) < 900)) { L = (await this.fb.top(k, 50)).map(q => { const id = this.u && q.id == this.u.uid ? save.uid : 'f' + String(q.id).slice(0, 11), t = now - 60; return k == 'r' ? [id, q.n, q.c, q.r, q.w, q.g, t] : [id, q.n, q.c, q.s, q.d, q.p, t]; }); this.lbs(Object.assign(this.lbm(), { ['t' + k]: now })); }
+    if (this.u) { const o = this.row(); L = L.filter(q => q[0] != save.uid); if (o.n && (k == 'r' ? o.g : o.s)) L.push(k == 'r' ? [save.uid, o.n, o.c, o.r, o.w, o.g, now] : [save.uid, o.n, o.c, o.s, o.d, o.p, now]); }
+    L = lbMerge(k, L).slice(0, 50); save.lbc = Object.assign(c, { [k]: L }); store(); return L;
+  },
   // ---------- windows ----------
   ask(o, n) {
     this.hold = { o, n }; const lv = s => { let l = 1; while (120 * l * l <= (s.xp || 0)) l++; return l; }, card = (t, s, k) => `<button class="acs" data-a="ac-pick" data-v="${k}"><b>${t}</b><span>Level ${lv(s)}</span><span>${IC.coin(18)} ${fmt(s.coins)}</span><span>${IC.gem(18)} ${fmt(s.gems)}</span><span>Best ${fmt(s.best || 0)}</span></button>`;
@@ -57,6 +68,9 @@ const AC = {
     if (a == 'ac-kill') return run(async () => { const p = $('acP') ? $('acP').value : ''; if ($('acP') && !p) return this.say('Write your password'); this.say('One moment'); try { await this.fb.again(p); await this.fb.kill(); this.u = null; this.setMeta(null); this.dirty = false; $('box').hidden = true; UI.toast('Account deleted', 'You can keep playing on this phone'); UI.menu(); } catch (e) { this.say(this.why(e)); } });
   }
 };
+{ const old = lbSync, rp = rankPanel, ld = ON.lead, join = t => `<p class="sub" style="text-align:center">${t}</p>`; lbSync = k => AC.on() ? AC.ranks(k) : old(k); if (AC.on() && save.lbc && save.lbc.v != 2) delete save.lbc;
+  rankPanel = function (ui) { const h = rp(ui); return AC.on() && !AC.u && (ui.sub == 'nat' || ui.sub == 'world') ? h + join('Sign in to put your own score on this list.') + '<button class="b w" data-a="ac">Sign in</button>' : h; };
+  ON.lead = function () { const h = ld.call(this); return AC.on() && !AC.u && (this.lt || 'r') == 'r' ? h.replace('Everyone starts at 1000.', 'Everyone starts at 1000. Sign in from the main menu to be on this list.') : h; }; }
 { const st = store; window.store = store = function () { st(); AC.mark(); };
   const act = UI.act, menu = UI.menu, draw = UI.draw; UI.act = function (a, v) { if (String(a).startsWith('ac')  && (a == 'ac' || a[2] == '-')) return AC.act(a, v); return act.call(this, a, v); };
   UI.menu = function () { menu.call(this); if (AC.hold) return AC.ask(AC.hold.o, AC.hold.n); if (AC.later) AC.sync(); if (!AC.on() || AC.u || AC.meta().uid && !AC.meta().off) return; const c = $('sides').lastElementChild; if (c && !c.querySelector('.acm')) { c.insertAdjacentHTML('beforeend', '<button class="rc acm" data-a="ac"><span><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="4.600" fill="#0fb5cf"/><path d="M3.500 21c.6-5 4-7.500 8.500-7.500s7.900 2.500 8.500 7.500z" fill="#0fb5cf"/></svg></span><em>Sign in</em></button>'); c.lastElementChild.onclick = e => { e.stopPropagation(); Snd.init(); AC.act('ac'); }; } };
