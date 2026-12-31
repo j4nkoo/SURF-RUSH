@@ -28,11 +28,18 @@ function useBoosts() { for (const k of boosts) collect(k, P); if (boosts.length 
 const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'reef', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'auto', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', av: 0, tut: false };
-try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+// the saved game carries a seal: a save edited by hand is noticed, and the last good copy comes back
+const SAFE = 'wr-g', sealOf = t => { let a = 0x51f15e, b = 0x2c1b3c6d; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (a >>> 0).toString(36) + '-' + (b >>> 0).toString(36); };
+const packSave = o => { const c = Object.assign({}, o); delete c.sg; const t = JSON.stringify(c); return t.slice(0, -1) + ',"sg":"' + sealOf(t) + '"}'; };
+const readSave = raw => { if (!raw) return null; const i = raw.lastIndexOf(',"sg":"'), t = i > 0 && raw.endsWith('"}') ? raw.slice(0, i) + '}' : raw; try { const o = JSON.parse(t); if (!o || typeof o != 'object') return null; const had = 'sg' in o; delete o.sg; return { o, ok: t !== raw && raw.slice(i + 7, -2) == sealOf(t), bare: t === raw && !had }; } catch (e) { return null; } };
+const nearSave = (a, b) => (a.coins || 0) <= (b.coins || 0) + 30000 && (a.gems || 0) <= (b.gems || 0) + 400 && (a.xp || 0) <= (b.xp || 0) + 30000 && (a.best || 0) <= Math.max(b.best || 0, 60000) * 3 && (a.own || []).length <= (b.own || []).length + 4 && !(a.vip && !b.vip);
+const fairSave = o => { if (o.vip) return o; const x = Math.max(0, +o.xp || 0), c = 250000 + x * 20, g = 10000 + x; if (!(o.coins <= c)) o.coins = c; if (!(o.gems <= g)) o.gems = g; return o; };
+let savedBack = false; const keepCopy = () => { try { localStorage.setItem(SAFE, packSave(save)); } catch (e) { } };
+try { const raw = localStorage.getItem(KEY), A = readSave(raw), B = readSave(localStorage.getItem(SAFE)), good = B && B.ok; if (raw) { const back = good && (!A || !A.ok && !nearSave(A.o, B.o)); if (A || back) Object.assign(save, back ? B.o : A.ok ? A.o : fairSave(A.o)); savedBack = !!back && !!A; keepCopy(); } else localStorage.removeItem(SAFE); } catch (e) { }
 if (!save.av) { save.av = 1; save.q = 'auto'; }
 if (save.tg !== 3) { save.tg = 3; save.tbad = 0; delete save.tier; delete save.tcap; } // one slow run used to lower the picture for good; start again from the best guess
 save.lang = 'en'; // the game is in English for everyone, older saves included
-function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
+function store() { try { localStorage.setItem(KEY, packSave(save)); } catch (e) { } }
 const L = (sq, en) => save.lang == 'sq' ? sq : en;
 
 // missions: k = counter, sq/en with # for the number

@@ -9,7 +9,7 @@ const AC = {
   sig(o) { const t = JSON.stringify([o.xp, o.coins, o.gems, o.best, [...(o.own || [])].sort(), o.ch, o.bp && [o.bp.xp, o.bp.pr, o.bp.f, o.bp.p]]); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; }, moved(m) { return m.s !== this.sig(save); },
   fresh: o => !(o.xp > 0) && !(o.best > 0) && (o.own || []).length <= 2 && !o.vip,
   // put another progress on this phone and start again with it; what was here stays as a copy
-  take(o, m) { if (m && o) m.s = this.sig(o); this.setMeta(m); window.store = store = () => { }; try { localStorage.setItem(this.BAK, JSON.stringify(save)); if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (e) { } location.reload(); },
+  take(o, m) { if (m && o) m.s = this.sig(o); this.setMeta(m); window.store = store = () => { }; try { localStorage.setItem(this.BAK, JSON.stringify(save)); if (o) localStorage.setItem(KEY, packSave(o)); else localStorage.removeItem(KEY); } catch (e) { } location.reload(); },
   // compare phone and account
   async sync() {
     if (!this.u || this.busy || this.hold) return; if (G.s != 'menu') { this.later = true; return; } this.later = false; this.busy = true;
