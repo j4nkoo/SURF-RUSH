@@ -263,5 +263,7 @@ const RIDERS = [
   { id: 'rex', n: 'Rex', r: 4, gems: 150, sq: '', en: 'A croc in goggles with teeth for every wave.' },
   { id: 'splash', n: 'Splash', r: 4, gems: 180, sq: '', en: 'An orca. When he lands, everybody gets wet.' },
   { id: 'nova', n: 'Nova', r: 5, gems: 260, sq: '', en: 'A panther from a galaxy with better waves.' },
-  { id: 'ember', n: 'Ember', r: 5, gems: 300, sq: '', en: 'A young dragon who brings his own fire.' }
+  { id: 'ember', n: 'Ember', r: 5, gems: 300, sq: '', en: 'A young dragon who brings his own fire.' },
+  { id: 'dread', n: 'Captain Dreadfang', r: 5, bp: -1, only: 'Pirate Armada', sq: '', en: 'The wolf who lost his fleet to a surfer.' },
+  { id: 'dghost', n: 'Ghost Captain', r: 6, bp: -1, only: 'Pirate Armada', sq: '', en: 'He went down with his ship. He came back.' }
 ];

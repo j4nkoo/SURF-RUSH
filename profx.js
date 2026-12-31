@@ -60,11 +60,10 @@ function arcs(par, n, c1, c2, h = 1.9, R = .42) { // short lightning that jumps 
 const orbit = (par, mk, n, R, y, sp, tilt = 0) => { const g = new THREE.Group(), L = []; g.rotation.x = tilt; for (let i = 0; i < n; i++) { const m = mk(i); g.add(m); L.push(m); } g.position.y = y; par.add(g); return { g, L, tick(t) { L.forEach((m, i) => { const a = t * sp + i / n * 6.283; m.position.set(Math.cos(a) * R, Math.sin(t * 1.7 + i * 1.3) * .10, Math.sin(a) * R); }); } }; };
 let pearlM = null; const pearl = s => { pearlM = pearlM || new THREE.MeshPhysicalMaterial({ color: 0xfff2f0, roughness: .12, clearcoat: 1, metalness: .15, emissive: 0xffc8d8, emissiveIntensity: .18 }); const m = new THREE.Mesh(sph(s, 18, 14), pearlM); m.castShadow = true; return m; };
 const bpMesh = (k, n, tx, o) => proMesh(n ? BPG.d[k][n] : BPG.d[k], tx, o);
-// ---------- crowns and wings anyone can wear
-const CROWNS = { atlantis: r => { const g = new THREE.Group(), c = bpMesh('bits', 'crown', 'it-crown'); c.scale.setScalar(1.12); g.add(c); const sh = orbit(g, i => { const m = bpMesh('bits', 'shard', 'it-shard'); m.scale.setScalar(.36); return m; }, 5, .27, .06, 1.1); const m = motes(g, { n: 16, R: .22, H: .5, s: .022, kind: 2, c: [0x6fd0ff, 0xffe9a0], v: .5 }); m.position.y = -.05; r.fxC = t => { c.rotation.y = t * .7; sh.tick(t); for (const q of sh.L) q.rotation.y = t * 2; }; return g; } };
-function gear(r, L) { // L: { w: wings, c: crown, a: aura } - put on or taken off without touching the skin
+// ---------- what anyone can wear
+function gear(r, L) { // L: { c: flag, a: aura } - put on or taken off without touching the skin
   const k = JSON.stringify([L.c, L.a]); if (r.gk === k) return; if (!BPG.ready()) return; r.fx = r.fx || []; r.gk = k; for (const g of r.gg || []) g.parent && g.parent.remove(g); r.gg = []; r.fxC = null;
-  if (L.c && CROWNS[L.c]) { const g = CROWNS[L.c](r); g.position.set(0, r.Q.v3 ? .40 : r.Q.hy - 1.47 + .40, .01); r.J.head.add(g); r.gg.push(g); g.userData.y = g.position.y; r.gC = g; } else r.gC = null; if (L.a && AURA[L.a]) r.gg.push(aura(r.inner, L.a));
+  if (L.c && FLAGS[L.c]) { const g = FLAGS[L.c](r), R = r.Q.cm; g.position.set(.04, .02, R ? h3At(R.ch.R[R.ch.N >> 1], 0, R.A) + .03 : .22); r.J.chest.add(g); r.gg.push(g); g.userData.y = g.position.y; r.gC = g; } else r.gC = null; if (L.a && AURA[L.a]) r.gg.push(aura(r.inner, L.a));
 }
 // the older surfers have no moving extras of their own, so theirs are stepped here
 function gearTick(r, dt) { const t = G.t; for (const f of r.fx || (r.fx = [])) f(t, dt, r === rider); if (r.fxC) r.fxC(t); if (r.gC) r.gC.position.y = r.gC.userData.y + Math.sin(t * 2.1) * .018; }

@@ -13,8 +13,8 @@ if (save.vip) { bpOwnAll(); for (const d of RIDERS) gain_(d.id); }
 save.ms = Object.assign({ p: save.top.reduce((s, q) => s + q.s, 0) || save.best, g: save.on.g }, save.ms);
 for (const [id, n, r, ...mas] of [['champ', 'Grand Champion', 4, 'w', 100, 'Win 100 online races'], ['million', 'Golden Million', 5, 'p', 1000000, 'Score 1,000,000 points in total'], ['endless', 'Endless Surfer', 5, 'g', 500, 'Finish 500 online races']]) BPI.push({ t: 0, k: 'title', id, n, r, mas }); // each comes with diamonds
 if (save.vip) bpOwnAll();
-const MASG = 300, MAS = BPI.filter(d => d.mas), masNow = k => k == 'w' ? save.on.w : save.ms[k], masW = [];
-function masCheck() { for (const d of MAS) if (!bpHas(d) && masNow(d.mas[0]) >= d.mas[1]) { gain_(bk(d)); save.gems += MASG; masW.push(d); store(); } }
+const MASG = 300, MAS = BPI.filter(d => d.mas), masNow = k => k == 'w' ? save.on.w : save.ms[k] || 0, masW = [];
+function masCheck() { for (const d of MAS) if (!bpHas(d) && masNow(d.mas[0]) >= d.mas[1]) { gain_(bk(d)); if (d.ar) { store(); continue; } save.gems += MASG; masW.push(d); store(); } }
 { const fin = finish, rd = raceDone, menu = UI.menu; finish = function () { fin(); if (G.score > 0) { save.ms.p += Math.round(G.score); store(); } masCheck(); }; raceDone = function (L) { const n = save.on.g; rd(L); const m = L.find(q => q.me); if (m && !m.gone && L.length > 1 && !G.on.out) { save.ms.g++; store(); } masCheck(); };
   UI.menu = function () { menu.call(this); if (masW.length && !BP.on && !ON.scr && !(window.RV && RV.on)) { const c = masW.shift(); setTimeout(() => { UI.yay(); UI.toast(c.n, 'New title and ' + MASG + ' diamonds'); }, 500); } }; }
 // the others see the creature too
