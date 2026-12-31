@@ -30,7 +30,7 @@ const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() +
 const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'reef', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'auto', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', av: 0, tut: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 if (!save.av) { save.av = 1; save.q = 'auto'; }
-if (save.tg !== 2) { save.tg = 2; delete save.tier; delete save.tcap; } // the first guess was too low on iPhones
+if (save.tg !== 3) { save.tg = 3; save.tbad = 0; delete save.tier; delete save.tcap; } // one slow run used to lower the picture for good; start again from the best guess
 save.lang = 'en'; // the game is in English for everyone, older saves included
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
 const L = (sq, en) => save.lang == 'sq' ? sq : en;
@@ -542,14 +542,16 @@ function pace(el) {
   pc.time += el; pc.t += el; if (++pc.n < 32) return; const a = pc.t / pc.n, goal = save.fps == 30 ? 33.4 : 16.7; pc.n = pc.t = 0; if (pc.hold) return;
   if (a > goal * 1.13) {
     pc.good = 0; if (!pc.down) pc.base = a; pc.down++;
-    if (rScale > .63) { rScale = Math.max(.62, rScale * (a > goal * 1.6 ? .8 : .88)); pc.low = Math.min(pc.low, rScale); resize(); }
+    if (rScale > (appleT ? .77 : .63)) { rScale = Math.max(appleT ? .76 : .62, rScale * (a > goal * 1.6 ? .8 : .88)); pc.low = Math.min(pc.low, rScale); resize(); }
     else if (!cutRef && (TQ.ref || TQ.mb)) cutRef = true;
     else { pc.hold = true; if (a > pc.base * .93 && a < goal * 2.2) { rScale = pc.low = 1; cutRef = false; resize(); } } // fewer pixels do not help: the phone itself holds back (battery saver), so keep the good picture
   } else if (a < goal * 1.04 && rScale < 1 && ++pc.good > 12 && pc.down < 6) { pc.good = 0; pc.down++; rScale = Math.min(1, rScale * 1.1); resize(); }
 }
 function paceEnd() { // after a run: remember what this phone can do
   if (save.q != 'auto' || pc.time < 8000 || pc.hold && pc.low == 1) return; const t = wantTier();
-  if (cutRef || pc.low < .72) { if (t > 0) save.tier = save.tcap = t - 1; } else if (pc.low == 1 && pc.time > 40000 && t < Math.min(save.tcap ?? 4, 4)) save.tier = t + 1;
+  if (cutRef || pc.low < (appleT ? .78 : .72)) { save.tbad = (save.tbad || 0) + 1; save.tgood = 0; if (save.tbad > 1 && t > (appleT ? 3 : 0)) { save.tier = save.tcap = t - 1; save.tbad = 0; } } // only two slow runs in a row lower it
+  else if (save.tbad = 0, pc.time > 40000 && save.tcap !== undefined && (save.tgood = (save.tgood || 0) + 1) > 2) { delete save.tcap; save.tgood = 0; } // three good runs, and it may climb again
+  else if (pc.low == 1 && pc.time > 40000 && t < Math.min(save.tcap ?? 4, 4)) save.tier = t + 1;
   store();
 }
 function frame(now) {

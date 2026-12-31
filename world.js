@@ -45,8 +45,8 @@ const rest = () => !window.ready ? Promise.resolve() : new Promise(r => setTimeo
 const inMenu = async (max = 45) => { for (let i = 0; i < max && G.s == 'run'; i++) await new Promise(r => setTimeout(r, 1000)); }; // heavy things wait for a menu
 // six levels, from a simple Android phone to a desktop. pr: pixels, ref: mirror size, sh: shadow map, mb: blur samples, lod: from where on the light models are used, env: sky light in every material
 const TIERS = [
-  { pr: .85, ref: 0, sh: 0, mb: 0, lod: 14, env: 0, tex: 256 }, { pr: 1.1, ref: 0, sh: 0, mb: 0, lod: 24, env: 0, tex: 256 }, { pr: 1.3, ref: .30, sh: 768, mb: 0, lod: 30, env: 1, tex: 512 },
-  { pr: 1.5, ref: .34, sh: 1024, mb: 0, lod: 38, env: 1, tex: 512 }, { pr: 1.8, ref: .38, sh: 1024, mb: 4, lod: 48, env: 1, tex: 512 }, { pr: 2, ref: .5, sh: 1536, mb: 6, lod: 60, env: 1, tex: 512 }];
+  { pr: .85, ref: 0, sh: 0, mb: 0, lod: 14, env: 0, tex: 256 }, { pr: 1.1, ref: 0, sh: 0, mb: 0, lod: 24, env: 0, tex: 256 }, { pr: 1.3, ref: .30, sh: 768, mb: 0, lod: 36, env: 1, tex: 512 },
+  { pr: 1.6, ref: .34, sh: 1024, mb: 0, lod: 48, env: 1, tex: 512 }, { pr: 2, ref: .42, sh: 1024, mb: 4, lod: 60, env: 1, tex: 512 }, { pr: 2.2, ref: .5, sh: 1536, mb: 6, lod: 74, env: 1, tex: 512 }];
 let TI = 3, TQ = TIERS[3], rScale = 1, cutRef = false;
 const canvas = document.getElementById('sea');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -204,6 +204,7 @@ function guessTier() {
 }
 // the graphics chip was reset (phone short of memory, or a long time in the background): make again what only lived there
 canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { for (const r of CV) { const t = r.deref(); if (t) t.needsUpdate = true; } noiseTex.needsUpdate = true; envRT = null; pmrem = new THREE.PMREMGenerator(renderer); bakeEnv(); sunL.shadow.map = null; seaU.uSh.value = 0; hadVP = false; resize(); makeTextures(TQ.tex); if (window.warmAgain) warmAgain(); }, 0));
+const appleT = (() => { try { return navigator.maxTouchPoints > 1 && /iPhone|iPad|Macintosh/.test(navigator.userAgent); } catch (e) { return false; } })(); // iPhones and iPads keep the good picture
 const wantTier = () => save.q == 'low' ? 1 : save.q == 'mid' ? 3 : save.q == 'high' ? 5 : save.tier ?? (save.tier = guessTier());
 function setTier() { // new shaders are needed, so this only happens in a menu
   TI = wantTier(); TQ = TIERS[TI]; { const n = TI < 2 ? 54 : 90; if (sea.geometry.parameters.widthSegments != n) { sea.geometry.dispose(); sea.geometry = seaGeo(n, n / .6); } } const d = sea.material.defines, n = TI < 2 ? 0 : TI < 4 ? 4 : 6, l = TI < 2 ? 1 : 0;

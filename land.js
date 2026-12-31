@@ -12,11 +12,11 @@ const ldMat = () => {
       vWz=(instanceMatrix*vec4(position,1.)).z-uD;
       { float a=kk.x*kk.x*.55, q=instanceMatrix[3][0]*.7+position.z*.35+position.x*.2; transformed.x+=(sin(uT*1.5+q)+.45*sin(uT*3.3+q*1.7))*a; transformed.z+=cos(uT*1.2+q*1.3)*a*.7; transformed.y+=sin(uT*2.1+q*2.)*a*.22; vKp+=vec3(floor(instanceMatrix[3][0]*7.),0.,0.)*.13; }
       #endif`);
-    s.fragmentShader = 'varying vec3 vKp; varying vec4 vKk; varying float vWz; uniform float uT,uBp;\n' + KN + '\nfloat ldH,ldR; vec3 ldG=vec3(0.);\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'varying vec3 vKp; varying vec4 vKk; varying float vWz; uniform float uT,uBp;\n' + KN + '\nfloat ldH,ldR; vec3 ldG=vec3(0.);\nfloat ldHt(vec3 p,float v,float q){ float a=kn(p*vec3(1.1,2.6,1.1)), b=kn(p*vec3(3.1,1.2,3.1)+7.), w=.12+q; return kn(p*7.)*.35*(1.-smoothstep(.02,.10,q))+a*.4-smoothstep(w,.0,abs(b-.5+.12*(a-.5)))*smoothstep(.35,.6,a)*.62*v-smoothstep(.36,.5,fract(p.y*.9+a*.9))*smoothstep(.68,.5,fract(p.y*.9+a*.9))*.26; }\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       ldH=0.; ldR=0.; float far=smoothstep(95.,30.,vViewPosition.z);
       if(vKk.x<.03&&vKk.y<.03&&vKk.z<.06&&far>0.){ // bare rock and sand: cracks, strata and grain
         vec3 p=vKp; float a=kn(p*vec3(1.1,2.6,1.1)), b=kn(p*vec3(3.1,1.2,3.1)+7.), c=kn(p*7.), cr=smoothstep(.10,.0,abs(b-.5+.12*(a-.5)))*smoothstep(.35,.6,a), st=smoothstep(.42,.5,fract(p.y*.9+a*.9))*smoothstep(.62,.5,fract(p.y*.9+a*.9)); ldR=far;
-        float g=dot(diffuseColor.rgb,vec3(.3,.6,.1)), veg=smoothstep(.02,.10,diffuseColor.g-max(diffuseColor.r,diffuseColor.b)); float k=far*(1.-veg*.7); diffuseColor.rgb*=1.+((c-.5)*.34+(a-.5)*.30)*far; diffuseColor.rgb*=1.-.50*cr*k-.22*st*k; ldH=c*.35+a*.4-cr*.8*(1.-veg)-st*.3; }
+        float g=dot(diffuseColor.rgb,vec3(.3,.6,.1)), veg=smoothstep(.02,.10,diffuseColor.g-max(diffuseColor.r,diffuseColor.b)); float k=far*(1.-veg*.7); diffuseColor.rgb*=1.+((c-.5)*.34+(a-.5)*.30)*far; diffuseColor.rgb*=1.-.50*cr*k-.22*st*k; ldH=1.-veg; }
       else if(vKk.x>.03) diffuseColor.rgb*=.86+.30*kn(vKp*5.);
       if(vKk.w>.05&&vKk.w<.15){ // glass: the open sea outside, with rays of light, fish and something very large
         float an=atan(vKp.y,abs(vKp.x)), h=an/1.571, z=vWz; vec3 sea=mix(vec3(.02,.13,.24),vec3(.10,.55,.68),smoothstep(-.1,1.,h)); float ray=smoothstep(.45,.95,kn(vec3(z*.35+h*2.2,uT*.25,3.)))*h; sea+=vec3(.25,.50,.48)*ray*.55; sea+=vec3(.5,.9,.95)*pow(kn(vec3(z*1.3,h*7.,uT*.8)),6.)*h*1.2;
@@ -25,7 +25,7 @@ const ldMat = () => {
       if(vKk.w>.2){ float n=kn(vec3(vKp.z*3.2,vKp.y*.55+uT*3.6,vKp.x*2.))*.6+kn(vec3(vKp.z*8.,vKp.y*1.1+uT*6.,1.))*.4; if(vKk.y<.05){ diffuseColor.rgb=mix(vec3(.16,.50,.62),vec3(.93,.98,1.),smoothstep(.30,.66,n)); } else diffuseColor.rgb=mix(vec3(.75,.06,.0),vec3(1.,.72,.12),smoothstep(.35,.7,n)); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,vKk.z);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      if(ldR>0.){ vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), q1=cross(dy,normal), q2=cross(normal,dx); float det=dot(dx,q1); vec3 g=sign(det)*(dFdx(ldH)*q1+dFdy(ldH)*q2); normal=normalize(abs(det)*normal-g*.22*ldR*uBp); }`)
+      if(ldR>0.&&uBp>0.){ vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), q1=cross(dy,normal), q2=cross(normal,dx); float det=dot(dx,q1); vec3 kx=dFdx(vKp), ky=dFdy(vKp); float lx=max(length(kx),1e-5), ly=max(length(ky),1e-5), sx=max(1.,.035/lx), sy=max(1.,.035/ly), q=max(lx,ly), h0=ldHt(vKp,ldH,q); vec2 dh=vec2((ldHt(vKp+kx*sx,ldH,q)-h0)/sx,(ldHt(vKp+ky*sy,ldH,q)-h0)/sy); vec3 g=sign(det)*(dh.x*q1+dh.y*q2)*.22*ldR*uBp; float gl=length(g), ad=abs(det); g*=min(1.,1.15*ad/max(gl,1e-9)); normal=normalize(ad*normal-g); } // the height is measured a step to the side, not read from the neighbouring dot: smooth relief without stairs`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=ldG*.42+diffuseColor.rgb*vKk.y*(1.5+.35*sin(uT*2.3+vKp.x*3.+vKp.y)); if(vKk.w>.2&&vKk.y<.05) totalEmissiveRadiance+=diffuseColor.rgb*.22;');
   }; m.side = THREE.DoubleSide; m.extensions = { derivatives: true }; m.shadowSide = THREE.DoubleSide; return m;
 };
@@ -64,7 +64,7 @@ const ldFr = new THREE.Frustum(), ldVP = new THREE.Matrix4(), ldSp = new THREE.S
 const ldSees = (x, y, z, r) => { ldSp.center.set(x, y, z); for (let i = 0; i < 4; i++) { const p = ldFr.planes[i]; if (Math.abs(p.normal.y) < .5 && p.distanceToPoint(ldSp.center) < -r) return false; } return true; }; // left and right only: the mirror in the water looks from below
 window.ldFill = mirror => { // right before the picture is drawn, with the camera where it really is: near pieces first, so they hide the far ones
   const D = LD.D; if (D === undefined) return; ldFr.setFromProjectionMatrix(ldVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const id in LD.k) for (const k in LD.k[id].all) for (const m of LD.k[id].all[k].L) m.n = 0;
-  const lodZ = Math.min(30, TQ.lod * .62); LD.u.uBp.value = TI < 2 ? 0 : 1;
+  const lodZ = TQ.lod * .62; LD.u.uBp.value = TI < 2 ? 0 : 1;
   for (const L of [LD.near, LD.big]) for (let i = 0; i < L.length; i++) { const q = L[i], z = D - q.d;
     if (mirror && z < -118) continue; const m = q.a.L[Math.abs(z) > (q.a.big ? lodZ * 1.75 : lodZ) || TI < 1 || mirror ? 1 : 0], x = q.sd * (q.x + LD.open * (q.a.big ? 7 : 16)); if (m.n >= m.instanceMatrix.count && (LD.full = (LD.full || 0) + 1) || !ldSees(x, 0, z, q.a.R * q.sc + 5)) continue;
     ldQ.setFromAxisAngle(ldY, (q.sd > 0 ? 0 : Math.PI) + q.r); ldM4.compose(ldP.set(x, q.y - (q.a.big ? 0 : LD.open * 3) - Math.max(0, z - 74) * .55, z), ldQ, ldS.setScalar(q.sc)); m.setMatrixAt(m.n++, ldM4); }
