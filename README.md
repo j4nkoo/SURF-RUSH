@@ -1,4 +1,4 @@
-# FoxZora
+# Wave Rascals
 
 A 3D surfing game, created by j4nkoo.
 

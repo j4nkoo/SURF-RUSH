@@ -63,7 +63,7 @@ const ON = {
     if (a == 'lead') { this.show('lead'); return this.loadLb(); } if (a == 'lt') { this.lt = v; this.draw(); if (v == 'r') this.loadLb(); return; }
     if (a == 'cancel') { this.tok = 0; if (this.room) { this.room.leave(); this.room = null; } return this.show('hub'); }
     if (a == 'leave' || a == 'quit') { this.drop(); return this.show('hub'); } if (a == 'tolobby') return this.show('lobby'); if (a == 'invite') { this.show('invite'); return; }
-    if (a == 'copyl' || a == 'copyc') return this.copy(a == 'copyc' ? R.code : roomLink(R.code), a == 'copyc' ? 'Code copied' : 'Link copied'); if (a == 'sharel') { const u = roomLink(R.code); if (navigator.share) try { return await navigator.share({ title: 'FoxZora', text: `Race me in FoxZora! Room ${R.code}`, url: u }); } catch (e) { if (e && e.name == 'AbortError') return; } return this.copy(u, 'Link copied'); }
+    if (a == 'copyl' || a == 'copyc') return this.copy(a == 'copyc' ? R.code : roomLink(R.code), a == 'copyc' ? 'Code copied' : 'Link copied'); if (a == 'sharel') { const u = roomLink(R.code); if (navigator.share) try { return await navigator.share({ title: 'Wave Rascals', text: `Race me in Wave Rascals! Room ${R.code}`, url: u }); } catch (e) { if (e && e.name == 'AbortError') return; } return this.copy(u, 'Link copied'); }
     if (a == 'map' && R.host) { R.st.map = (R.st.map + +v + WORLDS.length) % WORLDS.length; Snd.play('move'); return R.changed(); } if (a == 'set' && R.host) { const [k, x] = v.split(','); R.st[k] = k == 'dist' ? +x : x; Snd.play('move'); return R.changed(); }
     if (a == 'start' && R.host && R.st.pl.length >= 2) return this.launch(); if (a == 'again') return this.back();
   },

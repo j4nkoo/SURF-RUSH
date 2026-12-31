@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>FoxZora</title>
-<meta name="claude:search" content="FoxZora is a 3D endless runner game set on an open ocean. The player swipes to change lanes, jump and duck past boats, sharks and bridges, collects coins and gems, and unlocks surfers and surfboards. Bright cartoon look with turquoise water and six worlds. Also called a surfing game, lane runner or subway-style runner. In English.">
+<title>Wave Rascals</title>
+<meta name="claude:search" content="Wave Rascals is a 3D endless runner game set on an open ocean. The player swipes to change lanes, jump and duck past boats, sharks and bridges, collects coins and gems, and unlocks surfers and surfboards. Bright cartoon look with turquoise water and six worlds. Also called a surfing game, lane runner or subway-style runner. In English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png?v=2">
-<meta name="theme-color" content="#1f8fe8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FoxZora"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f8fe8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wave Rascals"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@font-face{font-family:'Lilita One';src:url(lilita.woff2) format('woff2');font-display:swap}@font-face{font-family:Nunito;font-weight:700;src:url(nunito-700.woff2) format('woff2');font-display:swap}@font-face{font-family:Nunito;font-weight:900;src:url(nunito-900.woff2) format('woff2');font-display:swap}
 #inst{position:fixed;inset:0;z-index:30;background:#0b2f4e99;display:grid;place-items:end center;padding:16px 16px max(20px,env(safe-area-inset-bottom))}#inst section{background:#fffdf5;border-radius:26px;padding:20px;width:min(100%,400px);display:grid;gap:12px;text-align:center;justify-items:center}#inst img{width:84px;height:84px;border-radius:20px}#inst ol{margin:0;padding-left:22px;text-align:left;display:grid;gap:7px;justify-self:stretch}#inst .b{width:100%}</style>
 <style>
@@ -29,10 +29,10 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>if (navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) document.documentElement.classList.add('app');</script>
-<script>window.GV=58</script>
+<script>window.GV=59</script>
 </head>
 <body>
-<canvas id="sea" aria-label="FoxZora"></canvas>
+<canvas id="sea" aria-label="Wave Rascals"></canvas>
 
 <style>
 .lay{position:fixed;inset:0;pointer-events:none;padding:var(--st) var(--sr) var(--sb) var(--sl);max-width:560px;margin:auto;display:flex;flex-direction:column}
@@ -141,7 +141,7 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 </style>
 <div id="menu" class="lay">
   <div id="top"></div>
-  <div id="mid"><div id="logo"><img src="logo.webp" alt="FoxZora"></div><div id="sides"></div></div>
+  <div id="mid"><div id="logo"><img src="logo.webp" alt="Wave Rascals"></div><div id="sides"></div></div>
   <div id="home"><div class="load" id="ld" hidden></div><button id="play"></button><div id="nav"></div></div>
 </div>
 
@@ -189,8 +189,15 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 #box .load{padding:9px 9px 13px}#box section{background:var(--card);border-radius:28px;padding:22px;width:min(100%,390px);display:grid;gap:14px;text-align:center;animation:pop .28s;max-height:100%;overflow:auto}
 #box h2{font-size:36px;line-height:1.05}#box .big{font:400 58px/1 var(--d);color:var(--deep);font-variant-numeric:tabular-nums}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tri div{background:#e3f6fa;border-radius:16px;padding:10px 4px;display:grid;justify-items:center;gap:4px;font-size:14px}.tri b{font:400 21px/1 var(--d)}
-#load{position:fixed;inset:0;color:#fff;background:#0a4f8a linear-gradient(#2a9bf0,#bdf1ff 48%,#0fa0cf 52%,#06305f);z-index:20;transition:opacity .5s;overflow:hidden;text-align:center;touch-action:none}#load img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;animation:spz 25s ease-out both;transform-origin:50% 42%}@keyframes spz{from{transform:scale(1.04)}}@media(min-aspect-ratio:1/1){#load img{object-position:50% 100%}html #load>div{bottom:8px;gap:3px}html #load>div i{height:7px}html #load>div p{font-size:13px}}
-#load div{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 26px);padding:0 34px;display:grid;gap:12px;justify-items:center}#load i{display:block;width:min(100%,380px);height:12px;border-radius:7px;background:#04163ab3;box-shadow:inset 0 0 0 2px #ffffff59,0 3px 12px #04102a80;overflow:hidden}#load u{display:block;height:100%;width:100%;border-radius:7px;background:linear-gradient(#ffe068,#ff9f14);transform-origin:0 50%;animation:spb 25s linear both}@keyframes spb{from{transform:scaleX(0)}}#load p{font-size:17px;text-shadow:0 1px 5px #04102a,0 0 2px #04102a}
+#load{position:fixed;inset:0;color:#fff;background:#0b1c4d linear-gradient(#4a3fa6,#f09a8c 42%,#164a8e 47%,#071a44);z-index:20;overflow:hidden;text-align:center;touch-action:none}#load .pic,#load .pic img,#load video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}#load .pic img{transition:opacity .25s}#load.wt:not(.st) .pic img,#load.go .pic img{opacity:0}#load video{opacity:0}#load.go video{opacity:1}
+#load .lg{position:absolute;left:0;right:0;top:calc(var(--st) + 7.5vh);width:min(86vw,46vh);aspect-ratio:960/498;margin:auto;filter:drop-shadow(0 8px 14px #04102a8c)}#load .lg img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#load .lg b{position:absolute;inset:-6% -4%;opacity:0;background:linear-gradient(105deg,#fff0 42%,#ffffffd9 50%,#fff0 58%);background-size:260% 100%;-webkit-mask:url(logo.webp) 50%/92.5% no-repeat;mask:url(logo.webp) 50%/92.5% no-repeat;mix-blend-mode:screen}
+@keyframes lgw{0%{opacity:0;transform:translateY(-70vh) rotate(-14deg)}60%{opacity:1;transform:translateY(6%) rotate(2deg) scale(1.06,.9)}80%{transform:translateY(-2%) scale(.98,1.03)}100%{opacity:1;transform:none}}@keyframes lgr{0%{opacity:0;transform:scale(3.4) rotate(9deg)}55%{opacity:1;transform:scale(.90) rotate(-1.5deg)}76%{transform:scale(1.05)}100%{opacity:1;transform:none}}@keyframes lgv{0%{opacity:1;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 -2% 0 0)}}@keyframes lgs{0%{opacity:1;background-position:130% 0}100%{opacity:1;background-position:-60% 0}}@keyframes lgb{50%{transform:translateY(-1.6%) rotate(-.7deg)}}@keyframes lgq{0%,100%{transform:none}20%{transform:translate(-5px,4px)}45%{transform:translate(5px,-4px)}70%{transform:translate(-3px,-2px)}}
+#load.go .lg img:nth-child(1){animation:lgw .62s 7.75s cubic-bezier(.3,.7,.4,1) both}#load.go .lg img:nth-child(2){animation:lgr .55s 8.25s cubic-bezier(.3,.8,.4,1) both}#load.go .lg img:nth-child(3){animation:lgv .5s 8.75s ease-out both}#load.go .lg b{animation:lgs 1s 9.5s ease-in-out both}#load.go .lg{animation:lgb 3.6s 9.4s ease-in-out infinite}#load.go .pic{animation:lgq .32s 8.55s linear}
+#load.st .lg img:nth-child(1){animation:lgw .62s .3s cubic-bezier(.3,.7,.4,1) both}#load.st .lg img:nth-child(2){animation:lgr .55s .8s cubic-bezier(.3,.8,.4,1) both}#load.st .lg img:nth-child(3){animation:lgv .5s 1.3s ease-out both}#load.st .lg b{animation:lgs 1s 2.1s ease-in-out both}#load.st .pic{animation:spz 12s ease-out both}@keyframes spz{from{transform:scale(1.08)}}
+.by{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(var(--sb) + 8px);font:800 12px/1 Nunito,sans-serif;letter-spacing:.2px;color:#fff;opacity:.92;text-shadow:0 1px 3px #04102a,0 0 6px #04102a99;pointer-events:none}
+#load .pb{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 32px);padding:0 34px;display:grid;gap:9px;justify-items:center}#load i{display:block;width:min(78%,300px);height:8px;border-radius:5px;background:#04163ab3;box-shadow:inset 0 0 0 2px #ffffff40;overflow:hidden}#load u{display:block;height:100%;width:100%;border-radius:5px;background:linear-gradient(#ffe068,#ff9f14);transform-origin:0 50%;animation:spb 12.5s linear both}@keyframes spb{from{transform:scaleX(0)}}#load p{font-size:15px;text-shadow:0 1px 5px #04102a,0 0 2px #04102a}
+#load::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#load.out::after{animation:lof .2s ease-in both}@keyframes lof{to{opacity:1}}#load.bye{opacity:0;transition:opacity .55s}
+@media(prefers-reduced-motion:reduce){#load *{animation-duration:.01s!important;animation-delay:0s!important}}@media(min-aspect-ratio:1/1){#load .lg{top:4vh;width:min(46vw,72vh)}#load .pb{bottom:10px;gap:4px}}
 </style>
 <style>
 .row.me{background:#fff0b8}.rkr{text-align:left}.rkh{display:grid;justify-items:center;gap:6px;text-align:center}.rkh h3{font-size:30px;line-height:1}.rkh .bar{width:100%;margin:2px 0}
@@ -233,8 +240,14 @@ svg{display:block;flex:none}[hidden]{display:none!important}
 </style>
 <div id="lb" aria-hidden="true"></div>
 <div id="box" hidden></div>
-<div id="load"><picture><source media="(min-aspect-ratio:1/1)" srcset="intro-wide.webp"><img src="intro-tall.webp" alt="FoxZora" fetchpriority="high"></picture><div><i><u></u></i><p id="lm">Getting the ocean ready</p></div></div>
-<script>window.SP={t:performance.now(),n:25000,go:0};document.getElementById('load').addEventListener('pointerdown',()=>{SP.go=1;if(SP.f)SP.f()})</script>
+<div id="load"><div class="pic"><picture><source media="(min-aspect-ratio:1/1)" srcset="intro-wide.webp"><img src="intro-tall.webp" alt="" fetchpriority="high"></picture><video id="iv" muted playsinline disablepictureinpicture aria-hidden="true"></video></div><div class="lg" role="img" aria-label="Wave Rascals"><img src="logo-w.webp" alt=""><img src="logo-r.webp" alt=""><img src="logo-v.webp" alt=""><b></b></div><small class="by">Created by j4nkoo</small><div class="pb"><i><u></u></i><p id="lm">Getting the ocean ready</p></div></div>
+<script>
+// the opening film. It plays from memory, so it also works without internet; where a phone may not play it, the picture with the name stays
+window.SP={t:performance.now(),go:0,over:0};(()=>{const L=document.getElementById('load'),v=document.getElementById('iv');let on=0;v.muted=true;
+const still=()=>{if(on||SP.st)return;SP.st=1;L.classList.add('st');setTimeout(()=>SP.over=1,7000)};
+const film=innerWidth/innerHeight<1&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(film){L.classList.add('wt');setTimeout(still,6500);fetch('intro.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(SP.st||SP.go)return;v.src=URL.createObjectURL(b);v.onplaying=()=>{if(on||SP.st)return;on=1;L.classList.add('go')};v.onended=()=>SP.over=1;return v.play()}).catch(still)}else still();
+L.addEventListener('pointerdown',()=>{SP.go=1;if(SP.f)SP.f()})})()</script>
 
 <script src="three.min.js"></script>
 <script>addEventListener('error',e=>{const p=document.getElementById('lm');if(p&&!window.ready)p.textContent='The game did not open: '+(window.THREE?e.message||'error':'check your connection and try again')});</script>
