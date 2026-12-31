@@ -1,0 +1,8 @@
+{
+  "appId": "com.j4nkoo.waverascals",
+  "appName": "Wave Rascals",
+  "webDir": "www",
+  "backgroundColor": "#1f8fe8",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false, "preferredContentMode": "mobile" },
+  "plugins": { "SplashScreen": { "launchAutoHide": false, "launchShowDuration": 0, "backgroundColor": "#1f8fe8", "showSpinner": false } }
+}
