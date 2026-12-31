@@ -1,6 +1,6 @@
 // The Pirate Armada: Captain Dreadfang and his fleet. Five phases, eight kinds of attack, ships that burn, break and sink.
 // Everything the fleet does is announced on the water first, and there is always a free lane, a jump or a duck that clears it.
-const AR = { fi: { value: .1 }, on: false, k: 0, red: 0, S: [], cap: null, fg: { value: new THREE.Vector2(.62, .55) }, wind: { value: 1 }, balls: [], fl: [], bar: [], oilT: 0, shells: [], pd: 0 };
+const AR = { fi: fireGlow, on: false, k: 0, red: 0, S: [], cap: null, fg: { value: new THREE.Vector2(.62, .55) }, wind: { value: 1 }, balls: [], fl: [], bar: [], oilT: 0, shells: [], pd: 0 };
 const ARH = { flag: { L: 34, B: 9.4, F: 3.9, c: 3.0, g: 7, m: [[.24, .92], [.45, 1.1], [.665, .74]] }, brig: { L: 25, B: 7.2, F: 3.1, c: 2.2, g: 5, m: [[.28, .82], [.56, .92]] } };
 const arS = (a, b, x) => krEase(a, b, x), arL = (a, b, k) => a + (b - a) * k, ara = new THREE.Vector3(), arb = new THREE.Vector3(), arc_ = new THREE.Vector3(), arM = new THREE.Matrix4(), arM2 = new THREE.Matrix4(), arM3 = new THREE.Matrix4(), arQ = new THREE.Quaternion(), arQ2 = new THREE.Quaternion(), arE = new THREE.Euler(), ar1 = new THREE.Vector3(1, 1, 1);
 // the lines of a hull, the same as in the sculpting tool
@@ -24,7 +24,7 @@ function arMat(ghost) {
   }; m.customProgramCacheKey = () => 'ar' + (ghost ? 1 : 0); return m;
 }
 const arGc = {}; function arGeo(k) { // [near, far]
-  if (arGc[k]) return arGc[k]; const D = WD.armada[k], A = { position: new THREE.BufferAttribute(Float32Array.from(krBuf(D.p, Int16Array), x => x * D.s), 3), normal: new THREE.BufferAttribute(krBuf(D.n, Int8Array), 3, true), color: new THREE.BufferAttribute(Float32Array.from(krBuf(D.c, Uint8Array), x => Math.pow(x / 255, 2.2)), 3), kk: new THREE.BufferAttribute(krBuf(D.k, Uint8Array), 4, true) };
+  if (arGc[k]) return arGc[k]; const D = WD.armada[k], A = { position: new THREE.BufferAttribute(scl(krBuf(D.p, Int16Array), D.s), 3), normal: new THREE.BufferAttribute(pad4(krBuf(D.n, Int8Array), Int8Array, 0), 4, true), color: new THREE.BufferAttribute(pad4(krBuf(D.c, Uint8Array), Uint16Array, 65535, W22), 4, true), kk: new THREE.BufferAttribute(krBuf(D.k, Uint8Array), 4, true) };
   WD.armada[k] = null; return arGc[k] = [D.i, D.l].map(ix => { const g = new THREE.BufferGeometry(); for (const q in A) g.setAttribute(q, A[q]); g.setIndex(new THREE.BufferAttribute(krBuf(ix, Uint16Array), 1)); g.computeBoundingSphere(); g.boundingSphere.radius *= 1.4; return g; });
 }
 // ---------- sails and flags ----------
@@ -109,15 +109,15 @@ const arPut = (m, M) => { if (m.n < m.instanceMatrix.count) m.setMatrixAt(m.n++,
 function arAt(m, x, y, z, rx, ry, rz, s = 1) { arM3.compose(ara.set(x, y, z), arQ2.setFromEuler(arE.set(rx, ry, rz)), arb.setScalar(s)); arPut(m, arM3); }
 
 // ---------- made once, warmed while a menu is open ----------
-AR.load = () => AR.p || (AR.p = Promise.all([once('wd-armada.js'), h3Load('dread')]).then(arMake).catch(e => { AR.p = null; delete riderWait['wd-armada.js']; console.warn(e); }));
-function arMake() {
-  if (AR.ready) return; AR.tx = [0, 1, 2, 3].map(arCloth); AR.gt = krGlowT(); const M = AR.mat = arMat(0), Gm = AR.gm = arMat(1); AR.crew = {}; for (let k = 0; k < 3; k++) for (const [n, c] of [['cb', 11], ['ch', 11], ['ca', 22], ['cl', 22]]) AR.crew[n + k] = arIM(n + k, c, M, 1);
-  AR.F = arShip('flag', 'flag'); AR.A = arShip('brig', 'a'); AR.B = arShip('brig', 'b'); AR.G = arShip('brig', 'g', 1); AR.S = [AR.F, AR.A, AR.B, AR.G]; AR.B.side = -1; AR.G.side = -1; arCapMake(); AR.F.g.add(AR.cap.q); { const H = ARH.flag; AR.cap.q.position.set(0, arPd(H, .872) + .02, arZ(H, .872)); AR.cap.q.rotation.y = Math.PI; }
-  AR.iCan = arIM('cannon', 60, M, 1); AR.iBar = arIM('barrel', 26, M); AR.iPl = arIM('planks', 44, M); AR.iSp = arIM('spar', 10, M); AR.iCh = arIM('chest', 10, M); AR.iAn = arIM('anchor', 8, M, 1); AR.iLn = arIM('link', 60, M); AR.iLf = arIM('link', 50, M, 1); AR.iSk = arIM('skull', 8, Gm); AR.iBn = arIM('skull', 10, M, 1); AR.I = [AR.iCan, AR.iBar, AR.iPl, AR.iSp, AR.iCh, AR.iAn, AR.iLn, AR.iLf, AR.iSk, AR.iBn];
+AR.load = () => AR.p || (AR.p = (AR.now ? Promise.resolve() : inMenu()).then(() => Promise.all([once('wd-armada.js'), h3Load('dread')])).then(arMake).catch(e => { AR.p = null; delete riderWait['wd-armada.js']; console.warn(e); }));
+async function arMake() {
+  if (AR.ready) return; for (const k in WD.armada) { arGeo(k); await rest(); } AR.tx = [0, 1, 2, 3].map(arCloth); AR.gt = krGlowT(); const M = AR.mat = arMat(0), Gm = AR.gm = arMat(1); AR.crew = {}; for (let k = 0; k < 3; k++) for (const [n, c] of [['cb', 11], ['ch', 11], ['ca', 22], ['cl', 22]]) AR.crew[n + k] = arIM(n + k, c, M, 1);
+  await rest(); AR.F = arShip('flag', 'flag'); await rest(); AR.A = arShip('brig', 'a'); AR.B = arShip('brig', 'b'); await rest(); AR.G = arShip('brig', 'g', 1); await rest(); AR.S = [AR.F, AR.A, AR.B, AR.G]; AR.B.side = -1; AR.G.side = -1; arCapMake(); AR.F.g.add(AR.cap.q); { const H = ARH.flag; AR.cap.q.position.set(0, arPd(H, .872) + .02, arZ(H, .872)); AR.cap.q.rotation.y = Math.PI; }
+  await rest(); AR.iCan = arIM('cannon', 60, M, 1); AR.iBar = arIM('barrel', 26, M); AR.iPl = arIM('planks', 44, M); AR.iSp = arIM('spar', 10, M); AR.iCh = arIM('chest', 10, M); AR.iAn = arIM('anchor', 8, M, 1); AR.iLn = arIM('link', 60, M); AR.iLf = arIM('link', 50, M, 1); AR.iSk = arIM('skull', 8, Gm); AR.iBn = arIM('skull', 10, M, 1); AR.I = [AR.iCan, AR.iBar, AR.iPl, AR.iSp, AR.iCh, AR.iAn, AR.iLn, AR.iLf, AR.iSk, AR.iBn];
   { const g = new THREE.IcosahedronGeometry(.34, 2), m = AR.iBl = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x15171c, metalness: .8, roughness: .35, emissive: 0x7a1c04, emissiveIntensity: .8 }), 26), s = AR.iSh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.42, 2), new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: .85, roughness: .22, emissive: 0xffa010, emissiveIntensity: .9 }), 6); for (const q of [m, s]) { q.count = 0; q.visible = false; q.frustumCulled = false; scene.add(q); AR.I.push(q); } }
   AR.boats = [0, 1, 2].map(i => { const g = new THREE.Mesh(arGeo('boat')[0], M); g.castShadow = true; g.visible = false; g.scale.setScalar(.84); scene.add(g); return { g, i, s: 1 }; });
   AR.strips = Array.from({ length: 5 }, () => { const q = krDecal(6, 26, 0); q.material.polygonOffsetFactor = q.material.polygonOffsetUnits = -1; return q; }); AR.shock = [0, 1, 2, 3].map(() => krRing(3)); AR.oil = [0, 1, 2, 3].map(() => { const q = krDecal(6, 14, 4); q.material.uniforms.uB.value.w = 1; return q; }); AR.wk = [0, 1, 2, 3].map(() => krRing(2));
-  for (const S of AR.S) { S.g.visible = true; S.g.position.set(0, 0, -60); } warm([...AR.S.map(S => S.g), ...AR.I, ...AR.boats.map(b => b.g)]); for (const S of AR.S) S.g.visible = false; AR.ready = true;
+  for (const L of [...AR.S.map(S => [S.g]), AR.I, AR.boats.map(b => b.g)]) { await rest(); for (const g of L) g.visible = true; warm(L); for (const g of L) g.visible = false; } AR.ready = true;
 }
 
 // ---------- effects ----------
@@ -291,12 +291,12 @@ ACT.treasure = [6.0, (u, t, at) => { const m = AR.ready && (AR.tc || (AR.tc = ((
   const pv = G.pv, T = pv && pv.k == 'trail' ? pv.id : bpLook().trail; if (T == 'ghostship' && (run && !P.dead && G.cin < 0 || pv && pv.k == 'trail')) { const n = dt * (TI < 2 ? 16 : 36), y = P.y + .12; if (Math.random() < n) puff(P.x + rnd(-.45, .45), y, 1.1, rnd(-.5, .5), rnd(.3, 1.6), G.sp * .22, pick([0x3fe0b8, 0x9affea, 0x1f9a88]), rnd(.4, .95), 1.0, -.7, 1); if (Math.random() < n * .7) puff(P.x + rnd(-.4, .4), y, 1.1, rnd(-.6, .6), rnd(.6, 2.2), G.sp * .22, pick([0x5affd8, 0xeafff8]), rnd(.10, .26), 1.1, -.6, 3); AR.gw = (AR.gw || 0) - dt; if (AR.gw < 0) { AR.gw = .9; const s = Math.random() < .5 ? -1 : 1; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; puff(P.x + s * .7 + Math.cos(a) * .22, y + .8 + Math.sin(a) * .26, 1.6, 0, 1.1, G.sp * .2, 0x7affe0, .14, .9, -.3, 3); } } } }; }
 // ---------- joined to the game ----------
 { const se = stepEvent, ee = endEvent, sv = startEvent, rv = revive, st = storm, sg = stepGrade, tm = toMenu, sr = startRun;
-  startEvent = function (k) { if (k == 'pirates' && !AR.ready) { AR.load(); k = pick(['tsunami', 'meg'].filter(q => q != G.lastEv)); } sv(k); };
+  startEvent = function (k) { if (k == 'pirates' && !AR.ready) { AR.now = 1; AR.load(); k = pick(['tsunami', 'meg'].filter(q => q != G.lastEv)); } sv(k); };
   stepEvent = function (dt) { if (G.ev.k == 'pirates') arStep(dt); else se(dt); }; endEvent = function (q) { arStop(); ee(q); };
   revive = function () { rv(); const e = G.ev; if (e && e.k == 'pirates' && e.att) { for (const a of e.att) arFree(a); e.att = []; AR.balls = []; AR.shells = []; AR.oilT = 0; e.nd = G.D + G.sp * 2.4 + 16; e.fr = P.lane; } };
   storm = function (dt) { st(dt); const w = AR.on ? 1 : 0; AR.k += (w - AR.k) * Math.min(1, dt * 1.2); AR.lt = Math.max(0, (AR.lt || 0) - dt * 2.4); if (AR.k > .01) sunL.intensity *= 1 - .30 * AR.k; if (AR.on && AR.lt > .02) { sunL.intensity += AR.lt * .5; } };
   const c1 = new THREE.Color(0x0c1c2c), c2 = new THREE.Color(0x3a1208), h1 = new THREE.Color(0xcfe0e6), h2 = new THREE.Color(0xffc89a), cc = new THREE.Color(); stepGrade = function (dt, now) { sg(dt, now); const e = G.ev; AR.red += ((AR.on && e && e.ph > 1 ? 1 : 0) - AR.red) * Math.min(1, dt * .8); if (AR.k > .02) { const k = Math.min(1, dt * 2.2) * AR.k; gr.sh.lerp(cc.copy(c1).lerp(c2, AR.red), k * .5); gr.hi.lerp(cc.copy(h1).lerp(h2, AR.red), k * .45); } };
-  toMenu = function () { tm(); if (!AR.on) arHide(); }; startRun = function (...a) { arHide(); return sr(...a); };
+  toMenu = function () { tm(); if (!AR.on) arHide(); }; startRun = function (...a) { arHide(); const r = sr(...a); try { h3Trim(); } catch (e) { } return r; };
   const bl = KR.load; KR.load = () => { const p = bl(); if (!AR.p) Promise.resolve(p).then(() => setTimeout(AR.load, 2500)); return p; };
 }
 

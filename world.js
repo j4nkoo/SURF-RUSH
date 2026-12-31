@@ -37,6 +37,12 @@ function texHeal(t) { // first simply again, then without the small copies, then
 function texCheck() { if (typeof hero == 'undefined') return; const S = new Set(); hero.traverse(m => { for (const q of [].concat(m.material || [])) if (q.map && q.map.isTexture) S.add(q.map); }); for (const t of S) if (texEmpty(t)) texHeal(t); }
 const PAINTCTX = { willReadFrequently: true }; // painted by the processor, not by the graphics chip
 const VIEW = 175;
+// packed models: the browser's own unpacker where it has one, it is many times faster
+const b64 = Uint8Array.fromBase64 ? s => Uint8Array.fromBase64(s) : s => { const a = atob(s), n = a.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = a.charCodeAt(i); return u; };
+const P22 = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2)), W22 = Uint16Array.from(P22, x => Math.round(x * 65535));
+// long work is cut into small bites, so the picture never stops for it: while you surf one bite in every other frame
+const rest = () => !window.ready ? Promise.resolve() : new Promise(r => setTimeout(r, G.s == 'run' ? 34 : 4));
+const inMenu = async (max = 45) => { for (let i = 0; i < max && G.s == 'run'; i++) await new Promise(r => setTimeout(r, 1000)); }; // heavy things wait for a menu
 // six levels, from a simple Android phone to a desktop. pr: pixels, ref: mirror size, sh: shadow map, mb: blur samples, lod: from where on the light models are used, env: sky light in every material
 const TIERS = [
   { pr: .85, ref: 0, sh: 0, mb: 0, lod: 14, env: 0, tex: 256 }, { pr: 1.1, ref: 0, sh: 0, mb: 0, lod: 24, env: 0, tex: 256 }, { pr: 1.3, ref: .30, sh: 768, mb: 0, lod: 30, env: 1, tex: 512 },
@@ -44,6 +50,7 @@ const TIERS = [
 let TI = 3, TQ = TIERS[3], rScale = 1, cutRef = false;
 const canvas = document.getElementById('sea');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.debug.checkShaderErrors = !!window.SHC; // asking for errors makes the phone wait for every shader
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(64, 1, .1, 700);
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -107,7 +114,7 @@ const sea = new THREE.Mesh(seaGeo(90, 150), new THREE.ShaderMaterial({
     float fr=.03+.97*pow(1.-max(dot(N,V),0.),4.);
     vec3 col=mix(uDeep*.92,uShal,clamp(.36+vH*.8+(c2-.3)*.5,0.,1.));
     // clear shallows: the sand bottom shows through close to the islands, with light webs dancing on it
-    float sd=99.; for(int i=0;i<6;i++){ vec4 q=uIsl[i]; vec2 d=vec2(vW.x,vW.z)-q.xy; float dl=dot(d,d),lm=q.z*1.18+12.; if(q.w<.5||dl>lm*lm) continue; float a=atan(d.y,d.x); float s=sqrt(dl)-q.z*(1.+.10*sin(a*3.+q.x)+.06*sin(a*5.+q.y*0.+q.x*2.)); sd=min(sd,s); }
+    float sd=99.; for(int i=0;i<6;i++){ vec4 q=uIsl[i]; if(q.y>900.) break; vec2 d=vec2(vW.x,vW.z)-q.xy; float dl=dot(d,d),lm=q.z*1.18+12.; if(q.w<.5||dl>lm*lm) continue; float a=atan(d.y,d.x); float s=sqrt(dl)-q.z*(1.+.10*sin(a*3.+q.x)+.06*sin(a*5.+q.y*0.+q.x*2.)); sd=min(sd,s); }
     float big=texture2D(uNs,(p*.55+vec2(0.,uT*.2))*.03125).b, fine=texture2D(uNs,(p*2.3-vec2(uT*.35,uT*.1))*.03125).a, fb=big*.6+fine*.4;
     // the shallow shelf along the banks: sand, weed and coral under clear water
     float ax=abs(vW.x), shelf=uBk*smoothstep(4.9,8.6,ax+(big-.5)*2.6+.7*sin(p.y*.09+sign(vW.x)))*smoothstep(26.,15.,ax), dep=max(smoothstep(9.5,.4,sd+(big-.5)*3.),shelf*.92); if(dep>.001){ float cau=pow(1.-abs(c1*1.7-.75),4.); vec3 sand=mix(vec3(.95,.86,.64),vec3(1.),.12)*(.80+.5*cau); vec3 bot=mix(uShal*1.12,sand,.25+.5*dep*dep); if(shelf>.02&&near>.0){ float q1=texture2D(uNs,p*.021+.3).b, q2=texture2D(uNs,p*.09).a, q3=texture2D(uNs,p*.052+.61).b; vec3 cc=mix(mix(vec3(.10,.36,.24),vec3(.95,.38,.42),smoothstep(.45,.62,q3)),vec3(.98,.66,.22),smoothstep(.66,.76,q3)); bot=mix(bot,mix(cc,uShal,.35)*(.6+.5*q2),smoothstep(.50,.60,q1*.7+q2*.3)*.72*near*shelf); } col=mix(col,bot,dep*.86); fr*=1.-.55*dep; }
@@ -127,7 +134,7 @@ const sea = new THREE.Mesh(seaGeo(90, 150), new THREE.ShaderMaterial({
     float far=1.-smoothstep(60.,150.,vZ), web=smoothstep(.50,.72,c1)*smoothstep(.42,.75,fb)*near*.55;
     float cap=smoothstep(.34-.16*uSt,.62-.1*uSt,vH+(fb-.5)*.55)*smoothstep(.40,.70,fine*.6+big*.5)*far*(.55+.45*uSt);
     float surfF=0.; if(sd<8.){ float bd=fract(sd*.30+uT*.16+big*.35); surfF=smoothstep(.62,.95,bd)*smoothstep(6.5,1.,sd)*smoothstep(.30,.62,fb)+smoothstep(1.1,.1,abs(sd)+fine*.5); }
-    float hull=0.; for(int i=0;i<6;i++){ vec4 q=uObs[i]; vec2 d=abs(vec2(vW.x,vW.z)-q.xy)-q.zw; float s=length(max(d,0.))+min(max(d.x,d.y),0.); hull=max(hull,smoothstep(1.15,.05,s+(fb-.35)*1.1)); }
+    float hull=0.; for(int i=0;i<6;i++){ vec4 q=uObs[i]; if(q.y>900.) break; vec2 d=abs(vec2(vW.x,vW.z)-q.xy)-q.zw; float s=length(max(d,0.))+min(max(d.x,d.y),0.); hull=max(hull,smoothstep(1.15,.05,s+(fb-.35)*1.1)); }
     float fo=clamp(web+cap+surfF*.9+hull*.85+clamp(vRg*1.6,0.,1.)*smoothstep(.3,.6,fb),0.,1.);
     col=mix(col,uFoam*(.86+.14*N.y)*(1.-.18*(1.-fine)),fo);
     vec3 R=reflect(-V,N); float s=max(dot(R,uSd),0.);
@@ -196,7 +203,7 @@ function guessTier() {
   if (mem <= 3) t = 0; else if (mem <= 4 || cpu <= 4) t = Math.min(t, 1); return t;
 }
 // the graphics chip was reset (phone short of memory, or a long time in the background): make again what only lived there
-canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { for (const r of CV) { const t = r.deref(); if (t) t.needsUpdate = true; } noiseTex.needsUpdate = true; envRT = null; pmrem = new THREE.PMREMGenerator(renderer); bakeEnv(); sunL.shadow.map = null; seaU.uSh.value = 0; hadVP = false; resize(); if (window.warmAgain) warmAgain(); }, 0));
+canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { for (const r of CV) { const t = r.deref(); if (t) t.needsUpdate = true; } noiseTex.needsUpdate = true; envRT = null; pmrem = new THREE.PMREMGenerator(renderer); bakeEnv(); sunL.shadow.map = null; seaU.uSh.value = 0; hadVP = false; resize(); makeTextures(TQ.tex); if (window.warmAgain) warmAgain(); }, 0));
 const wantTier = () => save.q == 'low' ? 1 : save.q == 'mid' ? 3 : save.q == 'high' ? 5 : save.tier ?? (save.tier = guessTier());
 function setTier() { // new shaders are needed, so this only happens in a menu
   TI = wantTier(); TQ = TIERS[TI]; { const n = TI < 2 ? 54 : 90; if (sea.geometry.parameters.widthSegments != n) { sea.geometry.dispose(); sea.geometry = seaGeo(n, n / .6); } } const d = sea.material.defines, n = TI < 2 ? 0 : TI < 4 ? 4 : 6, l = TI < 2 ? 1 : 0;
@@ -207,7 +214,10 @@ function setTier() { // new shaders are needed, so this only happens in a menu
 function applyQ(w, h, pr) { const q = pr * rScale; if (TQ.ref) refRT.setSize(Math.round(w * q * TQ.ref), Math.round(h * q * TQ.ref)); seaU.uRef.value = refRT.texture; sizePost(TQ.mb, w, h, q); }
 const was = [], sw = [];
 function draw() {
-  renderer.shadowMap.autoUpdate = true;
+  renderer.shadowMap.autoUpdate = true; scene.updateMatrixWorld(); if (camera.parent === null) camera.updateMatrixWorld(); if (window.ldFill) ldFill(TQ.ref && !cutRef && worldI != DEEP); scene.autoUpdate = false; // positions are worked out once, not for every pass
+  try { draw_(); } finally { scene.autoUpdate = true; }
+}
+function draw_() {
   { const f = TI < 2 && G.s == 'run' && G.cin < 0; if (!!rider.far !== f) lod(rider.g, rider.far = f); }
   seaU.uRq.value = TQ.ref && !cutRef && worldI != DEEP ? 1 : 0;
   if (seaU.uRq.value) {
@@ -217,7 +227,7 @@ function draw() {
     sw.length = 0; scene.traverseVisible(m => { const g = m.geometry && LO.get(m.geometry); if (g) { sw.push(m); m.geometry = g; } });
     renderer.setRenderTarget(refRT); renderer.render(scene, refCam); renderer.setRenderTarget(null);
     for (const m of sw) m.geometry = HI.get(m.geometry);
-    noRef.forEach((m, i) => m.visible = was[i]); renderer.shadowMap.autoUpdate = false; // the shadow map is still fresh
+    noRef.forEach((m, i) => m.visible = was[i]); if (window.ldFill) ldFill(); renderer.shadowMap.autoUpdate = false; // the shadow map is still fresh
   }
   if (sunL.castShadow && sunL.shadow.map) { seaU.uSM.value = sunL.shadow.map.texture; seaU.uSh.value = 1; }
   renderFinal();
@@ -334,7 +344,7 @@ const pool = {}, protoM = {}, protoS = {};
 // ready-made models (geo-*.js): built, shaded and simplified in advance, so the phone only has to unpack them
 const GEO = {}, geoFile = {}, GMAT = () => ({ MAT, GLOSS, GOLD, GLOW, TENT });
 function geoIn(s) {
-  const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer), n = v.getUint32(0, true), a = v.getUint32(4, true), e = v.getUint32(8, true), big = n > 65535; let q = 36; const lo = [0, 1, 2].map(k => v.getFloat32(12 + k * 4, true)), sz = [0, 1, 2].map(k => v.getFloat32(24 + k * 4, true));
+  const u = b64(s), v = new DataView(u.buffer), n = v.getUint32(0, true), a = v.getUint32(4, true), e = v.getUint32(8, true), big = n > 65535; let q = 36; const lo = [0, 1, 2].map(k => v.getFloat32(12 + k * 4, true)), sz = [0, 1, 2].map(k => v.getFloat32(24 + k * 4, true));
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), L = new Float32Array(n), S = new Float32Array(n), U = new Float32Array(n * 2), Z = new Uint16Array(u.buffer, q, n * 3); for (let i = 0; i < n * 3; i++) P[i] = lo[i % 3] + Z[i] / 65535 * sz[i % 3]; q += n * 6;
   const I = new (big ? Uint32Array : Uint16Array)(a), J = new (big ? Uint32Array : Uint16Array)(e); if (n % 2) q += 2; const st = big ? 4 : 2; I.set(new (big ? Uint32Array : Uint16Array)(u.buffer, q, a)); q += a * st; J.set(new (big ? Uint32Array : Uint16Array)(u.buffer, q, e)); q += e * st;
   const W = new Int8Array(u.buffer, q, n * 3); for (let i = 0; i < n * 3; i++) N[i] = W[i] / 127; q += n * 3; for (let i = 0; i < n * 3; i++) { const c = u[q + i] / 255; C[i] = c * c; } q += n * 3; for (let i = 0; i < n; i++) { L[i] = u[q + i] - 1; S[i] = u[q + n + i] / 255; }

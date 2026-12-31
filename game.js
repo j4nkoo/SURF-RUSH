@@ -554,7 +554,9 @@ function paceEnd() { // after a run: remember what this phone can do
 }
 function frame(now) {
   if (!manual) requestAnimationFrame(frame);
-  const el = now - last; if (save.fps == 30 && el < 31) return; last = now; const dt = Math.min(.05, el / 1000);
+  const el = now - last; if (save.fps == 30 && el < 31) return;
+  if (G.s != 'run' && G.s != 'intro' && el < (G.s == 'pause' ? 240 : 15.2)) return; // a still picture needs no sixty new ones a second, and a menu never more than sixty
+  last = now; const dt = Math.min(.05, el / 1000);
   pace(el);
   if (G.s != 'pause') update(dt); draw();
 }

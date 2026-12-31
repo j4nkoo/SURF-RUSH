@@ -4,7 +4,7 @@ const TXS = [.5, .5, .4, .3, .35, .8, .9, .28, .55, .35, .8, .4, 1, .5, .2]; // 
 const texU = { uTex: { value: null } };
 function makeTextures(size) {
   if (!renderer.capabilities.isWebGL2) return;
-  const n = TXS.length, data = new Uint8Array(size * size * 4 * n), rt = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false }), U = { L: { value: 0 }, S: { value: size } };
+  const n = TXS.length, rt = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false }), U = { L: { value: 0 }, S: { value: size } };
   const m = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `precision highp float; precision highp int; varying vec2 vU; uniform float L,S;
   float h1(vec2 p){ vec3 a=fract(vec3(p.xyx)*.1031); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
   vec2 h2(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.xx+a.yz)*a.zy); }
@@ -37,9 +37,9 @@ function makeTextures(size) {
   }
   void main(){ float e=1./S; vec3 c=mt(vU); float x=mt(fract(vU+vec2(e,0.))).x-mt(fract(vU-vec2(e,0.))).x,y=mt(fract(vU+vec2(0.,e))).x-mt(fract(vU-vec2(0.,e))).x; vec3 n=normalize(vec3(-x/(2.*e)*.55,-y/(2.*e)*.55,1.)); gl_FragColor=vec4(n.xy*.5+.5,c.y,clamp(c.z,0.,1.)); }` });
   const sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), cm = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); m.blending = THREE.NoBlending; q.frustumCulled = false; sc.add(q);
-  for (let i = 0; i < n; i++) { U.L.value = i; renderer.setRenderTarget(rt); renderer.render(sc, cm); renderer.readRenderTargetPixels(rt, 0, 0, size, size, data.subarray(i * size * size * 4, (i + 1) * size * size * 4)); }
-  renderer.setRenderTarget(null); rt.dispose(); m.dispose();
-  const t = new THREE.DataTexture2DArray(data, size, size, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
+  const old = texU.uTex.value, t = new THREE.DataTexture2DArray(null, size, size, n), gl = renderer.getContext(); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; renderer.initTexture(t);
+  const h = renderer.properties.get(t).__webglTexture; for (let i = 0; i < n; i++) { U.L.value = i; renderer.setRenderTarget(rt); renderer.render(sc, cm); renderer.state.activeTexture(gl.TEXTURE0); renderer.state.bindTexture(gl.TEXTURE_2D_ARRAY, h); gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, 0, 0, size, size); } // copied from chip to chip, never through the processor
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY); renderer.setRenderTarget(null); rt.dispose(); m.dispose(); if (old) old.dispose();
   texU.uTex.value = t; seaU.uTex.value = t; seaU.uRip.value = 1;
 }
 // Adds the layered textures to a standard material: projected along the model's axes, so nothing stretches

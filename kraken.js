@@ -46,7 +46,7 @@ const krEyeM = () => { const m = new THREE.MeshStandardMaterial({ color: 0xfffff
       vec3 w=vec3(.42,.20,.04)*(1.-.4*smoothstep(.8,1.,d)); float pu=smoothstep(1.,.86,length(q/vec2(uPu*.42+.03,.56))); c=mix(w,c,iris); c=mix(c,vec3(.01,.0,.02),pu*iris); diffuseColor.rgb=c*.55; totalEmissiveRadiance+=c*(1.-pu*iris)*uEy; }`); krFog(s); }; return m; };
 
 // ---------- the model ----------
-const krBuf = (s, T) => { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return new T(u.buffer); };
+const krBuf = (s, T) => new T(b64(s).buffer);
 function krGeo(D, skin) {
   const p = krBuf(D.p, Int16Array), n = p.length / 3, c = krBuf(D.c, Uint8Array), q = krBuf(D.q, Uint8Array), P = new Float32Array(n * 3), C = new Float32Array(n * 3), K = new Float32Array(n * 2), A = {};
   for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { P[i * 3 + k] = p[i * 3 + k] * D.s; C[i * 3 + k] = Math.pow(c[i * 4 + k] / 255, 2.2); } K[i * 2] = c[i * 4 + 3] / 255; K[i * 2 + 1] = q[i] / 255; }

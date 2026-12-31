@@ -1,7 +1,7 @@
 // Season characters and objects: sculpted in high detail, detail painted into textures, drawn with light on every edge
 const RIM = { value: new THREE.Color(.55, .75, 1) }, PGLOW = { value: 1 }, PROD = {}, proTex = {}, proMats = {};
 function proGeo(o) {
-  if (o.geo) return o.geo; const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }, n = o.n, g = new THREE.BufferGeometry(), q = dec(o.p, Uint16Array), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = o.lo[i % 3] + q[i] / 65535 * o.sz[i % 3];
+  if (o.geo) return o.geo; const dec = (s, T) => new T(b64(s).buffer), n = o.n, g = new THREE.BufferGeometry(), q = dec(o.p, Uint16Array), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = o.lo[i % 3] + q[i] / 65535 * o.sz[i % 3];
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(dec(o.N, Int8Array), 3, true)); const u = dec(o.u, Uint16Array), U = new Float32Array(n * 2); for (let i = 0; i < n * 2; i++) U[i] = u[i] / 65535; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(dec(o.i, n < 65536 ? Uint16Array : Uint32Array), 1));
   if (o.si) { g.setAttribute('skinIndex', new THREE.BufferAttribute(dec(o.si, Uint8Array), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(dec(o.sw, Uint8Array), 4, true)); } for (const k of ['p', 'N', 'u', 'i', 'si', 'sw']) delete o[k]; return o.geo = g;
 }
