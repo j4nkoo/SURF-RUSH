@@ -48,7 +48,7 @@ function h3Hand(Q, h, cq, cp3) { // hands go round the head and the cap, not thr
 // ---------- size and solid bodies ----------
 // in the water a surfer is small next to the boats; on land, in the menus, you see him close
 const H3K = { run: .86, land: 1.2 }, h3On = () => G.s != 'menu' || G.pvs > 0;
-function h3Size(r) { const on = h3On(), k = on ? H3K.run : H3K.land; if (r.inner.scale.x != k) r.inner.scale.setScalar(k); if (on && !(P.dead > 0)) r.inner.position.y += .074; } // the soles stand on the deck, not in it
+function h3Size(r) { const on = h3On(), k = on ? H3K.run : H3K.land; if (r.inner.scale.x != k) r.inner.scale.setScalar(k); if (on) r.inner.position.y += P.dead > 0 ? Math.min(1, P.dead / .8) * (H3K.land - k) * (r.Q.S[1] + .10) : .074; } // the soles stand on the deck, not in it
 // how thick the body is all around, measured once from the model itself
 function h3Shape(D, g) {
   const Q = D.Q, p = g.attributes.position, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, n = p.count, NM = [...BN, 'jaw'], A = 24, V = [], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(...a), ax = (v, a, b) => { const d = sub(b, a), L = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], q = sub(v, a), t = (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / L; return [t * Math.sqrt(L), len([q[0] - d[0] * t, q[1] - d[1] * t, q[2] - d[2] * t])]; };

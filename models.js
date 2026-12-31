@@ -248,6 +248,7 @@ const SCENERY = { // the other islands are in models-hd.js
 const RIDERS = [
   { id: 'kai', n: 'Kai', r: 0, cost: 0, sq: '', en: 'The surfer otter, always first in the water.' },
   { id: 'reef', n: 'Reef', r: 3, cost: 0, sq: '', en: 'A shark with a big grin and a soft heart.' },
+  { id: 'coco', n: 'Coco', r: 0, cost: 2000, sq: '', en: 'A monkey who swings into every wave.' },
   { id: 'sunny', n: 'Sunny', r: 0, cost: 1500, sq: '', en: 'A seal who brings the beach party with him.' },
   { id: 'pip', n: 'Pip', r: 0, cost: 2500, sq: '', en: 'A small penguin with a very big jump.' },
   { id: 'koa', n: 'Koa', r: 2, cost: 5000, sq: '', en: 'A calm turtle. The wave will wait for him.' },
