@@ -365,7 +365,8 @@ function pose(dt) {
   // the board rides the water: nose and rails follow the slope under it, late and a little too far, like foam and fibreglass do
   const low = P.y < .3 && !P.dead, D = G.D, wx = (waveH(P.x + .7, 0, D, t) - waveH(P.x - .7, 0, D, t)) / 1.4, wz = (waveH(P.x, -1.3, D, t) - waveH(P.x, 1.3, D, t)) / 2.6, S = po.s, wp = spr(S, 'wp', low ? wz * 2.3 : 0, 9, .42, dt), wr = spr(S, 'wr', low ? wx * 1.7 : 0, 8, .4, dt), yw = spr(S, 'yaw', G.s == 'run' && !P.dead ? -ln * .20 : 0, 10, .55, dt), wb = low && !P.dead ? Math.sin(t * 7.3) * .012 * Math.min(1, G.sp / 40) : 0;
   const cv = G.s == 'run' && !P.dead && !P.air && !(P.duck > 0) && !(G.on && G.on.pod) ? 1 : 0; po.cv = (po.cv || 0) + (cv - (po.cv || 0)) * (1 - Math.exp(-dt * 5)); const ca = Math.sin(t * 2.3) * po.cv, cb = Math.cos(t * 2.3) * po.cv; P.roll += ca * -.085; // carving from rail to rail
-  hero.rotation.set(po.pit * (P.dead ? 1 : .8) + wp + wb + Math.sin(t * 4.6 + .6) * .022 * po.cv, yw + cb * .11 + P.spinA, P.roll + po.roll + wr + Math.sin((P.spin || 0) * Math.PI) * -.28);
+  po.sl = (po.sl || 0) + ((G.s == 'run' && !P.dead && P.onR ? P.sl || 0 : 0) - (po.sl || 0)) * (1 - Math.exp(-dt * (P.onR ? 26 : 7)));
+  hero.rotation.set(po.sl + po.pit * (P.dead ? 1 : .8) + wp + wb + Math.sin(t * 4.6 + .6) * .022 * po.cv, yw + cb * .11 + P.spinA, P.roll + po.roll + wr + Math.sin((P.spin || 0) * Math.PI) * -.28);
 }
 
 // ---------- main update ----------
@@ -389,16 +390,17 @@ function update(rdt) {
     // lane
     const tx = (P.lane - 1) * LANE; P.x += (tx - P.x) * (1 - Math.exp(-rdt * (13 + G.sp * .12)));
     // ground: containers and ramps
-    let gr = 0, onR = false;
-    for (const o of G.objs) { if (o.dead || !(o.f.plat || o.f.ramp)) continue; const z = G.D - o.d; if (Math.abs(P.x - o.x) > (o.f.w == 3 ? 6 : 1.05) || Math.abs(z) > o.f.hl) continue; if (o.f.plat) { if (P.y > o.f.plat - .5) gr = Math.max(gr, o.f.plat); } else { gr = Math.max(gr, o.f.cv ? wvG(o, z) : (z + o.f.hl) / (2 * o.f.hl) * 1.75); onR = true; } }
+    let gr = 0, onR = false; P.sl = 0;
+    for (const o of G.objs) { if (o.dead || !(o.f.plat || o.f.ramp)) continue; const z = G.D - o.d; if (Math.abs(P.x - o.x) > (o.f.w == 3 ? 6 : 1.05) || Math.abs(z) > o.f.hl) continue; if (o.f.plat) { if (P.y > o.f.plat - .5) gr = Math.max(gr, o.f.plat); } else { gr = Math.max(gr, o.f.cv ? wvG(o, z) : (z + o.f.hl) / (2 * o.f.hl) * 1.75); onR = true; P.sl = Math.max(P.sl, o.f.cv ? wvT(o, z) : Math.atan(1.75 / (2 * o.f.hl))); } }
     if (P.onR && !onR && !P.air && !(G.fx.rocket > 0)) { P.vy = 14; P.air = true; P.spin = 1; P.turns = P.tn = 1; P.spr = .98; P.trk = 0; P.sp1 = true; Snd.play('jump'); splash(P.x, 1.6, 1.3); if (!save.tk) { save.tk = 1; UI.pop(L('Rrëshqit lart: 720°!', 'Swipe up: 720°!')); } }
     P.onR = onR && !P.air;
     if (G.fx.rocket > 0 || G.fx.hover > 0) { const ty = G.fx.rocket > 0 ? 5.6 : 4; P.y += (ty - P.y) * (1 - Math.exp(-rdt * 5)); P.vy = 0; P.air = false; P.fly = true; }
     else {
       if (P.fly) { P.fly = false; P.air = true; }
       if (!P.air && P.y > gr + .05 && !onR) { P.air = true; P.vy = 0; }
-      if (P.air) { P.vy -= 30 * dt; P.y += P.vy * dt; if (P.y <= gr && P.vy <= 0) { P.y = gr; P.air = false; const hv0 = Math.min(1.6, -P.vy / 11); P.squash = .22; landTrick(); G.shake = Math.max(G.shake || 0, .06 * hv0); if (gr < .1) { splash(P.x, .4, .5 + hv0 * .8); if (hv0 > 1) ringWave(P.x, 0, .16 * hv0); Snd.play('land'); } if (P.wantDuck) { P.duck = .8; P.wantDuck = false; } P.vy = 0; } } else P.y += (gr - P.y) * (1 - Math.exp(-dt * 25));
+      if (P.air) { P.vy -= 30 * dt; P.y += P.vy * dt; if (P.y <= gr && P.vy <= 0) { P.y = gr; P.air = false; const hv0 = Math.min(1.6, -P.vy / 11); P.squash = .22; landTrick(); G.shake = Math.max(G.shake || 0, .06 * hv0); if (gr < .1) { splash(P.x, .4, .5 + hv0 * .8); if (hv0 > 1) ringWave(P.x, 0, .16 * hv0); Snd.play('land'); } if (P.wantDuck) { P.duck = .8; P.wantDuck = false; } P.vy = 0; } } else { if (onR && P.g0 > 0 && gr > P.g0) P.y = Math.min(gr, P.y + gr - P.g0); P.y += (gr - P.y) * (1 - Math.exp(-dt * 25)); }
     }
+    P.g0 = onR ? gr : 0;
     P.duck = Math.max(0, P.duck - dt);
     if (P.duck > 0 && P.duck < .12) for (const o of G.objs) if (o.f.bot && !o.dead) { const z = G.D - o.d; if (z < o.f.hl + .9 && z > -G.sp * .3 - o.f.hl) { P.duck = .12; break; } } // stay down until the bridge has passed
     // spawn
@@ -463,7 +465,7 @@ function update(rdt) {
 
   // hero
   const w0 = waveH(P.x, 0, G.D, G.t), wF = waveH(P.x, -1.2, G.D, G.t), wB = waveH(P.x, 1.2, G.D, G.t), low = P.y < .3;
-  pose(rdt); hero.position.set(P.x, P.y + spr(po.s, 'hv', w0, 15, .55, rdt) + .12, 0);
+  pose(rdt); hero.position.set(P.x, P.y + spr(po.s, 'hv', w0, 15, .55, rdt) + .12 + (po.sl || 0) * .5, 0);
   const hov = boardD.id == 'halo' ? .14 : 0; boardPivot.position.y = hov * .5 - throneO.k * 1.6; boardPivot.visible = throneO.k > .55 ? false : throneO.k > .01 || po.thr ? true : boardPivot.visible; po.thr = throneO.k > .01;
   if (P.dead) stepFall(rdt); else { if (boardPivot.parent === scene) fallEnd(); boardPivot.rotation.set(0, G.s == 'menu' ? (po.stg || 0) * 1.5708 : 0, 0); boardPivot.position.x = boardPivot.position.z = 0; }
   hero.visible = !(G.grace > 0 && run && !G.shield && Math.sin(G.t * 40) > .3);
