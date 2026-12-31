@@ -33,7 +33,7 @@ const ldM4 = new THREE.Matrix4(), ldQ = new THREE.Quaternion(), ldP = new THREE.
 async function ldMake(id) { // turns a file into instanced meshes, one piece after the other
   if (LD.k[id] || !WD[id]) return; const W = WD[id], K = { near: [], big: [], all: {} }; LD.mat = LD.mat || ldMat();
   for (const k in W) { await rest(); const D = W[k], A = { position: new THREE.BufferAttribute(scl(krBuf(D.p, Int16Array), D.s), 3), normal: new THREE.BufferAttribute(pad4(krBuf(D.n, Int8Array), Int8Array, 0), 4, true), color: new THREE.BufferAttribute(pad4(krBuf(D.c, Uint8Array), Uint16Array, 65535, W22), 4, true), kk: new THREE.BufferAttribute(krBuf(D.k, Uint8Array), 4, true) };
-    const tn = k[0] == 't' || k[0] == 'g', big = k[0] == 'l' || tn, n = tn ? 9 : big ? 6 : LDN, L = [D.i, D.l].map((ix, far) => { const g = new THREE.BufferGeometry(); for (const q in A) g.setAttribute(q, A[q]); g.setIndex(new THREE.BufferAttribute(krBuf(ix, Uint16Array), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 999); const m = new THREE.InstancedMesh(g, LD.mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = !big || tn; m.receiveShadow = !far; m.visible = false; scene.add(m); return m; });
+    const tn = k[0] == 't' || k[0] == 'g', big = k[0] == 'l' || tn, n = tn ? 9 : big ? 9 : LDN, L = [D.i, D.l].map((ix, far) => { const g = new THREE.BufferGeometry(); for (const q in A) g.setAttribute(q, A[q]); g.setIndex(new THREE.BufferAttribute(krBuf(ix, Uint16Array), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 999); const m = new THREE.InstancedMesh(g, LD.mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = !big || tn; m.receiveShadow = !far; m.visible = false; scene.add(m); return m; });
     let r = 0, zr = 0; const P = A.position.array; for (let i = 0; i < P.length; i += 3) { r = Math.max(r, P[i]); zr = Math.max(zr, Math.abs(P[i + 2])); } let top = 0; for (let i = 1; i < P.length; i += 3) top = Math.max(top, Math.abs(P[i])); K.all[k] = { L, w: r, h: zr, big, R: Math.hypot(r, zr, top) }; W[k] = null; if (window.ready) { await rest(); warm([L[0]]); } if (!tn) (big ? K.big : K.near).push(k); }
   WD[id] = null; if (!window.ready) warm(Object.values(K.all).map(a => a.L[0])); LD.k[id] = K;
 }
@@ -58,15 +58,16 @@ function ldAdd(D) {
       else { let k = ldPick(X.s, 1), p = scPool[k] || (scPool[k] = []), o = p.pop(); if (!o) { o = copyOf(protoS, k, SCENERY, 1); o.palms = o.children.filter(c => c.name == 'palm'); } const bt = ['superyacht', 'sailboat', 'galleon'].includes(k), sc = rnd(.8, 1.05), R = SRAD[k] || 6; o.scale.setScalar(sc); o.rotation.y = bt ? rnd(-.35, .35) + (Math.random() < .5 ? Math.PI : 0) : s ? -.45 : .45; scene.add(o); scen.push({ o, k, d: d + R, x: sd * (rnd(17, 20) + Math.max(0, R - 4)), r: R * sc, sh: SHORE.has(k) }); LD.bx[s] = d + R * 2 + rnd(3, 9); } }
   }
 }
-function ldDraw(D) { LD.D = D; for (const L of [LD.near, LD.big]) { let j = 0; for (let i = 0; i < L.length; i++) { const q = L[i]; if (D - q.d <= (q.a.big ? 30 : 20)) L[j++] = q; } L.length = j; } ldFree(); }
+// in a run what is behind you is gone; in the intro, the menus and the opening shot the camera looks back, so it stays until it is far away
+function ldDraw(D) { LD.D = D; const back = G.s == 'run' && !(G.cin >= 0) && !cutRef ? 0 : 75; for (const L of [LD.near, LD.big]) { let j = 0; for (let i = 0; i < L.length; i++) { const q = L[i]; if (D - q.d <= (q.a.big ? 30 : 20) + back) L[j++] = q; } L.length = j; } ldFree(); }
 const ldFr = new THREE.Frustum(), ldVP = new THREE.Matrix4(), ldSp = new THREE.Sphere();
 const ldSees = (x, y, z, r) => { ldSp.center.set(x, y, z); for (let i = 0; i < 4; i++) { const p = ldFr.planes[i]; if (Math.abs(p.normal.y) < .5 && p.distanceToPoint(ldSp.center) < -r) return false; } return true; }; // left and right only: the mirror in the water looks from below
 window.ldFill = mirror => { // right before the picture is drawn, with the camera where it really is: near pieces first, so they hide the far ones
   const D = LD.D; if (D === undefined) return; ldFr.setFromProjectionMatrix(ldVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const id in LD.k) for (const k in LD.k[id].all) for (const m of LD.k[id].all[k].L) m.n = 0;
   const lodZ = Math.min(30, TQ.lod * .62); LD.u.uBp.value = TI < 2 ? 0 : 1;
   for (const L of [LD.near, LD.big]) for (let i = 0; i < L.length; i++) { const q = L[i], z = D - q.d;
-    if (mirror && z < -118) continue; const m = q.a.L[z < -(q.a.big ? lodZ * 1.75 : lodZ) || TI < 1 || mirror ? 1 : 0], x = q.sd * (q.x + LD.open * (q.a.big ? 7 : 16)); if (m.n >= m.instanceMatrix.count || !ldSees(x, 0, z, q.a.R * q.sc + 5)) continue;
-    ldQ.setFromAxisAngle(ldY, (q.sd > 0 ? 0 : Math.PI) + q.r); ldM4.compose(ldP.set(x, q.y - (q.a.big ? 0 : LD.open * 3), z), ldQ, ldS.setScalar(q.sc)); m.setMatrixAt(m.n++, ldM4); }
+    if (mirror && z < -118) continue; const m = q.a.L[Math.abs(z) > (q.a.big ? lodZ * 1.75 : lodZ) || TI < 1 || mirror ? 1 : 0], x = q.sd * (q.x + LD.open * (q.a.big ? 7 : 16)); if (m.n >= m.instanceMatrix.count && (LD.full = (LD.full || 0) + 1) || !ldSees(x, 0, z, q.a.R * q.sc + 5)) continue;
+    ldQ.setFromAxisAngle(ldY, (q.sd > 0 ? 0 : Math.PI) + q.r); ldM4.compose(ldP.set(x, q.y - (q.a.big ? 0 : LD.open * 3) - Math.max(0, z - 74) * .55, z), ldQ, ldS.setScalar(q.sc)); m.setMatrixAt(m.n++, ldM4); }
   tnDraw(D, mirror);
   for (const id in LD.k) for (const k in LD.k[id].all) for (const m of LD.k[id].all[k].L) { m.visible = m.n > 0; if (m.count !== m.n || m.n) { m.count = m.n; m.instanceMatrix.needsUpdate = true; } }
 };
@@ -103,7 +104,7 @@ function tnStep(D) {
 }
 const tnSun = new THREE.Mesh(new THREE.PlaneGeometry(17, 13), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() } }, vertexShader: 'varying vec2 p; void main(){ p=uv; vec4 m=modelViewMatrix*vec4(position,1.); m.y-=m.z*m.z*.0005; gl_Position=projectionMatrix*m; }', fragmentShader: 'varying vec2 p; uniform float uK; uniform vec3 uC; void main(){ float r=length((p-vec2(.5,.34))*vec2(1.,1.15)); gl_FragColor=vec4(mix(uC,vec3(1.),smoothstep(.42,.05,r)*.55),uK*smoothstep(.62,.40,r)); }' })); tnSun.frustumCulled = false; tnSun.renderOrder = 4; tnSun.visible = false; scene.add(tnSun);
 function tnDraw(D, mirror) {
-  let sun = null; for (const t of TN.list) { const K = tnK(t.id); if (!K) continue; const put = (k, z, ry) => { const L = K.all[k].L, m = L[z < (mirror ? -20 : -52) || TI < 1 ? 1 : 0]; if (m.n >= m.instanceMatrix.count || z > 26 || z < -VIEW - 20) return; ldQ.setFromAxisAngle(ldY, ry); ldM4.compose(ldP.set(0, -.12, z), ldQ, ldS.setScalar(1)); m.setMatrixAt(m.n++, ldM4); };
+  let sun = null; for (const t of TN.list) { const K = tnK(t.id); if (!K) continue; const put = (k, z, ry) => { const L = K.all[k].L, m = L[z < (mirror ? -20 : -52) || TI < 1 ? 1 : 0]; if (m.n >= m.instanceMatrix.count && (LD.full = (LD.full || 0) + 1) || z > 26 || z < -VIEW - 20) return; ldQ.setFromAxisAngle(ldY, ry); ldM4.compose(ldP.set(0, -.12, z), ldQ, ldS.setScalar(1)); m.setMatrixAt(m.n++, ldM4); };
     if (t.gate || t.face) put('g0', D - t.s - .5, 0); for (let i = 0; i < t.n; i++) put(i % 2 ? 't1' : 't0', D - t.s - 2 - (i + .5) * TN.SL, 0); if (t.gate) sun = t; }
   tnSun.visible = !!sun; if (sun) { const z = D - sun.s - 2 - sun.n * TN.SL; tnSun.position.set(0, 4.6, z); tnSun.material.uniforms.uC.value.copy(sun.hor); tnSun.material.uniforms.uK.value = sun.done ? Math.max(0, Math.min(1, (-z - 26) / 46)) : 1; }
 }

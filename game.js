@@ -122,7 +122,7 @@ function startRun(at = 0, scene) {
   G.cvAt = 420 + rnd(160); G.cvE = 0; G.near = 0; P.trk = 0; P.sp1 = false; P.spin = 0; hadVP = false; if (G.cin >= 0) { G.cin = -1; UI.cin(false); }
   if (G.ev) endEvent(true); clearAll(); resetScenery(); dress(save.rider, save.board);
   Object.assign(G, { s: 'run', D: 0, sp: 15, score: 0, got: 0, gemsGot: 0, dd: 0, next: save.tut ? 55 : 150, safe: 1, fx: {}, shield: false, second: false, abil: .5, stum: 0, grace: 0, wAt: MAP_FIRST, maps: 0, back: 0, wm: 1, wxT: 11, trk: 0, evn: 0, pc: 0, rk: null, evAt: 560 + rnd(200), rev: 0, rank: 0, slow: 1, run: { jump: 0 }, intro: 1.1, tut: save.tut ? -1 : 0, cnt: 0, lastEv: '' });
-  Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0, wantDuck: false }); if (petOn('shelly')) G.shield = true; if (petOn('solar')) G.second = true; pet.fire = 9;
+  Object.assign(P, { lane: 1, x: 0, y: 0, vy: 0, air: false, duck: 0, dead: 0, wantDuck: false }); if (petOn('nori')) G.shield = true; if (petOn('sol')) G.second = true; pet.fire = 9;
   setWorld(at, true); stepGrade(0, true); Snd.w = WORLDS[at]; Snd.playing = true; Snd.hot = 0; count('runs'); UI.hud(true); if (!scene || calm) UI.world(WORLDS[at]);
   G.cb = G.cf = 0; if (scene && !calm) startCin(); else { G.cin = -1; useBoosts(); if (!save.tut) line(1, 30, 6); }
 }
@@ -221,7 +221,7 @@ function stepEvent(dt) {
       e.n -= dt; if (G.coins.length < 25) { line(pick([0, 1, 2]), G.D + 70, 9); }
       if (e.n <= 0 && e.t < 11.5) { e.n = e.k == 'meg' ? 1.75 : Math.max(.85, 1.7 - G.D / 5000); const l = Math.random() < .65 ? P.lane : pick([0, 1, 2]), ls = [l]; if (G.D > 900 && Math.random() < (e.k == 'meg' ? .35 : Math.min(.8, .3 + G.D / 6000))) ls.push((l + 1 + (Math.random() * 2 | 0)) % 3); Snd.play('warn'); ls.forEach(x => e.st.push({ l: x, t: 0 })); }
     }
-    if (e.t > 13 && !e.st.length) { e.phase = 'out'; e.t = 0; const c = 100 + Math.round(G.D / 100) * 5; G.got += c; G.gemsGot += 3; G.score += 1000; count('event'); if (e.k == 'barrel') { count('wave'); const q = Math.round(400 * G.wm); G.score += q; } G.evn++; if (petOn('nibble')) G.gemsGot += 3; count('coins', c); Snd.play('win'); buzz(80); UI.banner([L('Mbijetove!', 'You survived!'), '+' + c + ' ' + L('monedha', 'coins') + ', +3 ' + L('gurë', 'gems')], 'good'); burst(P.x, 2, -2, 50, [0xffd23f, 0xff5a4e, 0x2fd8ff, 0xffffff], 9, .4, 1.4, 8); Snd.hot = 0; }
+    if (e.t > 13 && !e.st.length) { e.phase = 'out'; e.t = 0; const c = 100 + Math.round(G.D / 100) * 5; G.got += c; G.gemsGot += 3; G.score += 1000; count('event'); if (e.k == 'barrel') { count('wave'); const q = Math.round(400 * G.wm); G.score += q; } G.evn++; if (petOn('mango')) G.gemsGot += 3; count('coins', c); Snd.play('win'); buzz(80); UI.banner([L('Mbijetove!', 'You survived!'), '+' + c + ' ' + L('monedha', 'coins') + ', +3 ' + L('gurë', 'gems')], 'good'); burst(P.x, 2, -2, 50, [0xffd23f, 0xff5a4e, 0x2fd8ff, 0xffffff], 9, .4, 1.4, 8); Snd.hot = 0; }
   }
   // strikes
   marks.forEach((m, i) => { const s = e.st[i]; m.visible = !!s && s.t < (e.k == 'meg' ? 1.25 : 1.05); if (m.visible) { m.position.set((s.l - 1) * LANE, .5, -13); m.material.opacity = .28 + .28 * Math.sin(s.t * 22); } });
@@ -270,7 +270,7 @@ function collect(k, p) {
   if (k == 'shield') { G.shield = true; UI.pop(L('Mburojë', 'Shield')); }
   else if (k == 'boxy' && Math.random() < .2) { const b = pick(Object.keys(BOOST)); save.bst[b]++; UI.pop('+1 ' + L(...BNAME[b])); }
   else if (k == 'boxy') { const g = Math.random() < .25, n = g ? 2 + (rnd(3) | 0) : 25 * (1 + (rnd(4) | 0)); if (g) G.gemsGot += n; else { G.got += n; count('coins', n); } UI.pop('+' + n + ' ' + (g ? L('gurë', 'gems') : L('monedha', 'coins'))); }
-  else { G.fx[k] = (POWERS[k] + (G.on ? 0 : save.pw[k] * 1.2)) * (petOn('gizmo') ? 1.3 : 1); UI.pop({ magnet: 'Magnet', x2: L('Pikë x2', 'Score x2'), rocket: L('Raketë', 'Rocket'), star: L('I pathyeshëm', 'Invincible') }[k]); if (k == 'rocket' && !G.on) { for (let i = 0; i < 4; i++) line(pick([0, 1, 2]), G.D + 25 + i * 26, 11, 6.3, 2.1); G.next = Math.max(G.next, G.D + G.sp * 2); } }
+  else { G.fx[k] = (POWERS[k] + (G.on ? 0 : save.pw[k] * 1.2)) * (petOn('snap') ? 1.3 : 1); UI.pop({ magnet: 'Magnet', x2: L('Pikë x2', 'Score x2'), rocket: L('Raketë', 'Rocket'), star: L('I pathyeshëm', 'Invincible') }[k]); if (k == 'rocket' && !G.on) { for (let i = 0; i < 4; i++) line(pick([0, 1, 2]), G.D + 25 + i * 26, 11, 6.3, 2.1); G.next = Math.max(G.next, G.D + G.sp * 2); } }
 }
 
 // ---------- board superpowers ----------
@@ -382,8 +382,8 @@ function update(rdt) {
 
   if (run && G.cin >= 0) stepCin(dt);
   if (run && !P.dead) {
-    if (G.cin < 0) G.score += ds * (petOn('luma') ? 1.15 : 1) * (G.wm || 1) * (G.fx.x2 > 0 ? 2 : 1) * (1 + level() * .05); const rk = rankOf(G.D); if (!G.on && rk > G.rank && G.cin < 0 && !G.ev) { G.rank = rk; const c = rk * 50; G.got += c; Snd.play('win'); buzz(40); UI.show('rank', fmt(RANKS[rk][0]) + ' m', L('Më shpejt!', 'Faster!') + ' +' + c + ' ' + L('monedha', 'coins'), 1700); } G.dAcc = (G.dAcc || 0) + (G.cin < 0 ? ds : 0); if (G.dAcc > 25) { count('dist', Math.round(G.dAcc)); G.dAcc = 0; }
-    G.abil = Math.min(1, G.abil + dt * (petOn('finn') ? 1.2 : 1) / (ABIL[boardD.a].cd * (1 - (G.on ? 0 : save.bl[boardD.id] || 0) * .1)));
+    if (G.cin < 0) G.score += ds * (petOn('kiwi') ? 1.15 : 1) * (G.wm || 1) * (G.fx.x2 > 0 ? 2 : 1) * (1 + level() * .05); const rk = rankOf(G.D); if (!G.on && rk > G.rank && G.cin < 0 && !G.ev) { G.rank = rk; const c = rk * 50; G.got += c; Snd.play('win'); buzz(40); UI.show('rank', fmt(RANKS[rk][0]) + ' m', L('Më shpejt!', 'Faster!') + ' +' + c + ' ' + L('monedha', 'coins'), 1700); } G.dAcc = (G.dAcc || 0) + (G.cin < 0 ? ds : 0); if (G.dAcc > 25) { count('dist', Math.round(G.dAcc)); G.dAcc = 0; }
+    G.abil = Math.min(1, G.abil + dt * (petOn('pearl') ? 1.2 : 1) / (ABIL[boardD.a].cd * (1 - (G.on ? 0 : save.bl[boardD.id] || 0) * .1)));
     for (const k in G.fx) if (G.fx[k] > 0) { G.fx[k] -= rdt; if (G.fx[k] <= 0) { G.fx[k] = 0; if (k == 'phase') G.grace = Math.max(G.grace, .9); if (k == 'rocket' || k == 'hover') { G.grace = 1.6; P.air = true; P.vy = 0; } } }
     G.grace = Math.max(0, G.grace - dt); G.stum = Math.max(0, G.stum - dt); G.intro = Math.max(0, G.intro - rdt);
     // lane
@@ -450,8 +450,8 @@ function update(rdt) {
   for (let i = G.coins.length - 1; i >= 0; i--) {
     const c = G.coins[i], z = G.D - c.d; if (z > 8) { G.coins.splice(i, 1); continue; }
     if (run && !P.dead) {
-      if (z > -14 && z < 4 && (mag || z > -6 && Math.abs(c.x - P.x) < 2.7 && petOn('coco'))) { const k = 1 - Math.exp(-dt * 11); c.x += (P.x - c.x) * k; c.y += (P.y + 1 - c.y) * k; c.d += (G.D - c.d) * k * .5; }
-      if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { if (c.q) crateGot(c); const v = (G.fx.gold > 0 ? 3 : G.on && G.fx.x2 > 0 ? 2 : 1) + (petOn('pip') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
+      if (z > -14 && z < 4 && (mag || z > -6 && Math.abs(c.x - P.x) < 2.7 && petOn('pico'))) { const k = 1 - Math.exp(-dt * 11); c.x += (P.x - c.x) * k; c.y += (P.y + 1 - c.y) * k; c.d += (G.D - c.d) * k * .5; }
+      if (Math.abs(z) < .95 + ds * .5 && Math.abs(c.x - P.x) < .95 && c.y > P.y - .6 && c.y < P.y + 2.4) { if (c.q) crateGot(c); const v = (G.fx.gold > 0 ? 3 : G.on && G.fx.x2 > 0 ? 2 : 1) + (petOn('bloop') && ++G.pc % 10 == 0 ? 1 : 0); G.got += v; G.score += 5 * v; G.abil = Math.min(1, G.abil + .004); count('coins', v); Snd.play('coin'); burst(c.x, c.y, -.3, 4, 0xffe14d, 3.5, .2, .4, 5); G.coins.splice(i, 1); continue; }
     }
     if (n < 190) { eu.set(0, G.t * 3.2 + c.d * .22, 0); qt.setFromEuler(eu); v1.set(c.x, c.y + waveH(c.x, z, G.D, G.t), z); mtx.compose(v1, qt, v2); c.q ? nq < 40 && crMesh.setMatrixAt(nq++, mtx) : coinMesh.setMatrixAt(n++, mtx); }
   }

@@ -218,7 +218,7 @@ function draw() {
   try { draw_(); } finally { scene.autoUpdate = true; }
 }
 function draw_() {
-  { const f = TI < 2 && G.s == 'run' && G.cin < 0; if (!!rider.far !== f) lod(rider.g, rider.far = f); }
+  { const f = TI < 2 && G.s == 'run' && G.cin < 0; if (!!rider.far !== f) lod(rider.g, rider.far = f); if (boardM && boardM.far !== f) lod(boardM, boardM.far = f); }
   seaU.uRq.value = TQ.ref && !cutRef && worldI != DEEP ? 1 : 0;
   if (seaU.uRq.value) {
     camera.updateMatrixWorld(); refCam.projectionMatrix.copy(camera.projectionMatrix); refCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
@@ -364,7 +364,7 @@ function warm(list) {
 // build each model once, then clone it: clones share geometry
 function copyOf(P, k, S, n) { const l = P[k] || (P[k] = []); if (l.length < n) { const E = GEO[(S === SCENERY ? 's_' : 'm_') + k], q = E ? geoTree(E.t[l.length % E.t.length], E.g) : S[k](); if (!E) addLod(q, S === SCENERY ? 38 : k == 'tentacle' ? 60 : 44); l.push(q); } const o = pick(l).clone(); o.traverse(m => { if (m.material === TENT) m.customDepthMaterial = tentDepth; if (k == 'tsunami') m.castShadow = false; }); return o; }
 // the first world is built before the game opens; the rest is built piece by piece while a menu is showing
-const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js', 'geo-e.js', 'geo-p.js'];
+const later = [], GP = ['geo-a.js', 'geo-b.js', 'geo-c.js', 'geo-d.js', 'geo-e.js'];
 function prewarm() {
   const first = [], M = [], add = (P, k, S, i, now) => { const j = () => copyOf(P, k, S, i); if (now) first.push(j()); else { j.k = k; later.push(j); } };
   for (const k of ['gem', 'boxy', 'ball', 'kraken', 'tentacle', 'shark']) delete GEO['m_' + k]; // these are drawn in items.js now
@@ -379,8 +379,14 @@ function buildLater() {
   if (GP.length) { const f = GP.shift(); return addScript(f).catch(() => { }).then(() => setTimeout(buildLater, 60)); } // a missing file only means the model is built on the phone
   if (later.length) { const o = later.shift()(); if (o && o.isObject3D) warm([o]); setTimeout(buildLater, G.s == 'run' ? 500 : 60); }
 }
+// what you duck under hangs a little higher than it was built, so a head, a fin or an ear passes below it
+const RISE = { net: .40, gate: .30, bridge: .20 }, risen = new Set();
+function rise(m, d) {
+  m.updateMatrixWorld(true); const v = new THREE.Vector3(), I = m.matrixWorld.clone().invert(), M = new THREE.Matrix4(), N = new THREE.Matrix4();
+  m.traverse(o => { if (!o.geometry) return; M.multiplyMatrices(I, o.matrixWorld); N.copy(M).invert(); for (const g of [o.geometry, LO.get(o.geometry), HI.get(o.geometry)]) { const a = g && g.attributes.position; if (!a || risen.has(a)) continue; risen.add(a); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(M); const k = Math.max(0, Math.min(1, (v.y - .75) / .4)); v.y += d * k * k * (3 - 2 * k); v.applyMatrix4(N); a.setXYZ(i, v.x, v.y, v.z); } a.needsUpdate = true; g.computeBoundingSphere(); } });
+}
 function take(key) { const R = Math.random; if (G.on) Math.random = rnd0; try { return take_(key); } finally { Math.random = R; } } // looks may differ from phone to phone, the track may not
-function take_(key) { const p = pool[key] || (pool[key] = []); let m = p.pop(); if (!m) { m = copyOf(protoM, key, MODELS, key == 'container' ? 4 : 1); m.userData.key = key; } if (key == 'shark') lod(m, false); m.visible = true; m.rotation.set(0, 0, 0); m.scale.setScalar(1); scene.add(m); return m; }
+function take_(key) { const p = pool[key] || (pool[key] = []); let m = p.pop(); if (!m) { m = copyOf(protoM, key, MODELS, key == 'container' ? 4 : 1); m.userData.key = key; if (RISE[key]) rise(m, RISE[key]); } if (key == 'shark') lod(m, false); m.visible = true; m.rotation.set(0, 0, 0); m.scale.setScalar(1); scene.add(m); return m; }
 function give(m) { m.visible = false; if (m.userData.iced) { m.userData.iced = 0; m.traverse(q => { if (q.userData.mt) { q.material = q.userData.mt == 2 ? TENT : q.userData.mt == 3 ? MODELS.sharkM : MAT; q.userData.mt = 0; } }); } scene.remove(m); pool[m.userData.key].push(m); }
 const scen = [], scPool = {}, SRAD = { island: 8, hut: 7.8, lighthouse: 4.4, darkisle: 8.8, skull: 5, wreck: 3, icemount: 7, icevillage: 8.8, volcano: 13.5, ashisle: 7.8, temple: 9, ruins: 7.7, neontower: 5, neonpalm: 6.5, arch: 6, stack: 4, superyacht: 3, sailboat: 1.5, galleon: 3 }, SHORE = new Set(['island', 'hut', 'lighthouse', 'darkisle', 'icevillage', 'ruins', 'arch', 'stack', 'temple']);
 let lastSc = '';

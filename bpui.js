@@ -1,5 +1,5 @@
 // The Battle Pass screen, the locker, the 3D preview and the moments when a big reward is unlocked
-const RC = ['#8ea1b0', '#35b36a', '#2f8ff0', '#a24dff', '#ffab1f', '#ff4766', '#7b5cff', '#2fe3ea'], bpC = (k, r) => `background-position:${k % 5 * 25}% ${(k / 5 | 0) * 50}%`, BPIC = ['', '', '', '', '', 'leviathan', 'atlantis', 'kraken', 'dragon', 'crown', 'wing', 'spirit', 'throne'];
+const RC = ['#8ea1b0', '#35b36a', '#2f8ff0', '#a24dff', '#ffab1f', '#ff4766', '#7b5cff', '#2fe3ea'], bpC = (k, r) => `background-position:${k % 5 * 25}% ${(k / 5 | 0) * 50}%`, BPIC = ['', '', '', '', '', 'leviathan', 'atlantis', '', '', 'crown', 'wing', 'spirit', 'throne'];
 const hexS = c => '#' + new THREE.Color(c ?? 0xffffff).getHexString(), sv = (b, z = 40) => `<svg viewBox="0 0 48 48" width="${z}" height="${z}" aria-hidden="true">${b}</svg>`;
 const KIC = {
   flag: c => sv(`<path d="M12 4v40" stroke="#8a5a30" stroke-width="4" stroke-linecap="round"/><path d="M14 7c10-5 16 5 28 0-3 7-3 13 0 20-12 5-18-5-28 0z" fill="#17141b" stroke="${c}" stroke-width="2"/><circle cx="27" cy="15" r="6" fill="#fff"/><path d="M24 19h6v4h-6z" fill="#fff"/><circle cx="25" cy="15" r="1.600" fill="#17141b"/><circle cx="29.500" cy="15" r="1.600" fill="#d9241c"/>`),
@@ -19,8 +19,9 @@ const LOCK = k => [...BPI.filter(c => c.k == k), ...ALLI.filter(c => c.k == k)],
 const face2 = (id, c) => face(AVF[id] || id, c || ''), avaS = (id, c = '') => `<span class="av ${bpGet('ava', id) ? 'a-' + id : ''} ${c}">${face2(id || save.rider)}</span>`;
 let bpPic = function (c) {
   if (c.k == 'skin') return face(c.id);
+  if (c.k == 'pet') { const i = PETS.findIndex(p => p.id == c.id); return `<span class="pti" style="background-position:${i % 4 / 3 * 100}% ${(i / 4 | 0) / 2 * 100}%"></span>`; }
   if (c.base) return c.k == 'skin' ? face(c.id) : `<span class="b2" style="background-position:${c.i % 8 / 7 * 100}% ${(c.i / 8 | 0) / 3 * 100}%"></span>`;
-  const i = c.k == 'skin' ? BPIC.indexOf(c.id) : c.k == 'board' ? BPIC.indexOf(c.id) : c.k == 'pet' ? BPIC.indexOf(c.id) : c.id == 'spirit' ? 11 : c.id == 'throne' ? 12 : -1; if (i >= 0) return `<span class="bi" style="${bpC(i)}"></span>`;
+  const i = c.k == 'skin' ? BPIC.indexOf(c.id) : c.k == 'board' ? BPIC.indexOf(c.id) : c.id == 'spirit' ? 11 : c.id == 'throne' ? 12 : -1; if (i >= 0) return `<span class="bi" style="${bpC(i)}"></span>`;
   if (c.id == 'pearl' && c.k == 'board') return '<span class="arp"></span>'; if (c.k == 'coins') return IC.coin(38); if (c.k == 'gems') return IC.gem(38); if (c.k == 'ch') return `<span class="chi c-${c.id}">${IC.chests.replace(/width="28" height="28"/, 'width="42" height="42"')}</span>`; if (c.k == 'ava') return avaS(c.id); if (c.k == 'ban') return `<span class="bnr n-${c.id}"></span>`; if (c.k == 'brd') return `<span class="bdr r-${c.id}"></span>`; return (KIC[c.k] || KIC.title)(hexS(c.c ?? RC[c.r]));
 };
 const nameCard = (x, n, sub, r) => `<div class="nmc ${x.ban ? 'n-' + x.ban : ''}"><span class="bdr ${x.brd ? 'r-' + x.brd : ''}">${avaS(x.ava || r)}</span><span><b>${esc(n)}</b>${x.title ? `<i>${esc(bpGet('title', x.title).n)}</i>` : ''}<small>${sub}</small></span></div>`;
