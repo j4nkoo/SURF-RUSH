@@ -175,6 +175,8 @@ function titlePic() {
   return new Promise(ok => { const end = () => { Snd.init(); ok(); }; if (SP.go) return end(); const t = setTimeout(end, Math.max(0, SP.n - performance.now() + SP.t)); SP.f = () => { clearTimeout(t); end(); }; });
 }
 async function boot() {
+  { const M = { shark: 'reef', racer: 'rio', vamp: 'ruby', toxic: 'ziggy', royal: 'rex' }; // five foxes left: whoever had one gets the surfer who took its place, and Megalo's price back
+    if (!save.own.includes('reef')) save.own.push('reef'); if (save.own.includes('shark') && !save.vip) save.coins += 9000; save.own = [...new Set(save.own.map(i => M[i] || i))]; if (M[save.rider]) save.rider = M[save.rider]; if (save.eq && M[save.eq.ava]) save.eq.ava = M[save.eq.ava]; }
   if (save.vip) ownAll(); // new surfers and boards too
   setTier(); setWorld(0, true);
   $('lm').textContent = L('Duke përgatitur surferin', 'Getting your surfer ready'); if (!RIDERS.some(r => r.id == save.rider)) save.rider = 'kai';

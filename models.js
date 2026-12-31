@@ -245,26 +245,26 @@ const SCENERY = { // the other islands are in models-hd.js
 };
 
 // ---------- characters (their bodies are in riders.js and rider-*.js) ----------
-const RIDERS = [ // the same fox in different outfits
+const RIDERS = [
   { id: 'kai', n: 'Kai', cost: 0, sq: 'Lundërza surfiste, gjithmonë e para në ujë.', en: 'The surfer otter, always first in the water.' },
+  { id: 'reef', n: 'Reef', cost: 0, sq: 'Peshkaqen me buzëqeshje të madhe dhe zemër të butë.', en: 'A shark with a big grin and a soft heart.' },
+  { id: 'rio', n: 'Rio', cost: 10000, sq: 'Papagall që e do ritmin më shumë se frenat.', en: 'A macaw who loves the beat more than the brakes.' },
+  { id: 'ruby', n: 'Ruby', cost: 12000, sq: 'Flamingo me stil, edhe mbi një këmbë.', en: 'A flamingo with style, even on one leg.' },
+  { id: 'ziggy', n: 'Ziggy', cost: 14000, sq: 'Iguanë me ngjyra e me shumë energji.', en: 'A colourful iguana who never sits still.' },
+  { id: 'rex', n: 'Rex', gems: 110, sq: 'Krokodil me syze dhe dhëmbë për çdo valë.', en: 'A croc in goggles with teeth for every wave.' },
   { id: 'luna', n: 'Luna', cost: 800, sq: 'Me lule në vesh dhe pa frikë nga valët.', en: 'A flower by her ear and no fear of waves.' },
   { id: 'bora', n: 'Pirate', cost: 2500, sq: 'Kapiten me një sy dhe shumë thesare.', en: 'A one-eyed captain with plenty of treasure.' },
   { id: 'nuk', n: 'Nuk', cost: 5000, sq: 'Xhup, shall dhe kapelë për oqeanin e ngrirë.', en: 'Parka, scarf and hat for the frozen ocean.' },
-  { id: 'shark', n: 'Megalo', cost: 9000, sq: 'Vesh kostum peshkaqeni që ta lënë rehat.', en: 'Wears a shark suit so the sharks back off.' },
   { id: 'vex', n: 'Vex', gems: 50, sq: 'DJ i qytetit neon, i shpejtë si drita.', en: 'Neon city DJ, quick as light.' },
   { id: 'kraken', n: 'Kraken', gems: 80, sq: 'Tentakula, dy sy të verdhë dhe shumë humor.', en: 'Tentacles, two yellow eyes and a sense of humour.' },
   { id: 'nerea', n: 'Nerea', gems: 110, sq: 'Sundon një qytet të zhytur në ar.', en: 'Rules a sunken city of gold.' },
   { id: 'ninja', n: 'Shin', cost: 7000, sq: 'Nuk e sheh kur vjen, vetëm kur iku.', en: 'You never see him arrive, only leave.' },
-  { id: 'vamp', n: 'Drako', cost: 12000, sq: 'Vampir me pelerinë që dashuron natën.', en: 'A caped vampire who loves the night.' },
   { id: 'astro', n: 'Orion', gems: 65, sq: 'Ka surfuar unazat e Saturnit.', en: 'Has surfed the rings of Saturn.' },
   { id: 'skeleton', n: 'Bones', gems: 90, sq: 'Vetëm kocka, por balancë perfekte.', en: 'All bones, perfect balance.' },
   { id: 'ghost', n: 'Ghost', gems: 130, sq: 'Rri pezull mbi dërrasë dhe nuk lag putrat.', en: 'Floats above the board, paws always dry.' },
   { id: 'santa', n: 'Niko', cost: 5000, sq: 'Sjell dhurata edhe mbi valë.', en: 'Delivers presents, even over waves.' },
   { id: 'frost', n: 'Frost', cost: 8000, sq: 'Dhelpër arktike me xhaketë dimri.', en: 'An arctic fox in full winter gear.' },
-  { id: 'racer', n: 'Turbo', cost: 10000, sq: 'Pilot garash. Frenat nuk i njeh.', en: 'A race driver who has never met a brake.' },
-  { id: 'toxic', n: 'Toxic', cost: 14000, sq: 'Doli nga laboratori me flokë jeshile.', en: 'Left the lab with green hair.' },
   { id: 'shade', n: 'Shadow', gems: 80, sq: 'E sheh vetëm kur i ndriçojnë sytë.', en: 'You only see the glowing eyes.' },
-  { id: 'royal', n: 'King', gems: 110, sq: 'Kurorë, armaturë ari dhe zero frikë.', en: 'A crown, golden armour and no fear.' },
   { id: 'robo', n: 'Bot X', gems: 150, sq: 'I ndërtuar për valë, i mbushur me rrymë.', en: 'Built for waves, fully charged.' },
   { id: 'captain', n: 'Captain Blacktail', r: 3, bp: 1, sq: '', en: 'An old pirate captain. The sea took his tail and gave him a ghost for it.' },
   { id: 'abyssal', n: 'Abyssal Fox', r: 4, bp: 25, sq: '', en: 'It came up from where no light has ever been, and brought its own.' },

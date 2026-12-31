@@ -3,7 +3,7 @@
 let FOX_BASE = null; const OUTFIT_DATA = {}, RIDER_DATA = OUTFIT_DATA, riderWait = {}, riderCache = {};
 const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete riderWait[src]; no(new Error(src)); }; document.head.append(s); });
 const once = src => riderWait[src] || (riderWait[src] = addScript(src));
-const loadRider = id => HERO3[id] ? h3Load(id) : Promise.all([once('fox-base.js'), once('fox-' + id + '.js')]);
+const loadRider = id => id in HERO3 ? h3Load(id) : Promise.all([once('fox-base.js'), once('fox-' + id + '.js')]);
 
 // detail map: R skin pores and fine lines, G woven cloth, B hair strands, A blotches
 const detailMap = (() => {
