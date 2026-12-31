@@ -3,7 +3,7 @@
 let FOX_BASE = null; const OUTFIT_DATA = {}, RIDER_DATA = OUTFIT_DATA, riderWait = {}, riderCache = {};
 const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete riderWait[src]; no(new Error(src)); }; document.head.append(s); });
 const once = src => riderWait[src] || (riderWait[src] = addScript(src));
-const loadRider = id => Promise.all([once('fox-base.js'), once('fox-' + id + '.js')]);
+const loadRider = id => HERO3[id] ? h3Load(id) : Promise.all([once('fox-base.js'), once('fox-' + id + '.js')]);
 
 // detail map: R skin pores and fine lines, G woven cloth, B hair strands, A blotches
 const detailMap = (() => {
@@ -251,7 +251,7 @@ const _m = new THREE.Matrix4(), _a = new THREE.Vector3(), _b = new THREE.Vector3
 const _bd = new THREE.Vector3(), _bx = new THREE.Vector3();
 // Two-bone IK in the space of the rider: up = thigh or upper arm, lo = shin or forearm
 function limb(par, pq, pp, up, lo, l1, l2, target, pole, arm) {
-  _a.copy(up.userData.lp).applyQuaternion(pq).add(pp); _b.copy(target).sub(_a); let d = _b.length(); _b.normalize(); d = Math.min(d, (l1 + l2) * .995); d = Math.max(d, .12);
+  _a.copy(up.userData.lp).applyQuaternion(pq).add(pp); _b.copy(target).sub(_a); let d = _b.length(); _b.normalize(); d = Math.min(d, (l1 + l2) * .995); d = Math.max(d, .12, Math.abs(l1 - l2) * 1.04);
   const ca = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), al = Math.acos(Math.max(-1, Math.min(1, ca))), ck = (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), kn = Math.acos(Math.max(-1, Math.min(1, ck)));
   _c.copy(pole).addScaledVector(_b, -pole.dot(_b)).normalize();
   { // elbows and knees swing round, they never jump to the other side
@@ -296,17 +296,17 @@ function animate(r, dt) {
   const fs = dk || G.cin > 1.5 ? 1.75 : 1, hh = X('h', h + bmp * .3 + nz(t * 1.3, 1) * .012 * bal - Math.abs(ln) * .045 - P.squash * .32, 13 * fs, dk ? .85 : .62), pt = X('pt', pitch + Math.abs(ln) * .06 + ln * (menu ? 0 : .30), 9 * fs, dk ? .9 : .75), yw = X('yw', yaw + ln * .16, 9, .8), hx = X('hx', nz(t, 2) * .022 * bal + (menu ? Math.sin(t * .57) * .028 : 0) + (sv ? sv.x : 0), 7, .8), hz = X('hz', -ln * .105 + nz(t * .9, 3) * .015 * bal, 8, .7);
   r.g.rotation.set(0, yw, 0); r.inner.position.y = r.ghost ? .15 + Math.sin(t * 2.2) * .05 : 0;
   if (AQ) { const a = AQ.rx || 0; r.g.rotation.set(a, yw + (AQ.ry || 0), AQ.rz || 0); r.inner.position.y += AQ.y || 0; r.g.position.set(0, 1.15 - 1.15 * Math.cos(a), -1.15 * Math.sin(a) + (AQ.z || 0)); r.wasQ = 1; } else if (r.wasQ) { r.wasQ = 0; r.g.position.set(0, 0, 0); }
-  hp.set(hx, hh * .86 + .015, hz + .1 * pt); _e.set(-pt * .38, X('hy', tw + ln * .1, 8) + nz(t, 4) * .03, hx * -.9 + X('hr', ln * .1, 9), 'YXZ'); hq.setFromEuler(_e); B.hips.position.copy(hp); B.hips.quaternion.copy(hq);
+  hp.set(hx, r.v4 ? Q.A[1] + Math.max(.18, (hh * .86 - .083) * h3Leg(Q)) : hh * .86 + .015, hz + .1 * pt); _e.set(-pt * .38, X('hy', tw + ln * .1, 8) + nz(t, 4) * .03, hx * -.9 + X('hr', ln * .1, 9), 'YXZ'); hq.setFromEuler(_e); B.hips.position.copy(hp); B.hips.quaternion.copy(hq);
   const sr = X('sr', -ln * .16 + nz(t * .8, 5) * .03 * bal, 7, .6), sy = X('sy', ln * .22 + nz(t * .7, 6) * .05 * bal, 6.5, .6), sp2 = X('sp', pt, 7.5 * fs * (dk ? 1.5 : 1), dk ? .9 : .62);
   B.spine.rotation.set(-sp2 * .32, sy * .4, hx * .7 + sr * .5, 'YXZ'); B.chest.rotation.set(-sp2 * .28 - br * .022, sy * .6, hx * .5 + sr * .5, 'YXZ'); B.chest.scale.set(1 + br * .010, 1 + br * .004, 1 + br * .018);
   // feet stay planted on the deck
   const lift = 0, fd = Math.max(-.6, Math.min(.6, (menu ? -.62 : -1.12) - yw)), fc = Math.cos(fd), fsn = Math.sin(fd), S0 = X('st', st * .98, 10), flo = [[-S0, .06, -.02, .3], [S0, .045, .015, -.22]];
-  for (let i = 0; i < 2; i++) { const L = 'LR'[i], f0 = flo[i], sf = sv ? sv.f[i] : [0, 0, 0, 0], fx = f0[0] + sf[0], fz = f0[2] + sf[1], fy = f0[3] + sf[2]; ft[i].set(fx * fc + fz * fsn, Q.A[1] + lift + sf[3] + (dead ? .12 * fp.kick * Math.sin(t * 13 + i * 2) + .1 : 0), fz * fc - fx * fsn); pol.set(i ? .42 : -.42, .1, -1).normalize(); const w = limb(B.hips, hq, hp, B['th' + L], B['kn' + L], Q.lu || .355, Q.ll || .35, ft[i], pol, false); _q2.copy(w).invert(); _e.set(dead ? .5 : 0, fy + fd, 0); wq.setFromEuler(_e); B['ft' + L].quaternion.copy(_q2).multiply(wq); }
+  for (let i = 0; i < 2; i++) { const L = 'LR'[i], f0 = flo[i], sf = sv ? sv.f[i] : [0, 0, 0, 0], fx = f0[0] + sf[0], fz = f0[2] + sf[1], fy = f0[3] + sf[2]; ft[i].set((fx * fc + fz * fsn) * (r.v4 ? .85 : 1), Q.A[1] + lift + sf[3] + (dead ? .12 * fp.kick * Math.sin(t * 13 + i * 2) + .1 : 0), fz * fc - fx * fsn); pol.set(i ? .42 : -.42, .1, -1).normalize(); const w = limb(B.hips, hq, hp, B['th' + L], B['kn' + L], Q.lu || .355, Q.ll || .35, ft[i], pol, false); _q2.copy(w).invert(); _e.set(dead ? .5 : 0, fy + fd, 0); wq.setFromEuler(_e); B['ft' + L].quaternion.copy(_q2).multiply(wq); }
   // chest frame for the arms
   cq.copy(hq).multiply(B.spine.quaternion); cp3.copy(B.spine.userData.lp).applyQuaternion(hq).add(hp); _a.copy(B.chest.userData.lp).applyQuaternion(cq); cp3.add(_a); cq.multiply(B.chest.quaternion);
   for (let i = 0; i < 2; i++) {
     const L = 'LR'[i], k = i ? 1 : -1, a = i ? aR : aL, f = i ? 7.6 : 8.4, lag = -ln * .34 * bal; const px = spr(s, 'ax' + i, a[0] + nz(t * 1.1, 7 + i) * .03 * bal, f, .5, dt), py = spr(s, 'ay' + i, a[1] + nz(t * 1.25, 9 + i) * .045 * bal + k * lag - vy * .1, f, .48, dt), pz = spr(s, 'az' + i, a[2] + nz(t * .9, 11 + i) * .03 * bal, f, .5, dt);
-    hd[i].set(px * .92, py * .9 + hp.y + .5 - .28 * pt, pz - .42 * pt); pol.set(k * .5, -.75, .5).normalize(); const w = limb(B.chest, cq, cp3, B['ar' + L], B['el' + L], Q.au || .25, Q.al || .215, hd[i], pol, true); const vv = s['ay' + i].v; B['ha' + L].rotation.set(X('hw' + i, -.12 - vv * .06 + (menu && i && G.t % 11 > 1 && G.t % 11 < 4.6 ? .1 : 0), 13, .45), i && menu && t % 11 > 1 && t % 11 < 4.6 ? X('hs', 1.35, 9) : X('hs' + i, k * .35, 9), X('hv' + i, -k * .1 + nz(t * 1.6, 13 + i) * .1, 10, .5));
+    hd[i].set(px * .92, py * .9 + hp.y + .5 - .28 * pt, pz - .42 * pt); if (r.v4) { hd[i].set(px * 1.2, py * 1.12, pz * 1.1).applyQuaternion(cq).add(_c.set(0, Q.S[1] - Q.sk.chest, 0).applyQuaternion(cq)).add(cp3); h3Hand(Q, hd[i], cq, cp3); } pol.set(k * .5, -.75, .5).normalize(); const w = limb(B.chest, cq, cp3, B['ar' + L], B['el' + L], Q.au || .25, Q.al || .215, hd[i], pol, true); const vv = s['ay' + i].v; B['ha' + L].rotation.set(X('hw' + i, -.12 - vv * .06 + (menu && i && G.t % 11 > 1 && G.t % 11 < 4.6 ? .1 : 0), 13, .45), i && menu && t % 11 > 1 && t % 11 < 4.6 ? X('hs', 1.35, 9) : X('hs' + i, k * .35, 9), X('hv' + i, -k * .1 + nz(t * 1.6, 13 + i) * .1, 10, .5));
   }
   // head: steady eyes on the horizon or on the camera
   wq.copy(cq).invert(); let ty = -yw, tx = -.04 - chin * .2; if (menu) { _a.copy(camera.position); hero.worldToLocal(_a); ty = Math.atan2(-_a.x, -_a.z) - yw; tx = .02 + Math.sin(t * .6) * .03; const gl = t % 11 > 6.3 && t % 11 < 8.6 ? .6 : 0; ty += X('gl', gl, 5, .9); } else ty += -ln * .3; ty = Math.atan2(Math.sin(ty), Math.cos(ty)); if (dead) { ty = fp.ty; tx = fp.tx; fz = fp.tz; } if (back) ty = -1.35; if (sv && sv.look) ty += sv.look;
@@ -320,6 +320,7 @@ function animate(r, dt) {
   B.hair1.rotation.set(-X('h1', wind * .5 - vy * .3 + nz(t * 3, 17) * .08, 7, .32), 0, X('h3', ln * .4 + nz(t * 2.9, 19) * .06, 6, .3));
   // face
   r.blink -= dt; if (r.blink < -.16) r.blink = rnd(1.6, 4.6); const bl = r.blink < 0 ? Math.sin(Math.min(1, -r.blink / .16) * Math.PI) : 0, I = r.face.morphTargetInfluences; I[0] = Math.max(bl, X('sq', sq, 10, .9)); I[1] = X('sm', smile, 8, .9); I[2] = X('gs', gasp, 13, .8); I[3] = X('bw', brow + nz(t * .5, 20) * .08, 9, .8);
+  if (r.v4) { r.bk.value = I[0]; B.jaw.rotation.x = .17 * Math.max(0, 1 - I[1] * 1.15) * (1 - I[2]) - .13 * I[2]; }
   if (r_vox) r_vox.forEach(g => { g.scale.y = Math.max(.08, 1 - I[0]); g.ir.position.set(-r.look.x * .12, r.look.y * .12, 0); });
   r.sac -= dt; if (r.sac < 0) { r.sac = rnd(.5, 2.2); r.look.set(rnd(-.09, .09), rnd(-.05, .05)); } r.eyes.forEach((e, i) => { e.rotation.set(X('ex', r.look.y, 40, 1), X('ey', r.look.x + (menu ? 0 : -ln * .3), 40, 1), 0); });
   if (r.pro) proTick(r, dt, r === rider);

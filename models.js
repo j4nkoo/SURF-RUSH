@@ -246,7 +246,7 @@ const SCENERY = { // the other islands are in models-hd.js
 
 // ---------- characters (their bodies are in riders.js and rider-*.js) ----------
 const RIDERS = [ // the same fox in different outfits
-  { id: 'kai', n: 'Kai', cost: 0, sq: 'Dhelpra surfiste, gjithmonë e para në ujë.', en: 'The surfer fox, always first in the water.' },
+  { id: 'kai', n: 'Kai', cost: 0, sq: 'Lundërza surfiste, gjithmonë e para në ujë.', en: 'The surfer otter, always first in the water.' },
   { id: 'luna', n: 'Luna', cost: 800, sq: 'Me lule në vesh dhe pa frikë nga valët.', en: 'A flower by her ear and no fear of waves.' },
   { id: 'bora', n: 'Pirate', cost: 2500, sq: 'Kapiten me një sy dhe shumë thesare.', en: 'A one-eyed captain with plenty of treasure.' },
   { id: 'nuk', n: 'Nuk', cost: 5000, sq: 'Xhup, shall dhe kapelë për oqeanin e ngrirë.', en: 'Parka, scarf and hat for the frozen ocean.' },
