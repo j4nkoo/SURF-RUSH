@@ -62,7 +62,6 @@ function mplay(r, dt, name, u, o) { const c = MV[name]; msample(c, u, mp2); cons
   if (a) { const c = MV[a.k]; let u = Math.max(0, t - a.t); if (c.loop === 0 && a.loop) u %= c.D + .4; mblend(r, 'a' + a.k + (a.loop ? '' : a.t), dt, .24); mplay(r, dt, a.k, u, { look: c.D ? .75 : .5 }); mfade(r, dt); }
   else if (menu) { const ch = t - (G.cheer ?? -9); if (ch < .05 && r === rider && m.ck != 'i_hop') { m.ck = 'i_hop'; m.ct = t; } if (!m.ck || t - m.ct >= MV[m.ck].D || t < m.ct) { const was = m.ck; m.ck = was && was != 'i_shift' || !was ? 'i_shift' : ID[m.ii = ((m.ii ?? -1) + 1) % ID.length]; m.ct = t; } mblend(r, m.ck, dt, .45); mplay(r, dt, m.ck, t - m.ct, { look: .85 }); mfade(r, dt); }
   else surfMove(r, dt);
-  if (r.pro) proTick(r, dt, r === rider);
 }; }
 // while someone performs in the menu the board turns sideways and becomes the stage
 { const ps = pose; pose = function (dt) { ps(dt); const on = !window.OLDM && G.s == 'menu' && rider && rider.act && MV[rider.act.k] && rider.act.k != 'throne' && !(G.pv && G.pv.k == 'board') ? 1 : 0; po.stg = (po.stg || 0) + (on - (po.stg || 0)) * (1 - Math.exp(-dt * 7)); }; }

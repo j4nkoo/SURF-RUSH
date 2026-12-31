@@ -1,7 +1,7 @@
-// The beach: in the lobby, the Locker, the shop and the pass the fox stands on warm sand. Boards are planted beside it, not under it
+// The beach: in the lobby, the Locker, the shop and the pass the surfer stands on warm sand. Boards are planted beside it, not under it
 const BCH = {
   on: false, g: null, y: .12, drop: .40,
-  h(x, z) { // height of the sand over the place where the fox stands
+  h(x, z) { // height of the sand over the place where the surfer stands
     const r = Math.hypot(x, z), f = sst(1.5, 4, r), s = z - 2.6 - Math.sin(x * .21 + .6) * .7; let y = f * (.07 * Math.sin(x * 1.1 + z * .7) + .05 * Math.sin(x * .6 - z * 1.3)); y += sst(5, 13, Math.abs(x)) * .55 * (1 - sst(1, 6, z)); return y - (s > 0 ? .012 * s * s + .028 * s : 0);
   },
   tex() {

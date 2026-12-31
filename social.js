@@ -2,7 +2,7 @@
 const idOf = u => { let a = 2166136261, b = 5381; for (const c of 'sr:' + u) { a = Math.imul(a ^ c.charCodeAt(0), 16777619); b = Math.imul(b, 33) ^ c.charCodeAt(0); } return String(100000000 + ((a >>> 0) * 2097152 + (b >>> 11)) % 900000000); }, idFmt = i => i.replace(/(\d{3})(?=\d)/g, '$1 '), idRead = s => { s = String(s || '').replace(/\D/g, ''); return s.length == 9 && s[0] != '0' ? s : null; };
 const MYID = idOf(save.uid); Object.assign(save, { rq: Array.isArray(save.rq) ? save.rq : [], sent: Array.isArray(save.sent) ? save.sent : [], ftk: save.ftk || {} });
 const fid = f => f.id || (/^[a-z2-7]{9}$/.test(f.u) ? idOf(f.u) : ''), friendBy = id => save.fr.find(f => fid(f) == id);
-const cleanF = o => { const n = cleanN(o && o.n), u = String(o && o.u || '').replace(/\W/g, '').slice(0, 12); return n && u ? { n, u, id: idOf(u), c: /^[A-Z]{2}$/.test(o.c) ? o.c : '', s: num(o.s, 5e6), d: num(o.d, 1e6), p: num(o.p, 1e5), l: num(o.l, 999), r: RIDERS.some(r => r.id == o.r) ? o.r : 'kai' } : null; };
+const cleanF = o => { const n = cleanN(o && o.n), u = String(o && o.u || '').replace(/\W/g, '').slice(0, 12); return n && u ? { n, u, id: idOf(u), c: /^[A-Z]{2}$/.test(o.c) ? o.c : '', s: num(o.s, 5e6), d: num(o.d, 1e6), p: num(o.p, 1e5), l: num(o.l, 999), r: RIDERS.some(r => r.id == o.r) ? o.r : 'reef' } : null; };
 const card = () => ({ n: save.nm || 'Surfer', u: save.uid, c: save.cc, s: Math.round(save.best), d: bestD(), p: save.rp, l: level(), r: save.rider });
 const SOC = {
   mq: null, up: false, on: {}, locks: {}, wait: 4, seen: new Set(), inv: [], busy: '',
@@ -47,7 +47,7 @@ const SOC = {
 };
 { const d = document.createElement('div'); d.id = 'ivt'; d.hidden = true; d.setAttribute('role', 'alert'); document.body.append(d); d.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { Snd.play('click'); SOC.answer(b.dataset.j == '1'); } }); }
 const myIdCard = () => `<button class="cd id" data-o="copyid"><small>Your ID</small><b>${idFmt(MYID)}</b>${OI.copy}</button>`;
-const frRow = (f, bt) => { const id = fid(f), on = SOC.on[id]; return `<div class="lr fr">${face(RIDERS.some(r => r.id == f.r) ? f.r : 'kai')}<span>${flag(f.c)} ${esc(f.n)}<small class="${on ? 'onl' : ''}">${on ? 'Online' : 'Offline'} · best ${fmt(f.s)}</small></span>${bt}</div>`; };
+const frRow = (f, bt) => { const id = fid(f), on = SOC.on[id]; return `<div class="lr fr">${face(RIDERS.some(r => r.id == f.r) ? f.r : 'reef')}<span>${flag(f.c)} ${esc(f.n)}<small class="${on ? 'onl' : ''}">${on ? 'Online' : 'Offline'} · best ${fmt(f.s)}</small></span>${bt}</div>`; };
 const invB = f => { const id = fid(f), c = SOC.called && performance.now() - (SOC.called[id] || -1e9) < 15000; return id ? `<button class="b sm" data-o="finv" data-v="${id}" ${c ? 'disabled' : ''}>${c ? 'Invited' : 'Invite'}</button>` : ''; }, frSort = () => [...save.fr].sort((a, b) => !!SOC.on[fid(b)] - !!SOC.on[fid(a)] || b.s - a.s);
 Object.assign(ON, {
   friends() { return `${this.head('Friends', 'frback')}<div class="sc">${save.nm ? myIdCard() : ''}<label class="ad">Add a friend by ID<span><input id="fi" inputmode="numeric" maxlength="13" placeholder="123 456 789" autocomplete="off" aria-describedby="fim"><button class="b" data-o="fiadd">Add</button></span></label><p class="hint" id="fim" role="status">${SOC.msg || 'Send your ID to a friend, or type theirs here.'}</p>

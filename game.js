@@ -27,7 +27,7 @@ function payBoosts() { boosts = []; for (const k of picked) { if (save.bst[k] > 
 function useBoosts() { for (const k of boosts) collect(k, P); if (boosts.length > 1) UI.pop(''); boosts = []; }
 const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'kai', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'auto', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', av: 0, tut: false };
+const save = { coins: 0, gems: 10, best: 0, xp: 0, rider: 'reef', board: 'reef', own: ['kai', 'reef'], bl: {}, pw: { magnet: 0, x2: 0, rocket: 0, star: 0 }, st: {}, top: [], ach: [], daily: null, weekly: null, gift: { n: 0, day: '' }, music: true, sfx: true, buzz: true, bst: { magnet: 1, shield: 1, x2: 1, rocket: 1 }, fps: 60, q: 'auto', mb: !matchMedia('(prefers-reduced-motion:reduce)').matches, lang: 'en', av: 0, tut: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 if (!save.av) { save.av = 1; save.q = 'auto'; }
 if (save.tg !== 2) { save.tg = 2; delete save.tier; delete save.tcap; } // the first guess was too low on iPhones
